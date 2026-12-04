@@ -39,6 +39,10 @@ private fun Screen.depth(): Int = when (this) {
 
 @Composable
 fun App(controller: AppController) {
+    if (controller.demoOpen) {
+        DemoMode(controller.family.language, onExit = controller::closeDemo)
+        return
+    }
     PlayKeyTheme(controller.appearance) {
         CompositionLocalProvider(LocalVibration provides controller.appearance.vibration) {
             Surface(Modifier.fillMaxSize(), color = palette.background, contentColor = palette.ink) {

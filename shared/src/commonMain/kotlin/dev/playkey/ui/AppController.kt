@@ -89,7 +89,21 @@ class AppController(
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val sounds: SoundPlayer = platformSoundPlayer(),
     private val speaker: dev.playkey.sound.Speaker = dev.playkey.sound.platformSpeaker(),
+    /** The demo mode's controller: a sample family in memory that must not touch the widget. */
+    val isDemo: Boolean = false,
 ) {
+    /** True while the one-minute demo is playing over the app. */
+    var demoOpen: Boolean by mutableStateOf(false)
+        private set
+
+    fun openDemo() {
+        if (!isDemo) demoOpen = true
+    }
+
+    fun closeDemo() {
+        demoOpen = false
+    }
+
     var family: Family by mutableStateOf(repository.load())
         private set
 
@@ -656,6 +670,6 @@ class AppController(
             dev.playkey.engine.QuietTimes.usableUntil(data.settings, data.unlockedUntilMillis, now()),
         )
         if (gate.supportsGroupLimits) gate.setGroupLimits(data.settings.groupLimits.mapKeys { it.key.name })
-        runCatching { refreshWidget() }
+        if (!isDemo) runCatching { refreshWidget() }
     }
 }

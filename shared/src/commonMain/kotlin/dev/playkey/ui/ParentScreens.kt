@@ -669,6 +669,7 @@ private fun FamilyTab(controller: AppController) {
             }
             if (hasPin) GuardiansEditor(controller)
             TextButton(onClick = controller::replayParentTour) { Text(strings.parentTourAgain) }
+            TextButton(onClick = controller::openDemo) { Text(strings.demoButton) }
         }
 
         OtherPhoneCard(controller)

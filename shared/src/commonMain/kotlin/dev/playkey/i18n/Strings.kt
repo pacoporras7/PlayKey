@@ -357,6 +357,10 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val demoButton: String
+    val demoLabel: String
+    val demoExit: String
+    val demoCaptions: List<String>
     val otherPhoneTitle: String
     fun otherPhoneBody(name: String): String
     val otherPhoneShare: String

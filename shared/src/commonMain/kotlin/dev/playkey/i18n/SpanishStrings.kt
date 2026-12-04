@@ -555,6 +555,20 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val demoButton = "Ver una demo de 1 minuto"
+    override val demoLabel = "DEMO · PlayKey funciona solo"
+    override val demoExit = "Salir"
+    override val demoCaptions = listOf(
+        "Bip saluda. El niño ve su tiempo de juego, el reto del día, sus misiones y el jefe de la semana.",
+        "Retos adaptados a su curso: tres aciertos seguidos suben de nivel. ¡Confeti!",
+        "Si falla, el detective de errores ve por qué, le da una pista y le dará otra oportunidad.",
+        "Cada reto superado es un paso en la aventura de Bip: bosque, playa, montañas… hasta el espacio.",
+        "Las estrellas desbloquean colores, gorros, disfraces y complementos para Bip.",
+        "Medallas de bronce a diamante, pegatinas y diplomas al dominar un tema.",
+        "La isla de Bip crece con cada reto y cambia con las estaciones.",
+        "Los padres ven el informe semanal, la actividad y qué le cuesta, protegido con PIN.",
+        "Y todo funciona sin internet en Android, iPhone, ordenador y web. ¡Eso es PlayKey!",
+    )
     override val otherPhoneTitle = "Ver el progreso en otro móvil"
     override fun otherPhoneBody(name: String) = "Envía el progreso de $name al móvil de otro adulto (por WhatsApp o email). Allí, en esta misma tarjeta, se pega y se ve su informe semanal. Sin cuentas ni internet: para ponerlo al día, se vuelve a enviar."
     override val otherPhoneShare = "Enviar progreso"

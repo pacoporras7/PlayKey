@@ -81,6 +81,7 @@ fun OnboardingScreen(controller: AppController, adding: Boolean = false) {
             Subtitle(strings.welcomeBody)
             LanguagePicker(controller)
             BigButton(strings.next, onClick = { step = if (controller.family.tourSeen) STEP_CHILD else STEP_TOUR })
+            TextButton(onClick = controller::openDemo, modifier = Modifier.fillMaxWidth()) { Text(strings.demoButton, fontWeight = FontWeight.Bold) }
         } else {
             Title(strings.childTitle)
             Subtitle(strings.childBody)
