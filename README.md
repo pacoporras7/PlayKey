@@ -47,6 +47,14 @@ Most screen-time apps hand out minutes for finishing a task. PlayKey uses these 
 29. **A guide to the parent area, safer PIN recovery, backup.** The first visit to the parent area shows a six-step guide that switches tabs as it explains them. "Forgot the PIN?" asks two two-digit multiplications in a row and then asks for a new PIN. The Family tab says PlayKey works offline and can copy or share the whole family as one line of text to restore on another device.
 30. **Notifications and activity.** On Android the parent can get a notification on the device when the child earns play time or runs out of it (sent by the accessibility service, so it arrives with PlayKey closed). Every platform shows a recent activity list.
 31. **Daily limits per kind of app (Android).** Even with play time earned, parents can cap games, videos and social networks separately ("30 min of YouTube, 60 of games"). The service counts the minutes used today and sends the child back with a friendly message when a limit is reached.
+32. **Accessories for Bip and rewards the child can ask for.** Glasses, sunglasses, a bow tie, a scarf and headphones unlock with stars. On the home screen the child taps *I want it!* on a family reward and the parent gets a notice; parents get reward ideas and a history of rewards already given.
+33. **An adventure map and a weekly boss.** Every finished challenge moves Bip along a map of six zones (forest, beach, mountain, desert, volcano, space), each drawn in code. Once a week a friendly monster brings back the questions the child got wrong in the last 7 days; beating it gives 10 stars.
+34. **Reading comprehension and answering by typing.** Short bilingual stories with questions about who, where, what, the order of events and clues. Parents can turn on *Answer by typing*: number answers are typed, plurals are written and spelling questions become a dictation read aloud.
+35. **School hours and other adults.** Parents set school hours and days; earned time is paused and the path rests. Up to 4 other adults (grandparents, a carer) get their own PIN, and the activity list says who did what.
+36. **High contrast and less motion.** Two switches in the Family tab: stronger colours and borders, and no shaking, confetti or moving backgrounds.
+37. **A home-screen widget (Android).** Shows the minutes left and the streak without opening the app.
+38. **Progress on another phone.** The Family tab copies a short progress code that another adult pastes on their phone to follow the child's weekly summary, without a server or an account.
+39. **A one-minute demo.** *Watch a 1-minute demo* on the first screen (and in the Family tab) plays a simulated family of two weeks through home, a challenge, Bip, stickers and the parent report, with captions.
 
 | Child | Parent |
 |---|---|
@@ -184,12 +192,19 @@ Without a Mac, the `iPhone` GitHub Actions workflow (`.github/workflows/ios.yml`
    * **iPhone:** grant Screen Time access, choose apps or categories in Apple's picker and tap *Lock now*. Blocked apps show the PlayKey shield.
    * **Desktop:** turn on *Enable device lock* and tap *Lock now*. The window goes full screen and stays on top until play time is earned.
 
+12. **New in this version:**
+   * **Adventure:** tap the *Adventure* tile on the home screen to see Bip on the map. Get some questions wrong during the week and the *weekly boss* card appears under the challenge of the day.
+   * **Accessories:** open *My buddy* and scroll to *Accessories*. On a family reward, tap *I want it!*.
+   * **Reading and typing:** in *Parents > Settings* turn on *Answer by typing*, then do a Language challenge to get a dictation or a story.
+   * **School hours and other adults:** *Parents > Settings > School hours*; *Parents > Family > PIN > Other adults*.
+   * **Accessibility, other phone, demo:** all in *Parents > Family*. Long-press the Android home screen and add the PlayKey widget.
+
 ## Tech stack
 
 * Kotlin 2.4 Multiplatform: Android, iOS, JVM desktop, Wasm
 * Compose Multiplatform 1.11 with Material 3 (one UI for every platform)
 * kotlinx.serialization for persistence, kotlinx-datetime for calendar days
-* kotlin.test for common unit tests (74 tests), run on every push by GitHub Actions (`.github/workflows/ci.yml`)
+* kotlin.test for common unit tests (88 tests), run on every push by GitHub Actions (`.github/workflows/ci.yml`)
 
 ## Future work
 
