@@ -82,11 +82,13 @@ fun ParentScreen(controller: AppController) {
             Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(strings.progressTab) })
             Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(strings.settingsTab) })
             Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(strings.familyTab) })
+            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(strings.suggestionsTab) })
         }
         when (tab) {
             0 -> ProgressTab(controller)
             1 -> SettingsTab(controller)
-            else -> FamilyTab(controller)
+            2 -> FamilyTab(controller)
+            else -> SuggestionsTab(controller)
         }
     }
 }

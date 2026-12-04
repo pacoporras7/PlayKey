@@ -10,6 +10,7 @@ import dev.playkey.engine.WeeklySummary
 import dev.playkey.gate.GateMode
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
+import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import dev.playkey.model.MistakeKind
@@ -531,4 +532,19 @@ object EnglishStrings : Strings {
     override val lowTimeBody = "Start wrapping up: PlayKey will come back soon."
     override val twoMinutesLeft = "2 minutes"
     override val thirtySecondsLeft = "30 seconds"
+
+    override val suggestionsTab = "Ideas"
+    override val suggestionsTitle = "What can we improve?"
+    override val suggestionsBody = "Tell us what you would like PlayKey to have, what does not work well, or which subject you miss. We read every suggestion."
+    override fun suggestionKind(kind: SuggestionKind) = when (kind) {
+        SuggestionKind.IDEA -> "New idea"
+        SuggestionKind.PROBLEM -> "Something is wrong"
+        SuggestionKind.QUESTIONS -> "Questions and topics"
+        SuggestionKind.OTHER -> "Something else"
+    }
+    override val suggestionHint = "Write your suggestion here"
+    override val suggestionSend = "Send suggestion"
+    override val suggestionThanks = "Thank you! Your suggestion is saved and your email app is open so you can send it to us."
+    override val suggestionsSent = "Your suggestions"
+    override fun suggestionSubject(kind: SuggestionKind) = "PlayKey suggestion: ${suggestionKind(kind)}"
 }

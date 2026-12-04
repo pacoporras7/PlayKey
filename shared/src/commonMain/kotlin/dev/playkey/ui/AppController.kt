@@ -405,6 +405,13 @@ class AppController(
         update(data.copy(child = child, skills = if (gradeChanged) emptyMap() else data.skills))
     }
 
+    /** Keeps a parent's suggestion on the device, so they can see what they already sent. */
+    fun addSuggestion(kind: dev.playkey.model.SuggestionKind, text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        updateFamily(family.copy(suggestions = family.suggestions + dev.playkey.model.Suggestion(kind, clean, now())))
+    }
+
     fun grantMinutes(minutes: Int) {
         val start = maxOf(now(), liveUnlockedUntil())
         update(data.copy(unlockedUntilMillis = start + minutes * PracticeCoordinator.MINUTE_MILLIS))

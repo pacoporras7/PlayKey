@@ -10,6 +10,7 @@ import dev.playkey.engine.WeeklySummary
 import dev.playkey.gate.GateMode
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
+import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import dev.playkey.model.MistakeKind
@@ -531,4 +532,19 @@ object SpanishStrings : Strings {
     override val lowTimeBody = "Ve terminando: dentro de poco vuelve PlayKey."
     override val twoMinutesLeft = "2 minutos"
     override val thirtySecondsLeft = "30 segundos"
+
+    override val suggestionsTab = "Ideas"
+    override val suggestionsTitle = "¿Qué podemos mejorar?"
+    override val suggestionsBody = "Cuéntanos qué te gustaría que tuviera PlayKey, qué no funciona bien o qué asignatura echas de menos. Leemos todas las sugerencias."
+    override fun suggestionKind(kind: SuggestionKind) = when (kind) {
+        SuggestionKind.IDEA -> "Idea nueva"
+        SuggestionKind.PROBLEM -> "Algo no funciona"
+        SuggestionKind.QUESTIONS -> "Preguntas y temas"
+        SuggestionKind.OTHER -> "Otra cosa"
+    }
+    override val suggestionHint = "Escribe aquí tu sugerencia"
+    override val suggestionSend = "Enviar sugerencia"
+    override val suggestionThanks = "¡Gracias! Hemos guardado tu sugerencia y se ha abierto tu correo para enviárnosla."
+    override val suggestionsSent = "Tus sugerencias"
+    override fun suggestionSubject(kind: SuggestionKind) = "Sugerencia para PlayKey: ${suggestionKind(kind)}"
 }

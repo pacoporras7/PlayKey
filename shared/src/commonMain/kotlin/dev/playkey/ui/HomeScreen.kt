@@ -79,18 +79,27 @@ fun HomeScreen(controller: AppController) {
                 }
                 RoundAction(Icons.Default.Lock, strings.parentArea, onClick = controller::openParentArea)
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // First the child's progress, then the places to visit, all the same size and in one grid.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 StatChip({ StarIcon(size = 20.dp) }, controller.stars().toString(), description = strings.starsCount(controller.stars()))
                 StatChip({ FlameIcon(size = 20.dp) }, strings.streakDays(streak))
                 if (controller.shields() > 0) {
                     StatChip({ ShieldIcon(size = 20.dp) }, controller.shields().toString(), description = strings.shieldCount(controller.shields()))
                 }
-                SmallAction(Icons.Default.Place, strings.islandButton, PlayKeyColors.Green, controller::openIsland)
-                SmallAction(Icons.Default.FavoriteBorder, strings.breatheButton, PlayKeyColors.Sky) { breathing = true }
-                SmallAction(Icons.Default.Star, strings.albumButton, PlayKeyColors.Orange, controller::openStickers)
-                SmallAction(Icons.Default.Face, strings.avatarButton, PlayKeyColors.Pink, controller::openAvatar)
+            }
+            val actions = buildList {
+                add(HomeAction(Icons.Default.Place, strings.islandButton, PlayKeyColors.Green, controller::openIsland))
+                add(HomeAction(Icons.Default.Face, strings.avatarButton, PlayKeyColors.Pink, controller::openAvatar))
+                add(HomeAction(Icons.Default.Star, strings.albumButton, PlayKeyColors.Orange, controller::openStickers))
+                add(HomeAction(Icons.Default.FavoriteBorder, strings.breatheButton, PlayKeyColors.Sky) { breathing = true })
                 if (controller.family.children.size > 1) {
-                    SmallAction(Icons.Default.Person, strings.switchChild, PlayKeyColors.Sky, controller::openChildPicker)
+                    add(HomeAction(Icons.Default.Person, strings.switchChild, PlayKeyColors.Purple, controller::openChildPicker))
+                }
+            }
+            actions.chunked(4).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { action -> ActionTile(action, Modifier.weight(1f)) }
+                    repeat(4 - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
         },
@@ -370,12 +379,27 @@ private fun RoundAction(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
+private class HomeAction(val icon: ImageVector, val label: String, val color: Color, val onClick: () -> Unit)
+
+/** A square-ish tile with a big icon and its name underneath. Every tile has the same size. */
 @Composable
-private fun SmallAction(icon: ImageVector, label: String, color: Color, onClick: () -> Unit) {
-    Chunky(color = color, onClick = onClick, corner = 20.dp, depth = 4.dp, role = Role.Button, fillWidth = false) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-            Text(" $label", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+private fun ActionTile(action: HomeAction, modifier: Modifier = Modifier) {
+    Chunky(color = action.color, onClick = action.onClick, corner = 18.dp, depth = 4.dp, role = Role.Button, modifier = modifier) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(action.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+            Text(
+                action.label,
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
         }
     }
 }

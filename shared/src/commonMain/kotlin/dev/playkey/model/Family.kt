@@ -20,6 +20,8 @@ data class Family(
     val language: AppLanguage = AppLanguage.ENGLISH,
     val parentLock: ParentLock = ParentLock(),
     val appearance: Appearance = Appearance(),
+    /** Ideas and problems the parents wrote in "Ideas", newest last. */
+    val suggestions: List<Suggestion> = emptyList(),
 ) {
     val active: AppData? get() = children.getOrNull(activeChild)
 
@@ -66,3 +68,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 @Serializable
 enum class TextSize(val scale: Float) { NORMAL(1f), LARGE(1.15f), EXTRA_LARGE(1.3f) }
+
+/** A parent's suggestion to improve PlayKey. */
+@Serializable
+data class Suggestion(val kind: SuggestionKind, val text: String, val createdAtMillis: Long)
+
+@Serializable
+enum class SuggestionKind { IDEA, PROBLEM, QUESTIONS, OTHER }

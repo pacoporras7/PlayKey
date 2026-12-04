@@ -10,6 +10,7 @@ import dev.playkey.engine.WeeklySummary
 import dev.playkey.gate.GateMode
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
+import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import dev.playkey.model.AppLanguage
@@ -326,6 +327,17 @@ interface Strings {
 
     // Seasons
     fun seasonLine(season: Season): String?
+
+    // Suggestions from parents
+    val suggestionsTab: String
+    val suggestionsTitle: String
+    val suggestionsBody: String
+    fun suggestionKind(kind: SuggestionKind): String
+    val suggestionHint: String
+    val suggestionSend: String
+    val suggestionThanks: String
+    val suggestionsSent: String
+    fun suggestionSubject(kind: SuggestionKind): String
 
     // Play time that only runs inside the apps, and the messages around it.
     val timeOnlyWhilePlaying: String
