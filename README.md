@@ -1,6 +1,6 @@
 # PlayKey: learn a little, play a lot
 
-![CI](https://github.com/OWNER/PlayKey/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/pacoporras7/PlayKey/actions/workflows/ci.yml/badge.svg)
 
 | Home | Bip's island | Lightning round | Stickers and diplomas |
 |---|---|---|---|
