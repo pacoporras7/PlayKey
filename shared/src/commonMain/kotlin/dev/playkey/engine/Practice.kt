@@ -64,6 +64,8 @@ data class PracticeState(
      * so a child who keeps getting them right climbs a step within the same session.
      */
     val focus: List<Skill> = emptyList(),
+    /** This session is the challenge of the day. */
+    val daily: Boolean = false,
     /** Wrong options taken away by the help button for the current question. */
     val hidden: Set<String> = emptySet(),
     /** The help button was used for the current question. */
@@ -121,6 +123,8 @@ data class SessionOutcome(
     val shieldsUsed: Int = 0,
     val shieldEarned: Boolean = false,
     val goalsReached: List<dev.playkey.model.FamilyGoal> = emptyList(),
+    /** This session finished today's challenge of the day. */
+    val dailyChallenge: Boolean = false,
 )
 
 /**
@@ -310,8 +314,9 @@ class PracticeCoordinator(
         val (withMissions, missions) = DailyMissions.claim(withSession, nowMillis, insights)
         val withTicket = if (reward.passed) Island.addTicket(withMissions) else withMissions
         val (withGoals, goalsReached) = FamilyGoals.markReached(withTicket, nowMillis)
-        val newStickers = Stickers.newlyWon(withGoals)
-        val newData = withGoals.copy(stickers = withGoals.stickers + newStickers.associate { it.name to nowMillis })
+        val (withDaily, dailyDone) = if (state.daily) DailyChallenge.complete(withGoals, reward.passed, nowMillis, insights) else withGoals to false
+        val newStickers = Stickers.newlyWon(withDaily)
+        val newData = withDaily.copy(stickers = withDaily.stickers + newStickers.associate { it.name to nowMillis })
         return outcome.copy(
             levelUps = state.levelUps,
             secondChancesWon = state.secondChancesWon,
@@ -323,6 +328,7 @@ class PracticeCoordinator(
             shieldsUsed = shieldsUsed,
             shieldEarned = shieldEarned,
             goalsReached = goalsReached,
+            dailyChallenge = dailyDone,
         ) to newData
     }
 

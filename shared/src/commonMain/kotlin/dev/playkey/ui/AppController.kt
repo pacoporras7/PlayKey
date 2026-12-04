@@ -7,6 +7,7 @@ import dev.playkey.data.FamilyRepository
 import dev.playkey.engine.AdaptiveEngine
 import dev.playkey.engine.AvatarShop
 import dev.playkey.engine.BedtimeRules
+import dev.playkey.engine.DailyChallenge
 import dev.playkey.engine.DailyMissions
 import dev.playkey.engine.Diplomas
 import dev.playkey.engine.ExerciseFactory
@@ -233,6 +234,17 @@ class AppController(
         if (isBedtime()) return
         screen = Screen.Practice(coordinator.start(data, subject, now()))
     }
+
+    /** Starts today's challenge of the day. */
+    fun startDailyChallenge() {
+        if (isBedtime()) return
+        val subject = dailySubject()
+        screen = Screen.Practice(coordinator.start(data, subject, now()).copy(daily = true))
+    }
+
+    fun dailySubject(): Subject = DailyChallenge.subjectFor(data, now(), insights)
+
+    fun dailyChallengeDone(): Boolean = DailyChallenge.isDone(data, now(), insights)
 
     fun submitAnswer(given: String) {
         val current = screen as? Screen.Practice ?: return

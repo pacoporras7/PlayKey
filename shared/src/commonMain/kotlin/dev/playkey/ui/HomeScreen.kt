@@ -122,6 +122,7 @@ fun HomeScreen(controller: AppController) {
                     description = strings.mascotName,
                 )
                 LockCard(controller, locked, now)
+                DailyChallengeCard(controller)
             }
             MissionsCard(controller)
             if (!bedtime) LightningCard(controller)

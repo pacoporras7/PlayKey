@@ -78,6 +78,16 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                     }
                 }
 
+                if (outcome.dailyChallenge) {
+                    SectionCard(Modifier.popIn("daily"), color = PlayKeyColors.Yellow) {
+                        Text(strings.dailyDoneTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFF3D2C00))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            StarIcon(size = 18.dp)
+                            Text(" ${strings.dailyDoneLine(dev.playkey.engine.DailyChallenge.STARS)}", fontWeight = FontWeight.ExtraBold, color = Color(0xFF3D2C00))
+                        }
+                    }
+                }
+
                 val missions = outcome.missions
                 if (missions != null || outcome.tickets > 0 || outcome.shieldsUsed > 0 || outcome.shieldEarned || outcome.goalsReached.isNotEmpty()) {
                     SectionCard(Modifier.popIn("extras")) {

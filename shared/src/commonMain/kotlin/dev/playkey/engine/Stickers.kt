@@ -24,6 +24,13 @@ enum class Sticker(val isWon: (AppData) -> Boolean) {
     COMEBACK({ it.stats.recoveredReviews >= 1 }),
     FIXER({ data -> data.fixes.any { it.isFixed } }),
     EXPLORER({ data -> data.sessions.map { it.subject }.toSet().containsAll(Subject.entries) }),
+
+    // Only won with the challenge of the day.
+    DAILY_1({ it.dailyChallenges.size >= 1 }),
+    DAILY_3({ it.dailyChallenges.size >= 3 }),
+    DAILY_7({ it.dailyChallenges.size >= 7 }),
+    DAILY_15({ it.dailyChallenges.size >= 15 }),
+    DAILY_30({ it.dailyChallenges.size >= 30 }),
 }
 
 object Stickers {

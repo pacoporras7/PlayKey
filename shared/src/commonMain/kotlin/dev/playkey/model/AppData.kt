@@ -32,6 +32,8 @@ data class AppData(
     val diplomas: Map<String, Long> = emptyMap(),
     /** The last questions asked (see [dev.playkey.model.questionKey]), oldest first, so the next days bring different ones. */
     val recentQuestions: List<String> = emptyList(),
+    /** Days (ISO dates) the challenge of the day was finished. */
+    val dailyChallenges: List<String> = emptyList(),
 ) {
     val isOnboarded: Boolean get() = child != null
 

@@ -154,6 +154,11 @@ fun stickerLook(sticker: Sticker): Pair<ImageVector, Color> = when (sticker) {
     Sticker.COMEBACK -> Icons.Filled.Home to PlayKeyColors.Teal
     Sticker.FIXER -> Icons.Filled.Build to PlayKeyColors.Indigo
     Sticker.EXPLORER -> Icons.Filled.Search to PlayKeyColors.Pink
+    Sticker.DAILY_1 -> Icons.Filled.DateRange to PlayKeyColors.Yellow
+    Sticker.DAILY_3 -> Icons.Filled.Favorite to PlayKeyColors.Yellow
+    Sticker.DAILY_7 -> Icons.Filled.Star to PlayKeyColors.Yellow
+    Sticker.DAILY_15 -> Icons.Filled.ThumbUp to PlayKeyColors.Yellow
+    Sticker.DAILY_30 -> Icons.Filled.CheckCircle to PlayKeyColors.Yellow
 }
 
 /** A round, scalloped sticker. Locked stickers are grey with a padlock. */

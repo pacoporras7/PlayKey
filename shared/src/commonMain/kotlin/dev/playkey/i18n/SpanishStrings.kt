@@ -269,6 +269,11 @@ object SpanishStrings : Strings {
         Sticker.COMEBACK -> "Remontada"
         Sticker.FIXER -> "Arreglafallos"
         Sticker.EXPLORER -> "Explorador"
+        Sticker.DAILY_1 -> "Reto del día"
+        Sticker.DAILY_3 -> "Tres soles"
+        Sticker.DAILY_7 -> "Semana dorada"
+        Sticker.DAILY_15 -> "Quince días"
+        Sticker.DAILY_30 -> "Leyenda diaria"
     }
     override fun stickerHow(sticker: Sticker) = when (sticker) {
         Sticker.FIRST_STEP -> "Termina tu primer reto"
@@ -287,6 +292,11 @@ object SpanishStrings : Strings {
         Sticker.COMEBACK -> "Acierta un repaso de un fallo antiguo"
         Sticker.FIXER -> "Arregla un fallo repetido"
         Sticker.EXPLORER -> "Haz un reto de cada asignatura"
+        Sticker.DAILY_1 -> "Exclusiva: haz tu primer reto del día"
+        Sticker.DAILY_3 -> "Exclusiva: haz 3 retos del día"
+        Sticker.DAILY_7 -> "Exclusiva: haz 7 retos del día"
+        Sticker.DAILY_15 -> "Exclusiva: haz 15 retos del día"
+        Sticker.DAILY_30 -> "Exclusiva: haz 30 retos del día"
     }
     override val avatarTitle = "Mi amigo Bip"
     override val avatarBody = "Cada respuesta correcta es una estrella. Con más estrellas desbloqueas colores y gorros."
@@ -542,6 +552,13 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val dailyTitle = "Reto del día"
+    override fun dailyBody(subject: String) = "Hoy toca $subject. Es el mismo reto para toda la familia."
+    override fun dailyReward(stars: Int) = "Premio: +$stars estrellas y pegatinas exclusivas"
+    override val dailyGo = "¡A por él!"
+    override val dailyDone = "¡Hecho! Mañana habrá un reto nuevo."
+    override val dailyDoneTitle = "¡Reto del día superado!"
+    override fun dailyDoneLine(stars: Int) = "+$stars estrellas extra"
     override val readAloudButton = "Escuchar la pregunta"
     override val readAloudSwitch = "Leer las preguntas en voz alta"
     override val readAloudBody = "Bip lee cada pregunta nada más aparecer. El botón del altavoz siempre la vuelve a leer."

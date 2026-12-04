@@ -269,6 +269,11 @@ object EnglishStrings : Strings {
         Sticker.COMEBACK -> "Comeback"
         Sticker.FIXER -> "Fixer"
         Sticker.EXPLORER -> "Explorer"
+        Sticker.DAILY_1 -> "Daily challenge"
+        Sticker.DAILY_3 -> "Three suns"
+        Sticker.DAILY_7 -> "Golden week"
+        Sticker.DAILY_15 -> "Fifteen days"
+        Sticker.DAILY_30 -> "Daily legend"
     }
     override fun stickerHow(sticker: Sticker) = when (sticker) {
         Sticker.FIRST_STEP -> "Finish your first challenge"
@@ -287,6 +292,11 @@ object EnglishStrings : Strings {
         Sticker.COMEBACK -> "Get an old mistake right in a review"
         Sticker.FIXER -> "Fix a repeated mistake"
         Sticker.EXPLORER -> "Do a challenge in every subject"
+        Sticker.DAILY_1 -> "Exclusive: do your first daily challenge"
+        Sticker.DAILY_3 -> "Exclusive: do 3 daily challenges"
+        Sticker.DAILY_7 -> "Exclusive: do 7 daily challenges"
+        Sticker.DAILY_15 -> "Exclusive: do 15 daily challenges"
+        Sticker.DAILY_30 -> "Exclusive: do 30 daily challenges"
     }
     override val avatarTitle = "My buddy Bip"
     override val avatarBody = "Every correct answer is a star. More stars unlock colours and hats."
@@ -542,6 +552,13 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val dailyTitle = "Challenge of the day"
+    override fun dailyBody(subject: String) = "Today it's $subject. The same challenge for the whole family."
+    override fun dailyReward(stars: Int) = "Prize: +$stars stars and exclusive stickers"
+    override val dailyGo = "Let's do it!"
+    override val dailyDone = "Done! A new challenge comes tomorrow."
+    override val dailyDoneTitle = "Challenge of the day complete!"
+    override fun dailyDoneLine(stars: Int) = "+$stars extra stars"
     override val readAloudButton = "Hear the question"
     override val readAloudSwitch = "Read questions aloud"
     override val readAloudBody = "Bip reads each question as soon as it appears. The speaker button always reads it again."
