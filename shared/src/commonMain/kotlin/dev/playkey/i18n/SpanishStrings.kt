@@ -555,6 +555,19 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val otherPhoneTitle = "Ver el progreso en otro móvil"
+    override fun otherPhoneBody(name: String) = "Envía el progreso de $name al móvil de otro adulto (por WhatsApp o email). Allí, en esta misma tarjeta, se pega y se ve su informe semanal. Sin cuentas ni internet: para ponerlo al día, se vuelve a enviar."
+    override val otherPhoneShare = "Enviar progreso"
+    override val followTitle = "Pegar el progreso que te han enviado"
+    override val followHint = "Pega aquí la línea que empieza por PLAYKEY-PROGRESS"
+    override val followButton = "Ver su progreso"
+    override fun followDone(name: String) = "Listo: el progreso de $name está en la pestaña Progreso."
+    override fun followedFrom(name: String, days: Int) = "$name, desde otro móvil · " + when (days) {
+        0 -> "enviado hoy"
+        1 -> "enviado ayer"
+        else -> "enviado hace $days días"
+    }
+    override val unfollow = "Quitar"
     override val widgetMinutes = "min de juego"
     override val widgetLocked = "Bloqueado: haz un reto"
     override val widgetDailyDone = "Reto del día: ¡hecho!"

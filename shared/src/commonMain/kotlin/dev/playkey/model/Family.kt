@@ -28,6 +28,8 @@ data class Family(
     val parentTourSeen: Boolean = false,
     /** Other adults who can open the parent area, each with their own PIN. */
     val guardians: List<Guardian> = emptyList(),
+    /** Children whose progress was shared from another phone, to follow it here (read-only). */
+    val followed: List<FollowedChild> = emptyList(),
 ) {
     val active: AppData? get() = children.getOrNull(activeChild)
 
@@ -58,6 +60,10 @@ data class ParentLock(
         const val BLOCK_MILLIS = 60_000L
     }
 }
+
+/** A child's progress received from another phone, as it was when shared. */
+@Serializable
+data class FollowedChild(val data: AppData, val sharedAtMillis: Long)
 
 /** Another adult (a parent, a grandparent, a carer) with their own PIN. */
 @Serializable

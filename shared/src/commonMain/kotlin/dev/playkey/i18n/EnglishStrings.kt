@@ -555,6 +555,19 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val otherPhoneTitle = "See the progress on another phone"
+    override fun otherPhoneBody(name: String) = "Send $name's progress to another adult's phone (WhatsApp, email...). There, in this same card, they paste it and see the weekly report. No accounts or internet: to bring it up to date, send it again."
+    override val otherPhoneShare = "Send progress"
+    override val followTitle = "Paste progress you received"
+    override val followHint = "Paste the line starting with PLAYKEY-PROGRESS"
+    override val followButton = "See their progress"
+    override fun followDone(name: String) = "Done: $name's progress is in the Progress tab."
+    override fun followedFrom(name: String, days: Int) = "$name, from another phone · " + when (days) {
+        0 -> "sent today"
+        1 -> "sent yesterday"
+        else -> "sent $days days ago"
+    }
+    override val unfollow = "Remove"
     override val widgetMinutes = "min of play"
     override val widgetLocked = "Locked: do a challenge"
     override val widgetDailyDone = "Challenge of the day: done!"

@@ -260,6 +260,24 @@ class AppController(
         return true
     }
 
+    /** The child playing now, as one line to paste on another adult's phone. */
+    fun exportProgress(): String = dev.playkey.data.ProgressShare.export(data, now())
+
+    /** Follows a child shared from another phone (replacing an older copy of the same child). Returns the name, or null. */
+    fun followProgress(text: String): String? {
+        val (child, sharedAt) = dev.playkey.data.ProgressShare.import(text) ?: return null
+        val name = child.child?.name ?: return null
+        val others = family.followed.filterNot { it.data.child?.name == name }
+        updateFamily(family.copy(followed = (others + dev.playkey.model.FollowedChild(child, sharedAt)).takeLast(Family.MAX_CHILDREN)))
+        return name
+    }
+
+    fun unfollow(name: String) = updateFamily(family.copy(followed = family.followed.filterNot { it.data.child?.name == name }))
+
+    /** The weekly report of a followed child, worked out from the shared copy. */
+    fun weeklySummaryOf(child: dev.playkey.model.FollowedChild): WeeklySummary =
+        WeeklySummaries.build(child.data, child.sharedAtMillis, insights)
+
     fun markParentTourSeen() {
         if (!family.parentTourSeen) updateFamily(family.copy(parentTourSeen = true))
     }

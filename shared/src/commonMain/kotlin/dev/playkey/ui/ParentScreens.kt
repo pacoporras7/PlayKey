@@ -137,6 +137,8 @@ private fun ProgressTab(controller: AppController) {
 
         ActivityCard(controller)
 
+        FollowedChildren(controller)
+
         SectionCard {
             Text(strings.lastSevenDays, fontWeight = FontWeight.Bold)
             WeekChart(report)
@@ -668,6 +670,8 @@ private fun FamilyTab(controller: AppController) {
             if (hasPin) GuardiansEditor(controller)
             TextButton(onClick = controller::replayParentTour) { Text(strings.parentTourAgain) }
         }
+
+        OtherPhoneCard(controller)
 
         BackupCard(controller)
 

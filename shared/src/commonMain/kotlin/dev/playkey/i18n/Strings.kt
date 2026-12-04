@@ -357,6 +357,15 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val otherPhoneTitle: String
+    fun otherPhoneBody(name: String): String
+    val otherPhoneShare: String
+    val followTitle: String
+    val followHint: String
+    val followButton: String
+    fun followDone(name: String): String
+    fun followedFrom(name: String, days: Int): String
+    val unfollow: String
     val widgetMinutes: String
     val widgetLocked: String
     val widgetDailyDone: String
