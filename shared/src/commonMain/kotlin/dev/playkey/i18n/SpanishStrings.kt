@@ -552,6 +552,18 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val backupTitle = "Sin internet y copia de seguridad"
+    override val offlineNote = "PlayKey funciona sin internet: todo se guarda solo en este dispositivo y no se envía a ningún servidor."
+    override val backupBody = "Para cambiar de móvil o reinstalar sin perder estrellas, disfraces ni progreso, haz una copia y guárdala, por ejemplo en una nota o en un correo para ti."
+    override val backupCopy = "Copiar la copia de seguridad"
+    override val backupShare = "Compartir la copia"
+    override val backupCopied = "Copiada. Pégala en una nota o en un correo para guardarla."
+    override val restoreTitle = "Restaurar una copia"
+    override val restoreHint = "Pega aquí la copia (empieza por PLAYKEY-BACKUP)"
+    override val restoreButton = "Restaurar"
+    override val restoreConfirm = "Se sustituirá todo lo de este dispositivo (niños, progreso y ajustes) por la copia. ¿Continuar?"
+    override val restoreDone = "¡Copia restaurada!"
+    override val restoreInvalid = "Esa copia no es válida. Comprueba que la has pegado entera."
     override val parentTourTitles = listOf(
         "Progreso",
         "Cuánto tiempo se gana",

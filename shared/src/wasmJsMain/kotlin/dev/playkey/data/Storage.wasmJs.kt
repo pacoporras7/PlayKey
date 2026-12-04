@@ -13,3 +13,8 @@ private class LocalStorageStore : KeyValueStore {
 actual fun platformKeyValueStore(): KeyValueStore = LocalStorageStore()
 
 actual val platformName: String = "Web (Kotlin/Wasm)"
+
+/** No share sheet here: the backup is copied to the clipboard instead. */
+actual val canShareText: Boolean = false
+
+actual fun shareText(subject: String, text: String): Boolean = false

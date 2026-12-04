@@ -357,6 +357,19 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Backup and offline
+    val backupTitle: String
+    val offlineNote: String
+    val backupBody: String
+    val backupCopy: String
+    val backupShare: String
+    val backupCopied: String
+    val restoreTitle: String
+    val restoreHint: String
+    val restoreButton: String
+    val restoreConfirm: String
+    val restoreDone: String
+    val restoreInvalid: String
     // Parent area guide
     val parentTourTitles: List<String>
     val parentTourBodies: List<String>

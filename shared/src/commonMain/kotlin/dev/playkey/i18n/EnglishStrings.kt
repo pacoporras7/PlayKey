@@ -552,6 +552,18 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val backupTitle = "Offline and backup"
+    override val offlineNote = "PlayKey works without internet: everything is kept only on this device and never sent to a server."
+    override val backupBody = "To change phone or reinstall without losing stars, costumes or progress, make a backup and keep it, for example in a note or an email to yourself."
+    override val backupCopy = "Copy the backup"
+    override val backupShare = "Share the backup"
+    override val backupCopied = "Copied. Paste it into a note or an email to keep it."
+    override val restoreTitle = "Restore a backup"
+    override val restoreHint = "Paste the backup here (it starts with PLAYKEY-BACKUP)"
+    override val restoreButton = "Restore"
+    override val restoreConfirm = "Everything on this device (children, progress and settings) will be replaced by the backup. Continue?"
+    override val restoreDone = "Backup restored!"
+    override val restoreInvalid = "That backup is not valid. Check you pasted all of it."
     override val parentTourTitles = listOf(
         "Progress",
         "How much time is earned",

@@ -557,6 +557,8 @@ private fun FamilyTab(controller: AppController) {
             TextButton(onClick = controller::replayParentTour) { Text(strings.parentTourAgain) }
         }
 
+        BackupCard(controller)
+
         SectionCard {
             Text(strings.appearanceTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(strings.themeLabel, fontWeight = FontWeight.SemiBold)

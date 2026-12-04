@@ -23,3 +23,8 @@ actual fun platformKeyValueStore(): KeyValueStore =
     FileStore(File(System.getProperty("user.home"), ".playkey"))
 
 actual val platformName: String = "Desktop (${System.getProperty("os.name")})"
+
+/** No share sheet here: the backup is copied to the clipboard instead. */
+actual val canShareText: Boolean = false
+
+actual fun shareText(subject: String, text: String): Boolean = false

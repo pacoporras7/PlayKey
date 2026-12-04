@@ -194,6 +194,17 @@ class AppController(
         if (!family.tourSeen) updateFamily(family.copy(tourSeen = true))
     }
 
+    /** The whole family as one line of text, to keep somewhere safe. */
+    fun exportBackup(): String = dev.playkey.data.Backup.export(family)
+
+    /** Replaces everything on this device with a backup. False when the text is not a valid backup. */
+    fun restoreBackup(text: String): Boolean {
+        val restored = dev.playkey.data.Backup.import(text) ?: return false
+        updateFamily(restored)
+        syncGate()
+        return true
+    }
+
     fun markParentTourSeen() {
         if (!family.parentTourSeen) updateFamily(family.copy(parentTourSeen = true))
     }

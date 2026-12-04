@@ -72,19 +72,22 @@ class FamilyRepository(private val store: KeyValueStore) {
         store.write(KEY, storageJson.encodeToString(Family.serializer(), family))
     }
 
-    private fun decode(text: String?): Family? {
-        if (text.isNullOrBlank()) return null
-        return runCatching {
-            val version = storageJson.parseToJsonElement(text).jsonObject["version"]?.jsonPrimitive?.int ?: 1
-            if (version > Family.CURRENT_VERSION) return null // written by a newer app: do not guess.
-            Migrations.upgrade(storageJson.decodeFromString(Family.serializer(), text), version)
-        }.getOrNull()
-    }
+    private fun decode(text: String?): Family? = decodeFamily(text)
 
     companion object {
         const val KEY = "playkey.family"
         const val BACKUP_KEY = "playkey.family.backup"
     }
+}
+
+/** Reads a saved [Family], upgrading older versions. Null when it is damaged or from a newer app. */
+internal fun decodeFamily(text: String?): Family? {
+    if (text.isNullOrBlank()) return null
+    return runCatching {
+        val version = storageJson.parseToJsonElement(text).jsonObject["version"]?.jsonPrimitive?.int ?: 1
+        if (version > Family.CURRENT_VERSION) return null // written by a newer app: do not guess.
+        Migrations.upgrade(storageJson.decodeFromString(Family.serializer(), text), version)
+    }.getOrNull()
 }
 
 /** Step-by-step upgrades between saved versions. Each step only knows the one before it. */

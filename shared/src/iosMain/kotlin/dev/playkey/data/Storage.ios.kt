@@ -15,3 +15,8 @@ private class UserDefaultsStore : KeyValueStore {
 actual fun platformKeyValueStore(): KeyValueStore = UserDefaultsStore()
 
 actual val platformName: String = "iOS"
+
+/** No share sheet here: the backup is copied to the clipboard instead. */
+actual val canShareText: Boolean = false
+
+actual fun shareText(subject: String, text: String): Boolean = false
