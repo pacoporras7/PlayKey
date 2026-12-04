@@ -26,6 +26,8 @@ data class Family(
     val tourSeen: Boolean = false,
     /** True once the parent area guide was finished or skipped. */
     val parentTourSeen: Boolean = false,
+    /** Other adults who can open the parent area, each with their own PIN. */
+    val guardians: List<Guardian> = emptyList(),
 ) {
     val active: AppData? get() = children.getOrNull(activeChild)
 
@@ -33,6 +35,7 @@ data class Family(
         /** 1 = a single child (`playkey.data.v1`), 2 = families, difficulty ladder and stats. */
         const val CURRENT_VERSION = 2
         const val MAX_CHILDREN = 6
+        const val MAX_GUARDIANS = 4
     }
 }
 
@@ -55,6 +58,10 @@ data class ParentLock(
         const val BLOCK_MILLIS = 60_000L
     }
 }
+
+/** Another adult (a parent, a grandparent, a carer) with their own PIN. */
+@Serializable
+data class Guardian(val id: Long, val name: String, val lock: ParentLock)
 
 /** Device-wide look and accessibility options. */
 @Serializable

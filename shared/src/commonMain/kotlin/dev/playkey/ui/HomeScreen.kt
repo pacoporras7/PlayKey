@@ -68,6 +68,8 @@ fun HomeScreen(controller: AppController) {
     val avatar = data.child?.avatar ?: dev.playkey.model.Avatar()
     val streak = controller.streakDays()
     val bedtime = controller.isBedtime(now)
+    val school = !bedtime && controller.isSchoolTime(now)
+    val resting = bedtime || school
     var breathing by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
@@ -115,6 +117,15 @@ fun HomeScreen(controller: AppController) {
                     description = strings.sleepingTitle,
                 )
                 SleepCard(controller)
+            } else if (school) {
+                MascotSays(
+                    avatar = avatar,
+                    mood = Mood.IDLE,
+                    text = strings.schoolBubble,
+                    size = 96.dp,
+                    description = strings.schoolTitle,
+                )
+                SchoolCard(controller)
             } else {
                 MascotSays(
                     avatar = avatar,
@@ -128,13 +139,13 @@ fun HomeScreen(controller: AppController) {
                 if (controller.bossReady()) WeeklyBossCard(controller)
             }
             MissionsCard(controller)
-            if (!bedtime) LightningCard(controller)
+            if (!resting) LightningCard(controller)
             if (data.goals.isNotEmpty()) GoalsCard(controller)
         },
         second = {
             Text(strings.mapTitle, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             // While Bip sleeps the path rests too: dimmed, and challenges wait until the morning.
-            Column(Modifier.alpha(if (bedtime) 0.4f else 1f)) { SubjectPath(controller) }
+            Column(Modifier.alpha(if (resting) 0.4f else 1f)) { SubjectPath(controller) }
             SectionCard { ComingSoonSubjects(controller.strings) }
         },
     )
@@ -151,6 +162,15 @@ private fun SleepCard(controller: AppController) {
             Text(strings.sleepingTitle, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
         }
         Text(strings.sleepingBody(controller.data.settings.bedtime.endHour), color = Color.White.copy(alpha = 0.85f))
+    }
+}
+
+@Composable
+private fun SchoolCard(controller: AppController) {
+    val strings = controller.strings
+    SectionCard(color = PlayKeyColors.Sky) {
+        Text(strings.schoolTitle, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+        Text(strings.schoolBody(controller.data.settings.schoolTime.endHour), color = Color.White.copy(alpha = 0.9f))
     }
 }
 

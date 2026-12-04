@@ -555,6 +555,21 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val schoolBubble = "Time to learn at school!"
+    override val schoolTitle = "School time"
+    override fun schoolBody(endHour: Int) = "No playing or earning play time right now. See you at $endHour:00."
+    override val schoolTimeTitle = "School hours"
+    override val schoolTimeBody = "During these hours play time can be neither used nor earned, and challenges wait."
+    override val schoolTimeSwitch = "Turn on school hours"
+    override fun weekdayShort(isoDay: Int) = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")[(isoDay - 1).coerceIn(0, 6)]
+    override val guardiansTitle = "Other adults"
+    override val guardiansBody = "Grandparents, carers or the other parent can have their own PIN. The activity list shows who gave time or locked."
+    override val guardianNameLabel = "Name (for example, Grandma)"
+    override val guardianPinLabel = "Their 4-digit PIN"
+    override val guardianAdd = "Add adult"
+    override val guardianError = "Another adult already uses that PIN, or something is missing."
+    override fun guardianSignedIn(name: String) = "Signed in as $name"
+    override val mainAdult = "Main adult"
     override val typeAnswersSwitch = "Answer by typing"
     override fun typeAnswersBody(dictation: Boolean) = "Sums are typed on the keypad instead of picked from options, so answers cannot be found by ruling options out" +
         if (dictation) ". In spelling, the voice says a word and the child writes it." else "."

@@ -6,6 +6,7 @@ import dev.playkey.model.FamilyGoal
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -110,6 +111,44 @@ object FamilyGoals {
         val ids = reached.map { it.id }.toSet()
         return data.copy(goals = data.goals.map { if (it.id in ids) it.copy(reachedAtMillis = nowMillis) else it }) to reached
     }
+}
+
+/** School hours: on school days between the two hours play time is neither used nor earned. */
+object SchoolRules {
+    fun isSchoolTime(school: dev.playkey.model.SchoolTime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Boolean {
+        if (!school.enabled || school.startHour >= school.endHour) return false
+        val now = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone)
+        return now.dayOfWeek.ordinal + 1 in school.days && now.hour >= school.startHour && now.hour < school.endHour
+    }
+
+    /** The next moment school time starts (within a week), or null when it is off. */
+    fun nextStart(school: dev.playkey.model.SchoolTime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long? {
+        if (!school.enabled || school.startHour >= school.endHour || school.days.isEmpty()) return null
+        val today = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone).date
+        for (offset in 0..7) {
+            val day = today.plus(kotlinx.datetime.DatePeriod(days = offset))
+            if (day.dayOfWeek.ordinal + 1 !in school.days) continue
+            val start = LocalDateTime(day, LocalTime(school.startHour, 0)).toInstant(timeZone).toEpochMilliseconds()
+            if (start > nowMillis) return start
+        }
+        return null
+    }
+
+    /** When today's school time ends, for the child's message. */
+    fun endHour(school: dev.playkey.model.SchoolTime): Int = school.endHour
+
+    /** Play time actually usable: none during school time, and it stops when school starts. */
+    fun usableUntil(school: dev.playkey.model.SchoolTime, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long {
+        if (isSchoolTime(school, nowMillis, timeZone)) return minOf(unlockedUntilMillis, nowMillis)
+        val start = nextStart(school, nowMillis, timeZone) ?: return unlockedUntilMillis
+        return minOf(unlockedUntilMillis, start)
+    }
+}
+
+/** Bedtime and school time together. */
+object QuietTimes {
+    fun usableUntil(settings: dev.playkey.model.ParentSettings, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long =
+        SchoolRules.usableUntil(settings.schoolTime, BedtimeRules.usableUntil(settings.bedtime, unlockedUntilMillis, nowMillis, timeZone), nowMillis, timeZone)
 }
 
 /** Bedtime: between [Bedtime.startHour] and [Bedtime.endHour] the device stays locked and practice waits. */

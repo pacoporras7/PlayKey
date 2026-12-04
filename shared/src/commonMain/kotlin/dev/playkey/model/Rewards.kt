@@ -55,3 +55,15 @@ data class LightningStats(val best: Int = 0, val played: Int = 0)
 /** Hours when the device stays locked and Bip sleeps. [startHour] may be later than [endHour] (overnight). */
 @Serializable
 data class Bedtime(val enabled: Boolean = false, val startHour: Int = 21, val endHour: Int = 7)
+
+/**
+ * School hours: on the chosen [days] (ISO numbers, 1 = Monday) between [startHour] and [endHour]
+ * play time can be neither used nor earned. Unlike bedtime, it never crosses midnight.
+ */
+@Serializable
+data class SchoolTime(
+    val enabled: Boolean = false,
+    val startHour: Int = 9,
+    val endHour: Int = 14,
+    val days: Set<Int> = setOf(1, 2, 3, 4, 5),
+)

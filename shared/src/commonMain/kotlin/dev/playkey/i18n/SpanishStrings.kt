@@ -555,6 +555,21 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val schoolBubble = "¡Ahora toca aprender en el cole!"
+    override val schoolTitle = "Hora del cole"
+    override fun schoolBody(endHour: Int) = "Ahora no se puede jugar ni ganar tiempo. Volvemos a las $endHour:00."
+    override val schoolTimeTitle = "Horario del colegio"
+    override val schoolTimeBody = "En estas horas no se puede usar ni ganar tiempo de juego, y los retos esperan."
+    override val schoolTimeSwitch = "Activar el horario del colegio"
+    override fun weekdayShort(isoDay: Int) = listOf("L", "M", "X", "J", "V", "S", "D")[(isoDay - 1).coerceIn(0, 6)]
+    override val guardiansTitle = "Otros adultos"
+    override val guardiansBody = "Abuelos, cuidadores o el otro padre o madre pueden tener su propio PIN. En la actividad se verá quién dio tiempo o bloqueó."
+    override val guardianNameLabel = "Nombre (por ejemplo, Abuela)"
+    override val guardianPinLabel = "Su PIN de 4 cifras"
+    override val guardianAdd = "Añadir adulto"
+    override val guardianError = "Ese PIN ya lo usa otro adulto, o falta algún dato."
+    override fun guardianSignedIn(name: String) = "Has entrado como $name"
+    override val mainAdult = "Adulto principal"
     override val typeAnswersSwitch = "Responder escribiendo"
     override fun typeAnswersBody(dictation: Boolean) = "Las cuentas se escriben con el teclado en vez de elegir entre opciones, así no se acierta por descarte" +
         if (dictation) ". En ortografía, la voz dicta la palabra y hay que escribirla." else "."

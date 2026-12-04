@@ -141,7 +141,7 @@ class AppController(
 
     /** Earned play time, cut short by bedtime. */
     fun usableUntil(nowMillis: Long = now()): Long =
-        BedtimeRules.usableUntil(data.settings.bedtime, liveUnlockedUntil(nowMillis), nowMillis)
+        dev.playkey.engine.QuietTimes.usableUntil(data.settings, liveUnlockedUntil(nowMillis), nowMillis)
 
     /** Play time left, paused while the child is not playing on platforms that can tell. */
     fun playTimeLeft(nowMillis: Long = now()): Long = (usableUntil(nowMillis) - nowMillis).coerceAtLeast(0)
@@ -181,8 +181,11 @@ class AppController(
         }
     }
 
-    private fun logged(data: AppData, kind: ActivityKind, minutes: Int = 0): AppData =
-        data.copy(activity = (data.activity + ActivityEvent(kind, now(), minutes)).takeLast(AppData.MAX_ACTIVITY))
+    private fun logged(data: AppData, kind: ActivityKind, minutes: Int = 0): AppData {
+        // Only what an adult did carries their name.
+        val by = if (kind == ActivityKind.GIVEN || kind == ActivityKind.LOCKED) guardianName ?: family.guardians.firstOrNull()?.let { strings.mainAdult } else null
+        return data.copy(activity = (data.activity + ActivityEvent(kind, now(), minutes, by)).takeLast(AppData.MAX_ACTIVITY))
+    }
 
     fun dismissBlockedNotice(startChallenge: Boolean) {
         blockedNotice = null
@@ -190,6 +193,14 @@ class AppController(
     }
 
     fun isBedtime(nowMillis: Long = now()): Boolean = BedtimeRules.isBedtime(data.settings.bedtime, nowMillis)
+
+    fun isSchoolTime(nowMillis: Long = now()): Boolean = dev.playkey.engine.SchoolRules.isSchoolTime(data.settings.schoolTime, nowMillis)
+
+    /** Bedtime or school time: challenges wait and play time cannot be used. */
+    fun isResting(nowMillis: Long = now()): Boolean = isBedtime(nowMillis) || isSchoolTime(nowMillis)
+
+    fun updateSchoolTime(transform: (dev.playkey.model.SchoolTime) -> dev.playkey.model.SchoolTime) =
+        updateSettings { it.copy(schoolTime = transform(it.schoolTime)) }
 
     fun missions(): List<MissionProgress> = DailyMissions.progress(data, now(), insights)
 
@@ -298,7 +309,7 @@ class AppController(
     // ---------------------------------------------------------------- Practice
 
     fun startPractice(subject: Subject) {
-        if (isBedtime()) return
+        if (isResting()) return
         screen = Screen.Practice(typed(coordinator.start(data, subject, now())))
     }
 
@@ -311,7 +322,7 @@ class AppController(
 
     /** Starts today's challenge of the day. */
     fun startDailyChallenge() {
-        if (isBedtime()) return
+        if (isResting()) return
         val subject = dailySubject()
         screen = Screen.Practice(typed(coordinator.start(data, subject, now()).copy(daily = true)))
     }
@@ -393,7 +404,7 @@ class AppController(
 
     /** Starts the weekly boss: last week's mistakes, one after another. */
     fun startBoss() {
-        if (isBedtime() || !bossReady()) return
+        if (isResting() || !bossReady()) return
         coordinator.startBoss(data, now())?.let { screen = Screen.Practice(typed(it)) }
     }
 
@@ -411,7 +422,7 @@ class AppController(
     private val lightningRandom = kotlin.random.Random.Default
 
     fun openLightning() {
-        if (!isBedtime()) screen = Screen.Lightning
+        if (!isResting()) screen = Screen.Lightning
     }
 
     fun lightningQuestion(recent: Set<String>): dev.playkey.model.Exercise =
@@ -486,8 +497,21 @@ class AppController(
         screen = Screen.Pin(if (family.parentLock.hasPin) PinPurpose.ENTER else PinPurpose.CREATE)
     }
 
-    /** Checks the PIN; on success opens the parent area. */
+    /** The adult who opened the parent area with their own PIN, for the activity list. Null for the main PIN. */
+    var guardianName: String? by mutableStateOf(null)
+        private set
+
+    /** Checks the PIN (the main one or another adult's); on success opens the parent area. */
     fun enterPin(pin: String): ParentPin.Check {
+        val blocked = now() < family.parentLock.blockedUntilMillis
+        val guardian = if (blocked) null else family.guardians.firstOrNull { ParentPin.matches(it.lock, pin) }
+        if (guardian != null) {
+            guardianName = guardian.name
+            updateFamily(family.copy(parentLock = family.parentLock.copy(failedTries = 0)))
+            screen = Screen.Parent
+            return ParentPin.Check.Correct
+        }
+        guardianName = null
         val (result, lock) = ParentPin.check(family.parentLock, pin, now())
         updateFamily(family.copy(parentLock = lock))
         if (result == ParentPin.Check.Correct) screen = Screen.Parent
@@ -512,7 +536,19 @@ class AppController(
         screen = Screen.Pin(PinPurpose.CREATE)
     }
 
-    fun removePin() = updateFamily(family.copy(parentLock = family.parentLock.copy(pinHash = null, salt = "", failedTries = 0)))
+    /** Without the main PIN there is nothing to protect, so the other adults' PINs go too. */
+    fun removePin() = updateFamily(family.copy(parentLock = family.parentLock.copy(pinHash = null, salt = "", failedTries = 0), guardians = emptyList()))
+
+    /** Adds another adult with their own PIN. False when the name is empty, the PIN is not valid or already used. */
+    fun addGuardian(name: String, pin: String): Boolean {
+        val clean = name.trim().take(20)
+        if (clean.isEmpty() || !ParentPin.isValid(pin) || !family.parentLock.hasPin || family.guardians.size >= Family.MAX_GUARDIANS) return false
+        if (ParentPin.matches(family.parentLock, pin) || family.guardians.any { ParentPin.matches(it.lock, pin) }) return false
+        updateFamily(family.copy(guardians = family.guardians + dev.playkey.model.Guardian(now(), clean, ParentPin.set(pin))))
+        return true
+    }
+
+    fun removeGuardian(id: Long) = updateFamily(family.copy(guardians = family.guardians.filterNot { it.id == id }))
 
     /** "Forgot the PIN?": the adult questions were answered, so the old PIN is removed and a new one is asked for. */
     fun resetPin() {
@@ -583,7 +619,7 @@ class AppController(
     private fun syncGate() {
         gate.onLockChanged(
             data.settings.deviceLockEnabled && data.isOnboarded,
-            BedtimeRules.usableUntil(data.settings.bedtime, data.unlockedUntilMillis, now()),
+            dev.playkey.engine.QuietTimes.usableUntil(data.settings, data.unlockedUntilMillis, now()),
         )
         if (gate.supportsGroupLimits) gate.setGroupLimits(data.settings.groupLimits.mapKeys { it.key.name })
     }

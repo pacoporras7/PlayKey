@@ -462,7 +462,79 @@ private fun SettingsTab(controller: AppController) {
             }
         }
 
+        val school = settings.schoolTime
+        SectionCard {
+            Text(strings.schoolTimeTitle, fontWeight = FontWeight.Bold)
+            Subtitle(strings.schoolTimeBody)
+            SwitchRow(strings.schoolTimeSwitch, school.enabled) { enabled -> controller.updateSchoolTime { it.copy(enabled = enabled) } }
+            if (school.enabled) {
+                Stepper(strings.bedtimeFrom, school.startHour, 0..22) { hour ->
+                    controller.updateSchoolTime { it.copy(startHour = hour, endHour = maxOf(it.endHour, hour + 1)) }
+                }
+                Stepper(strings.bedtimeTo, school.endHour, 1..23) { hour ->
+                    controller.updateSchoolTime { it.copy(endHour = hour, startHour = minOf(it.startHour, hour - 1)) }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (1..7).forEach { day ->
+                        FilterChip(
+                            selected = day in school.days,
+                            onClick = { controller.updateSchoolTime { it.copy(days = if (day in it.days) it.days - day else it.days + day) } },
+                            label = { Text(strings.weekdayShort(day)) },
+                        )
+                    }
+                }
+            }
+        }
+
         GoalsEditor(controller)
+    }
+}
+
+/** Other adults who open the parent area with their own PIN. */
+@Composable
+private fun GuardiansEditor(controller: AppController) {
+    val strings = controller.strings
+    val family = controller.family
+    var name by remember { mutableStateOf("") }
+    var pin by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    Text(strings.guardiansTitle, fontWeight = FontWeight.Bold)
+    Subtitle(strings.guardiansBody)
+    controller.guardianName?.let { Pill(strings.guardianSignedIn(it), PlayKeyColors.Sky) }
+    family.guardians.forEach { guardian ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(guardian.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = { controller.removeGuardian(guardian.id) }) { Text(strings.goalDelete) }
+        }
+    }
+    if (family.guardians.size < Family.MAX_GUARDIANS) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(20) },
+            label = { Text(strings.guardianNameLabel) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = pin,
+            onValueChange = { value -> pin = value.filter { it.isDigit() }.take(4) },
+            label = { Text(strings.guardianPinLabel) },
+            singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (error) Text(strings.guardianError, color = palette.wrong, fontSize = 13.sp)
+        OutlinedButton(
+            onClick = {
+                error = !controller.addGuardian(name, pin)
+                if (!error) {
+                    name = ""
+                    pin = ""
+                }
+            },
+            enabled = name.isNotBlank() && pin.length == 4,
+        ) { Text(strings.guardianAdd) }
     }
 }
 
@@ -593,6 +665,7 @@ private fun FamilyTab(controller: AppController) {
                 OutlinedButton(onClick = controller::changePin) { Text(if (hasPin) strings.pinChange else strings.pinCreate) }
                 if (hasPin) OutlinedButton(onClick = controller::removePin) { Text(strings.pinRemove) }
             }
+            if (hasPin) GuardiansEditor(controller)
             TextButton(onClick = controller::replayParentTour) { Text(strings.parentTourAgain) }
         }
 

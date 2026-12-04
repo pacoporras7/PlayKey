@@ -37,6 +37,9 @@ object ParentPin {
         }
     }
 
+    /** True when [pin] is this lock's PIN. Does not count tries: used to recognise other adults. */
+    fun matches(lock: ParentLock, pin: String): Boolean = lock.pinHash != null && hash(pin, lock.salt) == lock.pinHash
+
     /** 64-bit FNV-1a, repeated [ROUNDS] times so the hash is not instant to brute-force. */
     internal fun hash(pin: String, salt: String): String {
         var value = 0xcbf29ce484222325uL

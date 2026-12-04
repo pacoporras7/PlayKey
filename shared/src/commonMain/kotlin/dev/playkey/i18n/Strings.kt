@@ -357,6 +357,21 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val schoolBubble: String
+    val schoolTitle: String
+    fun schoolBody(endHour: Int): String
+    val schoolTimeTitle: String
+    val schoolTimeBody: String
+    val schoolTimeSwitch: String
+    fun weekdayShort(isoDay: Int): String
+    val guardiansTitle: String
+    val guardiansBody: String
+    val guardianNameLabel: String
+    val guardianPinLabel: String
+    val guardianAdd: String
+    val guardianError: String
+    fun guardianSignedIn(name: String): String
+    val mainAdult: String
     val typeAnswersSwitch: String
     fun typeAnswersBody(dictation: Boolean): String
     val listenAgain: String

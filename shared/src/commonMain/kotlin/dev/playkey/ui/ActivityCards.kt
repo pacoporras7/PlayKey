@@ -83,7 +83,11 @@ internal fun ActivityCard(controller: AppController) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Dot(color, 10.dp)
-                Text(strings.activityLine(event.kind, event.minutes), modifier = Modifier.weight(1f), fontSize = 15.sp)
+                Text(
+                    strings.activityLine(event.kind, event.minutes) + (event.by?.let { " · $it" } ?: ""),
+                    modifier = Modifier.weight(1f),
+                    fontSize = 15.sp,
+                )
                 Text("$day $clock", fontSize = 13.sp, color = palette.muted, modifier = Modifier.width(92.dp))
             }
         }

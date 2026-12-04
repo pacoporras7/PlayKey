@@ -105,7 +105,7 @@ enum class AppGroup { GAMES, VIDEO, SOCIAL }
 
 /** Something that happened to play time, shown to the parent. */
 @Serializable
-data class ActivityEvent(val kind: ActivityKind, val timestampMillis: Long, val minutes: Int = 0)
+data class ActivityEvent(val kind: ActivityKind, val timestampMillis: Long, val minutes: Int = 0, val by: String? = null)
 
 @Serializable
 enum class ActivityKind { EARNED, GIVEN, LOCKED, TIME_UP }
@@ -125,6 +125,7 @@ data class ParentSettings(
     val enabledSubjects: Set<Subject> = Subject.entries.toSet(),
     val deviceLockEnabled: Boolean = false,
     val bedtime: Bedtime = Bedtime(),
+    val schoolTime: SchoolTime = SchoolTime(),
     /** Notify on this device when play time is earned or used up. */
     val parentNotifications: Boolean = false,
     /** Most minutes a day for each kind of app, on top of earned play time (Android). Missing or 0 means no limit. */
