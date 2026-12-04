@@ -8,7 +8,7 @@ name: iPhone
 
 on:
   push:
-    paths: ["iosApp/**", "shared/**", ".github/workflows/ios.yml"]
+    paths: ["iosApp/**", "shared/**", "gradlew", ".github/workflows/ios.yml"]
   workflow_dispatch:
     inputs:
       destination:
