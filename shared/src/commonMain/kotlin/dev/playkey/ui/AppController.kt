@@ -67,6 +67,9 @@ enum class PinPurpose {
 
     /** Offered the first time the parent area is opened, or from its settings. */
     CREATE,
+
+    /** After "forgot the PIN?": the old PIN is gone and a new one is asked for. */
+    RECREATE,
 }
 
 /**
@@ -400,10 +403,10 @@ class AppController(
 
     fun removePin() = updateFamily(family.copy(parentLock = family.parentLock.copy(pinHash = null, salt = "", failedTries = 0)))
 
-    /** "Forgot the PIN?": the adult question was answered, so the PIN is removed and the area opens. */
+    /** "Forgot the PIN?": the adult questions were answered, so the old PIN is removed and a new one is asked for. */
     fun resetPin() {
         removePin()
-        screen = Screen.Parent
+        screen = Screen.Pin(PinPurpose.RECREATE)
     }
 
     fun updateSettings(transform: (ParentSettings) -> ParentSettings) =

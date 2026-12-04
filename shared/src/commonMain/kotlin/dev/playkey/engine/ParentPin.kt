@@ -49,12 +49,14 @@ object ParentPin {
     }
 
     /**
-     * "Forgot the PIN?" A sum an adult can do but a young child usually cannot,
-     * so the PIN can be reset without losing the children's progress.
+     * "Forgot the PIN?" Multiplications an adult can work out but a child usually cannot,
+     * asked [ADULT_QUESTIONS] times in a row, so the PIN can be reset without losing the children's progress.
      */
     data class AdultQuestion(val a: Int, val b: Int) {
         val answer: Int get() = a * b
     }
 
-    fun adultQuestion(random: Random = Random.Default) = AdultQuestion(random.nextInt(12, 20), random.nextInt(6, 10))
+    const val ADULT_QUESTIONS = 2
+
+    fun adultQuestion(random: Random = Random.Default) = AdultQuestion(random.nextInt(23, 49), random.nextInt(12, 20))
 }

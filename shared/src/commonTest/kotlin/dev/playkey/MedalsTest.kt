@@ -26,3 +26,15 @@ class MedalsTest {
         assertEquals(listOf(MedalKind.STREAK to 2), Medals.newlyWon(before, after))
     }
 }
+
+class PinRecoveryTest {
+    @Test
+    fun forgotPinAsksMultiplicationsTooHardForYoungChildren() {
+        repeat(50) {
+            val question = dev.playkey.engine.ParentPin.adultQuestion(kotlin.random.Random(it))
+            kotlin.test.assertTrue(question.a >= 23 && question.b >= 12, "two-digit by two-digit")
+            kotlin.test.assertTrue(question.answer >= 276)
+        }
+        assertEquals(2, dev.playkey.engine.ParentPin.ADULT_QUESTIONS)
+    }
+}

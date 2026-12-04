@@ -40,6 +40,7 @@ fun PinScreen(controller: AppController, purpose: PinPurpose) {
     var message by remember(purpose) { mutableStateOf<String?>(null) }
     var shake by remember(purpose) { mutableIntStateOf(0) }
     var forgot by remember(purpose) { mutableStateOf<ParentPin.AdultQuestion?>(null) }
+    var solved by remember(purpose) { mutableIntStateOf(0) }
 
     fun fail(text: String) {
         message = text
@@ -54,7 +55,7 @@ fun PinScreen(controller: AppController, purpose: PinPurpose) {
                 is ParentPin.Check.Wrong -> fail(strings.pinWrong(result.triesLeft))
                 is ParentPin.Check.Blocked -> fail(strings.pinBlocked(((result.untilMillis - controller.now()) / 1000).toInt().coerceAtLeast(1)))
             }
-            PinPurpose.CREATE -> {
+            PinPurpose.CREATE, PinPurpose.RECREATE -> {
                 val first = firstPin
                 if (first == null) {
                     firstPin = pin
@@ -75,7 +76,9 @@ fun PinScreen(controller: AppController, purpose: PinPurpose) {
         val question = forgot
         if (question != null) {
             Title(strings.pinForgot)
-            Subtitle(strings.pinForgotQuestion(question.a, question.b))
+            Subtitle(strings.pinForgotBody(ParentPin.ADULT_QUESTIONS))
+            Pill(strings.pinForgotStep(solved + 1, ParentPin.ADULT_QUESTIONS), PlayKeyColors.Indigo)
+            Text(strings.pinForgotQuestion(question.a, question.b), fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
             PinField(digits.ifEmpty { "?" })
             message?.let { Text(it, color = palette.wrong, fontWeight = FontWeight.Bold) }
             KeyPad(
@@ -84,20 +87,41 @@ fun PinScreen(controller: AppController, purpose: PinPurpose) {
                 deleteDescription = strings.back,
             )
             BigButton(strings.check, onClick = {
-                if (digits.toIntOrNull() == question.answer) controller.resetPin() else fail(strings.pinForgotWrong)
+                if (digits.toIntOrNull() == question.answer) {
+                    solved++
+                    if (solved >= ParentPin.ADULT_QUESTIONS) {
+                        controller.resetPin()
+                    } else {
+                        forgot = ParentPin.adultQuestion()
+                        digits = ""
+                        message = null
+                    }
+                } else {
+                    // A wrong answer starts again with new numbers.
+                    solved = 0
+                    forgot = ParentPin.adultQuestion()
+                    fail(strings.pinForgotWrong)
+                }
             }, enabled = digits.isNotEmpty())
-            TextButton(onClick = { forgot = null; digits = ""; message = null }) { Text(strings.back) }
+            TextButton(onClick = { forgot = null; solved = 0; digits = ""; message = null }) { Text(strings.back) }
             return@ScreenColumn
         }
 
         Title(
             when {
                 purpose == PinPurpose.ENTER -> strings.pinEnterTitle
+                purpose == PinPurpose.RECREATE && firstPin == null -> strings.pinResetTitle
                 firstPin == null -> strings.pinCreateTitle
                 else -> strings.pinRepeat
             },
         )
-        Subtitle(if (purpose == PinPurpose.ENTER) strings.pinEnterBody else strings.pinCreateBody)
+        Subtitle(
+            when (purpose) {
+                PinPurpose.ENTER -> strings.pinEnterBody
+                PinPurpose.RECREATE -> strings.pinResetBody
+                PinPurpose.CREATE -> strings.pinCreateBody
+            },
+        )
         PinDots(digits.length, Modifier.shakeOn(shake))
         message?.let { Text(it, color = palette.wrong, fontWeight = FontWeight.Bold) }
         KeyPad(

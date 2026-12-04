@@ -347,7 +347,7 @@ object SpanishStrings : Strings {
     override fun pinBlocked(seconds: Int) = "Demasiados intentos. Espera $seconds s."
     override val pinSkip = "Ahora no"
     override val pinForgot = "¿Has olvidado el PIN?"
-    override fun pinForgotQuestion(a: Int, b: Int) = "Para borrar el PIN, responde: ¿cuánto es $a × $b?"
+    override fun pinForgotQuestion(a: Int, b: Int) = "¿Cuánto es $a × $b?"
     override val pinForgotWrong = "No es correcto."
     override val pinSectionTitle = "PIN de padres"
     override val pinOn = "El PIN está activado: hace falta para entrar aquí."
@@ -552,6 +552,10 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override fun pinForgotBody(questions: Int) = "Para comprobar que eres una persona adulta, resuelve $questions multiplicaciones seguidas. Si fallas, empiezan otras nuevas."
+    override fun pinForgotStep(step: Int, total: Int) = "Multiplicación $step de $total"
+    override val pinResetTitle = "PIN borrado: crea uno nuevo"
+    override val pinResetBody = "El progreso de los niños sigue intacto. Elige 4 cifras nuevas que recuerdes."
     override val medalsTitle = "Medallas"
     override val medalsBody = "Bronce, plata, oro y diamante: cuanto más practicas, mejor medalla."
     override fun medalName(kind: dev.playkey.engine.MedalKind) = when (kind) {

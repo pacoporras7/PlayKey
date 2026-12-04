@@ -357,6 +357,11 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // PIN recovery
+    fun pinForgotBody(questions: Int): String
+    fun pinForgotStep(step: Int, total: Int): String
+    val pinResetTitle: String
+    val pinResetBody: String
     // Medals
     val medalsTitle: String
     val medalsBody: String
