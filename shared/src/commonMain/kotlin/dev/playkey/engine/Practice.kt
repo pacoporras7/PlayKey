@@ -125,6 +125,8 @@ data class SessionOutcome(
     val goalsReached: List<dev.playkey.model.FamilyGoal> = emptyList(),
     /** This session finished today's challenge of the day. */
     val dailyChallenge: Boolean = false,
+    /** Medals that went up a tier, with the new tier. */
+    val newMedals: List<Pair<MedalKind, Int>> = emptyList(),
 )
 
 /**
@@ -329,6 +331,7 @@ class PracticeCoordinator(
             shieldEarned = shieldEarned,
             goalsReached = goalsReached,
             dailyChallenge = dailyDone,
+            newMedals = Medals.newlyWon(data, newData),
         ) to newData
     }
 

@@ -78,6 +78,17 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                     }
                 }
 
+                if (outcome.newMedals.isNotEmpty()) {
+                    SectionCard(Modifier.popIn("medals")) {
+                        outcome.newMedals.forEach { (kind, tier) ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                MedalBadge(kind, tier, 56.dp)
+                                Text(strings.newMedalLine(kind, tier), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = medalColor(tier), modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
                 if (outcome.dailyChallenge) {
                     SectionCard(Modifier.popIn("daily"), color = PlayKeyColors.Yellow) {
                         Text(strings.dailyDoneTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFF3D2C00))

@@ -357,6 +357,13 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Medals
+    val medalsTitle: String
+    val medalsBody: String
+    fun medalName(kind: dev.playkey.engine.MedalKind): String
+    fun tierName(tier: Int): String
+    fun medalGoal(kind: dev.playkey.engine.MedalKind, value: Int, goal: Int): String
+    fun newMedalLine(kind: dev.playkey.engine.MedalKind, tier: Int): String
     // Challenge of the day
     val dailyTitle: String
     fun dailyBody(subject: String): String

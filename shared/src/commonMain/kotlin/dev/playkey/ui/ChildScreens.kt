@@ -52,6 +52,7 @@ fun StickersScreen(controller: AppController) {
     val owned = Stickers.owned(data).toSet()
     ScreenColumn(maxWidth = 900.dp) {
         BackHeader(strings.stickersTitle, controller::goHome, strings.back)
+        MedalsSection(controller)
         DiplomasSection(controller)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Pill(strings.stickersCount(owned.size, Sticker.entries.size), PlayKeyColors.Orange)

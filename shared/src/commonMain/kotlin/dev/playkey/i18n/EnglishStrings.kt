@@ -552,6 +552,32 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val medalsTitle = "Medals"
+    override val medalsBody = "Bronze, silver, gold and diamond: the more you practise, the better the medal."
+    override fun medalName(kind: dev.playkey.engine.MedalKind) = when (kind) {
+        dev.playkey.engine.MedalKind.STREAK -> "Keep going"
+        dev.playkey.engine.MedalKind.CHALLENGES -> "Challenges"
+        dev.playkey.engine.MedalKind.STARS -> "Stars"
+        dev.playkey.engine.MedalKind.MASTERY -> "Mastery"
+        dev.playkey.engine.MedalKind.PERFECT -> "Perfect"
+        dev.playkey.engine.MedalKind.DAILY -> "Daily challenge"
+    }
+    override fun tierName(tier: Int) = when (tier) {
+        0 -> "No medal yet"
+        1 -> "Bronze"
+        2 -> "Silver"
+        3 -> "Gold"
+        else -> "Diamond"
+    }
+    override fun medalGoal(kind: dev.playkey.engine.MedalKind, value: Int, goal: Int) = when (kind) {
+        dev.playkey.engine.MedalKind.STREAK -> "$value of $goal days in a row"
+        dev.playkey.engine.MedalKind.CHALLENGES -> "$value of $goal challenges"
+        dev.playkey.engine.MedalKind.STARS -> "$value of $goal stars"
+        dev.playkey.engine.MedalKind.MASTERY -> "$value of $goal topics mastered"
+        dev.playkey.engine.MedalKind.PERFECT -> "$value of $goal perfect challenges"
+        dev.playkey.engine.MedalKind.DAILY -> "$value of $goal daily challenges"
+    }
+    override fun newMedalLine(kind: dev.playkey.engine.MedalKind, tier: Int) = "New ${tierName(tier).lowercase()} medal: ${medalName(kind)}!"
     override val dailyTitle = "Challenge of the day"
     override fun dailyBody(subject: String) = "Today it's $subject. The same challenge for the whole family."
     override fun dailyReward(stars: Int) = "Prize: +$stars stars and exclusive stickers"
