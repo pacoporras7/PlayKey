@@ -63,6 +63,8 @@ data class Appearance(
     val colorBlind: Boolean = false,
     val sounds: Boolean = true,
     val vibration: Boolean = true,
+    /** Read every question aloud as soon as it appears. */
+    val readAloud: Boolean = false,
 )
 
 @Serializable

@@ -357,6 +357,10 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Read aloud
+    val readAloudButton: String
+    val readAloudSwitch: String
+    val readAloudBody: String
     // Weekly report
     val weeklyReportTitle: String
     fun weeklyHeadline(name: String, sessions: Int): String

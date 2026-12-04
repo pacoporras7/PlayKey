@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -104,7 +105,7 @@ fun PracticeScreen(controller: AppController, state: PracticeState) {
                 if (lesson != null) {
                     LessonCard(controller, lesson, questions = state.targetedLeft + 1, color = color)
                 } else {
-                    QuestionCard(strings, state, showHint, onShowHint = { showHint = true })
+                    QuestionCard(controller, state, showHint, onShowHint = { showHint = true })
                 }
             },
             second = {
@@ -146,9 +147,20 @@ private fun mascotLine(strings: Strings, index: Int, feedback: Feedback?): Strin
 }
 
 @Composable
-private fun QuestionCard(strings: Strings, state: PracticeState, showHint: Boolean, onShowHint: () -> Unit) {
+private fun QuestionCard(controller: AppController, state: PracticeState, showHint: Boolean, onShowHint: () -> Unit) {
+    val strings = controller.strings
     val exercise = state.exercise
+    if (controller.canReadAloud) {
+        // Read each new question aloud when the parent turned that on, and stop when leaving it.
+        LaunchedEffect(state.index) { if (controller.appearance.readAloud) controller.readAloud(exercise) }
+        DisposableEffect(state.index) { onDispose { controller.stopReading() } }
+    }
     SectionCard(Modifier.popIn(state.index)) {
+        if (controller.canReadAloud) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                SpeakerButton(strings.readAloudButton) { controller.readAloud(exercise) }
+            }
+        }
         Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
             Text(
                 exercise.prompt,

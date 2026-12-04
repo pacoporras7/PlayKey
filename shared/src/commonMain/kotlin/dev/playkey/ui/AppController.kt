@@ -80,6 +80,7 @@ class AppController(
     private val engine: AdaptiveEngine = AdaptiveEngine(),
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val sounds: SoundPlayer = platformSoundPlayer(),
+    private val speaker: dev.playkey.sound.Speaker = dev.playkey.sound.platformSpeaker(),
 ) {
     var family: Family by mutableStateOf(repository.load())
         private set
@@ -338,6 +339,17 @@ class AppController(
     fun play(sound: Sound) {
         if (appearance.sounds) sounds.play(sound)
     }
+
+    /** True where the device can read questions aloud. */
+    val canReadAloud: Boolean get() = speaker.isAvailable
+
+    /** Reads a question and its options aloud, in the app's language. */
+    fun readAloud(exercise: dev.playkey.model.Exercise) {
+        val options = (exercise.format as? dev.playkey.model.AnswerFormat.MultipleChoice)?.options.orEmpty()
+        speaker.speak(dev.playkey.sound.Speakable.of(exercise.prompt, options, data.language), data.language)
+    }
+
+    fun stopReading() = speaker.stop()
 
     fun updateAppearance(transform: (Appearance) -> Appearance) = updateFamily(family.copy(appearance = transform(appearance)))
 

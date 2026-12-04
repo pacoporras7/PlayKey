@@ -558,6 +558,10 @@ private fun FamilyTab(controller: AppController) {
                 if (on) controller.play(Sound.CORRECT)
             }
             SwitchRow(strings.vibrationSwitch, appearance.vibration) { on -> controller.updateAppearance { it.copy(vibration = on) } }
+            if (controller.canReadAloud) {
+                SwitchRow(strings.readAloudSwitch, appearance.readAloud) { on -> controller.updateAppearance { it.copy(readAloud = on) } }
+                Subtitle(strings.readAloudBody)
+            }
         }
     }
 }

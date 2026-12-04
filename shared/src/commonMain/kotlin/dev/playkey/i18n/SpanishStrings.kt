@@ -542,6 +542,9 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val readAloudButton = "Escuchar la pregunta"
+    override val readAloudSwitch = "Leer las preguntas en voz alta"
+    override val readAloudBody = "Bip lee cada pregunta nada más aparecer. El botón del altavoz siempre la vuelve a leer."
     override val weeklyReportTitle = "Informe semanal"
     override fun weeklyHeadline(name: String, sessions: Int) = when (sessions) {
         0 -> "Esta semana $name todavía no ha practicado"
