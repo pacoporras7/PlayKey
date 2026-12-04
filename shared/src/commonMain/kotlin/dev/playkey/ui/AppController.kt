@@ -184,6 +184,11 @@ class AppController(
         screen = Screen.Home
     }
 
+    /** The first-run tour was finished or skipped: never show it again. */
+    fun markTourSeen() {
+        if (!family.tourSeen) updateFamily(family.copy(tourSeen = true))
+    }
+
     fun startAddingChild() {
         screen = Screen.Onboarding(adding = true)
     }

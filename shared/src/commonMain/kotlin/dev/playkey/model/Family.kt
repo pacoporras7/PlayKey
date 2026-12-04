@@ -22,6 +22,8 @@ data class Family(
     val appearance: Appearance = Appearance(),
     /** Ideas and problems the parents wrote in "Ideas", newest last. */
     val suggestions: List<Suggestion> = emptyList(),
+    /** True once the "how it works" tour has been shown, so it only appears on first install. */
+    val tourSeen: Boolean = false,
 ) {
     val active: AppData? get() = children.getOrNull(activeChild)
 

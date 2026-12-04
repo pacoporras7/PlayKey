@@ -350,6 +350,13 @@ interface Strings {
     val comingSoonTitle: String
     val comingSoonBody: String
     val comingSoonSubjects: List<String>
+    val comingSoonLanguagesTitle: String
+    val comingSoonLanguages: List<String>
+    /** First-run tour: one title and one text per page. */
+    val tourTitles: List<String>
+    val tourBodies: List<String>
+    val tourSkip: String
+    val tourDone: String
     val blockedTitle: String
     fun blockedBody(app: String): String
     val blockedGo: String

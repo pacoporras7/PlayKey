@@ -346,16 +346,7 @@ private fun SettingsTab(controller: AppController) {
                 }
             }
             ComingSoonSubjects(strings)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.languageLabel, modifier = Modifier.width(90.dp))
-                AppLanguage.entries.forEach { language ->
-                    FilterChip(
-                        selected = data.language == language,
-                        onClick = { controller.setLanguage(language) },
-                        label = { Text(if (language == AppLanguage.ENGLISH) "English" else "Español") },
-                    )
-                }
-            }
+            LanguagePicker(controller)
         }
 
         SectionCard {

@@ -524,6 +524,24 @@ object EnglishStrings : Strings {
     override val comingSoonTitle = "More subjects coming soon"
     override val comingSoonBody = "We are preparing new subjects so you can learn even more."
     override val comingSoonSubjects = listOf("English", "History", "Music", "Art", "Coding")
+    override val comingSoonLanguagesTitle = "More languages coming soon"
+    override val comingSoonLanguages = listOf("French", "German", "Italian", "Portuguese", "Catalan")
+    override val tourTitles = listOf(
+        "Learn and earn play time",
+        "Bip is with you",
+        "Parents decide",
+        "Time looks after itself",
+        "All set!",
+    )
+    override val tourBodies = listOf(
+        "Every Maths, Language or Science challenge you finish gives you minutes to play your favourite games.",
+        "Earn stars to get stickers, costumes for Bip and new things for your island.",
+        "In the parent area, protected by a PIN, parents choose the minutes per challenge, the subjects and bedtime.",
+        "When time runs out, the games the parents chose are locked. Time only goes down while you play, and we warn you when it is nearly over.",
+        "Now let's create the child's profile and start the adventure.",
+    )
+    override val tourSkip = "Skip"
+    override val tourDone = "Let's go!"
     override val blockedTitle = "Hold on! ⏰"
     override fun blockedBody(app: String) = "Play time for $app is over. Let's get to work! Do a challenge with Bip and earn more minutes 💪"
     override val blockedGo = "Start a challenge!"

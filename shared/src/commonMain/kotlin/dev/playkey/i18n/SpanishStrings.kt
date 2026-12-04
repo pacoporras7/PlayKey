@@ -524,6 +524,24 @@ object SpanishStrings : Strings {
     override val comingSoonTitle = "Próximamente, más asignaturas"
     override val comingSoonBody = "Estamos preparando nuevas asignaturas para aprender todavía más."
     override val comingSoonSubjects = listOf("Inglés", "Historia", "Música", "Arte", "Programación")
+    override val comingSoonLanguagesTitle = "Próximamente, más idiomas"
+    override val comingSoonLanguages = listOf("Francés", "Alemán", "Italiano", "Portugués", "Catalán")
+    override val tourTitles = listOf(
+        "Aprende y gana tiempo de juego",
+        "Bip te acompaña",
+        "Los padres deciden",
+        "El tiempo se cuida solo",
+        "¡Todo listo!",
+    )
+    override val tourBodies = listOf(
+        "Cada reto de Matemáticas, Lengua o Ciencias que completas te da minutos para jugar a tus juegos favoritos.",
+        "Gana estrellas para conseguir pegatinas, disfraces para Bip y cosas nuevas para tu isla.",
+        "En la zona de padres, protegida con un PIN, se eligen los minutos por reto, las asignaturas y la hora de dormir.",
+        "Cuando se acaba el tiempo, los juegos que eligen los padres se bloquean. El tiempo solo baja mientras juegas y te avisamos cuando queda poco.",
+        "Ahora creamos el perfil del niño o la niña y empieza la aventura.",
+    )
+    override val tourSkip = "Saltar"
+    override val tourDone = "¡Vamos!"
     override val blockedTitle = "¡Alto ahí! ⏰"
     override fun blockedBody(app: String) = "Se acabó el tiempo para $app. ¡Manos a la obra! Haz un reto con Bip y gana minutos de juego 💪"
     override val blockedGo = "¡A por el reto!"
