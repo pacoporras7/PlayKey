@@ -480,13 +480,27 @@ private fun GoalsEditor(controller: AppController) {
                 Column(Modifier.weight(1f)) {
                     Text(goal.title, fontWeight = FontWeight.Bold)
                     Text(strings.goalProgress(progress, goal.stars), fontSize = 13.sp, color = if (goal.isReached) palette.correct else palette.muted)
+                    if (goal.isRequested) Pill(strings.goalRequestedParent(data.child?.name.orEmpty()), PlayKeyColors.Pink)
                 }
-                TextButton(onClick = { controller.removeGoal(goal.id) }) {
+                TextButton(onClick = { if (goal.isReached) controller.giveGoal(goal.id) else controller.removeGoal(goal.id) }) {
                     Text(if (goal.isReached) strings.goalGiven else strings.goalDelete)
                 }
             }
         }
         if (data.goals.size < FamilyGoals.MAX) {
+            Text(strings.goalIdeasTitle, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                strings.goalIdeas.forEach { (idea, cost) ->
+                    FilterChip(
+                        selected = title == idea,
+                        onClick = {
+                            title = idea
+                            stars = cost
+                        },
+                        label = { Text(idea) },
+                    )
+                }
+            }
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it.take(40) },
@@ -509,6 +523,12 @@ private fun GoalsEditor(controller: AppController) {
             ) { Text(strings.goalAdd) }
         } else {
             Subtitle(strings.goalsMax(FamilyGoals.MAX))
+        }
+        if (data.rewardsGiven.isNotEmpty()) {
+            Text(strings.rewardsHistoryTitle, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            data.rewardsGiven.asReversed().take(5).forEach {
+                Text("• " + strings.rewardGivenLine(it.title, it.stars), fontSize = 13.sp, color = palette.muted)
+            }
         }
     }
 }

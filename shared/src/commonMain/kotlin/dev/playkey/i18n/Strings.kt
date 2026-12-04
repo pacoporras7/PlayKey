@@ -357,6 +357,17 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val accessoriesTitle: String
+    fun accessoryName(accessory: dev.playkey.model.Accessory): String
+    val goalWantIt: String
+    val goalRequested: String
+    fun goalRequestedParent(name: String): String
+    fun notifyRewardTitle(name: String, title: String): String
+    val notifyRewardBody: String
+    val goalIdeasTitle: String
+    val goalIdeas: List<Pair<String, Int>>
+    val rewardsHistoryTitle: String
+    fun rewardGivenLine(title: String, stars: Int): String
     // Daily limits per kind of app
     val groupLimitsTitle: String
     val groupLimitsBody: String

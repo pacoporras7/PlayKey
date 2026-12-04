@@ -36,6 +36,8 @@ data class AppData(
     val dailyChallenges: List<String> = emptyList(),
     /** Play time earned, given, locked and used up, newest last, for the parent's activity list. */
     val activity: List<ActivityEvent> = emptyList(),
+    /** Family rewards already given, newest last. */
+    val rewardsGiven: List<GivenReward> = emptyList(),
 ) {
     val isOnboarded: Boolean get() = child != null
 
@@ -67,7 +69,11 @@ data class ChildProfile(
 
 /** The child's companion: a colour, a hat and a costume, all unlocked with stars. */
 @Serializable
-data class Avatar(val color: Int = 0, val hat: Hat = Hat.NONE, val skin: Skin = Skin.CLASSIC)
+data class Avatar(val color: Int = 0, val hat: Hat = Hat.NONE, val skin: Skin = Skin.CLASSIC, val accessory: Accessory = Accessory.NONE)
+
+/** Small things Bip can wear on top of any costume. */
+@Serializable
+enum class Accessory { NONE, GLASSES, BOWTIE, SCARF, SUNGLASSES, HEADPHONES }
 
 @Serializable
 enum class Hat { NONE, CAP, BOW, PARTY, CROWN, WIZARD }

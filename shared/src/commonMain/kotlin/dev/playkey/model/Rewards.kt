@@ -37,9 +37,16 @@ data class FamilyGoal(
     val stars: Int,
     val startStars: Int,
     val reachedAtMillis: Long? = null,
+    /** When the child tapped "I want it!" on a reached reward. */
+    val requestedAtMillis: Long? = null,
 ) {
     val isReached: Boolean get() = reachedAtMillis != null
+    val isRequested: Boolean get() = requestedAtMillis != null
 }
+
+/** A family reward the parent marked as given. */
+@Serializable
+data class GivenReward(val title: String, val stars: Int, val givenAtMillis: Long)
 
 /** Lightning rounds played and the best score. */
 @Serializable

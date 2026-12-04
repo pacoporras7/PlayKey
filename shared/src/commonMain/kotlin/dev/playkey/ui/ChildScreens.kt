@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import dev.playkey.engine.AvatarShop
 import dev.playkey.engine.Sticker
 import dev.playkey.engine.Stickers
+import dev.playkey.model.Accessory
 import dev.playkey.model.Avatar
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
@@ -159,6 +160,31 @@ fun AvatarScreen(controller: AppController) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
                                 Mascot(avatar.copy(hat = hat), Mood.IDLE, size = 56.dp, animate = false)
                                 Text(strings.hatName(hat), fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = palette.ink)
+                                if (!unlocked) LockedPrice(needed)
+                            }
+                        }
+                    }
+                }
+            }
+            SectionCard {
+                Text(strings.accessoriesTitle, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Accessory.entries.forEach { accessory ->
+                        val unlocked = AvatarShop.isAccessoryUnlocked(data, accessory.ordinal)
+                        val needed = AvatarShop.ACCESSORY_STARS[accessory.ordinal]
+                        val chosen = avatar.accessory == accessory
+                        Chunky(
+                            color = if (chosen) PlayKeyColors.tint(PlayKeyColors.Indigo, if (palette.isDark) 0.2f else 0.8f) else palette.surface,
+                            borderColor = if (chosen) PlayKeyColors.Indigo else palette.surfaceAlt,
+                            onClick = { if (unlocked) controller.setAvatar(avatar.copy(accessory = accessory)) },
+                            corner = 18.dp,
+                            depth = 4.dp,
+                            enabled = unlocked,
+                            modifier = Modifier.width(96.dp).semantics { selected = chosen },
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
+                                Mascot(avatar.copy(accessory = accessory), Mood.IDLE, size = 56.dp, animate = false)
+                                Text(strings.accessoryName(accessory), fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = palette.ink)
                                 if (!unlocked) LockedPrice(needed)
                             }
                         }

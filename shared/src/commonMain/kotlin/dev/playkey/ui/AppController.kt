@@ -287,7 +287,9 @@ class AppController(
 
     fun setAvatar(avatar: Avatar) {
         val child = data.child ?: return
-        if (!AvatarShop.isColorUnlocked(data, avatar.color) || !AvatarShop.isHatUnlocked(data, avatar.hat.ordinal)) return
+        if (!AvatarShop.isColorUnlocked(data, avatar.color) || !AvatarShop.isHatUnlocked(data, avatar.hat.ordinal) ||
+            !AvatarShop.isAccessoryUnlocked(data, avatar.accessory.ordinal)
+        ) return
         update(data.copy(child = child.copy(avatar = avatar)))
         play(Sound.TAP)
     }
@@ -417,6 +419,19 @@ class AppController(
     fun addGoal(title: String, stars: Int) = update(FamilyGoals.add(data, title, stars, now()))
 
     fun removeGoal(id: Long) = update(FamilyGoals.remove(data, id))
+
+    /** The child asks for a reward they reached; the parent is told on this device if they want. */
+    fun requestGoal(id: Long) {
+        val goal = data.goals.firstOrNull { it.id == id } ?: return
+        update(FamilyGoals.request(data, id, now()))
+        play(Sound.STICKER)
+        if (data.settings.parentNotifications) {
+            ParentNotifier.notify(strings.notifyRewardTitle(data.child?.name.orEmpty(), goal.title), strings.notifyRewardBody)
+        }
+    }
+
+    /** The parent gave a reached reward. */
+    fun giveGoal(id: Long) = update(FamilyGoals.give(data, id, now()))
 
     fun updateBedtime(transform: (Bedtime) -> Bedtime) = updateSettings { it.copy(bedtime = transform(it.bedtime)) }
 

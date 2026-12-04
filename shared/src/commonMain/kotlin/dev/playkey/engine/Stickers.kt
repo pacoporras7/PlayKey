@@ -55,6 +55,11 @@ object AvatarShop {
     /** Stars needed for each costume, in [dev.playkey.model.Skin] order. */
     val SKIN_STARS = listOf(0, 5, 20, 35, 50, 70, 90, 110, 140, 180, 250)
 
+    /** Stars needed for each accessory, in [dev.playkey.model.Accessory] order. */
+    val ACCESSORY_STARS = listOf(0, 12, 30, 55, 90, 150)
+
+    fun isAccessoryUnlocked(data: AppData, index: Int): Boolean = stars(data) >= ACCESSORY_STARS.getOrElse(index) { Int.MAX_VALUE }
+
     fun isSkinUnlocked(data: AppData, index: Int): Boolean = stars(data) >= SKIN_STARS.getOrElse(index) { Int.MAX_VALUE }
 
     fun stars(data: AppData): Int = data.stats.totalCorrect + data.stats.bonusStars

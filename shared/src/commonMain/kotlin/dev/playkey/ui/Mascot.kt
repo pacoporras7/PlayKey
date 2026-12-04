@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.playkey.model.Accessory
 import dev.playkey.model.Avatar
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
@@ -90,11 +91,11 @@ fun Mascot(
             .semantics { if (description != null) contentDescription = description }
             .graphicsLayer { translationY = jump * this.size.height },
     ) {
-        drawMascot(color, avatar.hat, mood, if (animate) blink else 1f, bounce, avatar.skin)
+        drawMascot(color, avatar.hat, mood, if (animate) blink else 1f, bounce, avatar.skin, avatar.accessory)
     }
 }
 
-private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Float, phase: Float, skin: Skin = Skin.CLASSIC) {
+private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Float, phase: Float, skin: Skin = Skin.CLASSIC, accessory: Accessory = Accessory.NONE) {
     val w = size.width
     val h = size.height
     val cx = w / 2
@@ -218,6 +219,7 @@ private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Flo
     }
 
     drawSkinOnTop(skin, cx, w, h)
+    drawAccessory(accessory, cx, bodyTop, w, h)
     drawHat(hat, cx, bodyTop, w, h)
     if (skin == Skin.ASTRONAUT) drawHelmet(cx, w, h)
 
@@ -232,6 +234,70 @@ private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Flo
             drawLine(ink, origin, origin + Offset(s, 0f), stroke, StrokeCap.Round)
             drawLine(ink, origin + Offset(s, 0f), origin + Offset(0f, s), stroke, StrokeCap.Round)
             drawLine(ink, origin + Offset(0f, s), origin + Offset(s, s), stroke, StrokeCap.Round)
+        }
+    }
+}
+
+/** Glasses, a bow tie, a scarf or headphones, drawn over the costume and under the hat. */
+private fun DrawScope.drawAccessory(accessory: Accessory, cx: Float, top: Float, w: Float, h: Float) {
+    val eyeY = h * 0.50f
+    when (accessory) {
+        Accessory.NONE -> Unit
+        Accessory.GLASSES, Accessory.SUNGLASSES -> {
+            val frame = if (accessory == Accessory.SUNGLASSES) PlayKeyColors.Ink else Color(0xFF8A4B2A)
+            listOf(-1f, 1f).forEach { side ->
+                val center = Offset(cx + side * w * 0.14f, eyeY)
+                if (accessory == Accessory.SUNGLASSES) {
+                    drawOval(PlayKeyColors.Ink.copy(alpha = 0.92f), topLeft = center - Offset(w * 0.095f, h * 0.07f), size = Size(w * 0.19f, h * 0.13f))
+                    drawOval(Color.White.copy(alpha = 0.35f), topLeft = center - Offset(w * 0.06f, h * 0.05f), size = Size(w * 0.05f, h * 0.03f))
+                } else {
+                    drawCircle(Color.White.copy(alpha = 0.18f), radius = w * 0.095f, center = center)
+                    drawCircle(frame, radius = w * 0.095f, center = center, style = Stroke(w * 0.022f))
+                }
+                drawLine(frame, center + Offset(side * w * 0.095f, -h * 0.01f), center + Offset(side * w * 0.17f, -h * 0.03f), w * 0.02f, StrokeCap.Round)
+            }
+            drawLine(frame, Offset(cx - w * 0.045f, eyeY - h * 0.01f), Offset(cx + w * 0.045f, eyeY - h * 0.01f), w * 0.022f, StrokeCap.Round)
+        }
+        Accessory.BOWTIE -> {
+            val knot = Offset(cx, h * 0.735f)
+            listOf(-1f, 1f).forEach { side ->
+                val wing = Path().apply {
+                    moveTo(knot.x, knot.y)
+                    lineTo(knot.x + side * w * 0.13f, knot.y - h * 0.06f)
+                    lineTo(knot.x + side * w * 0.13f, knot.y + h * 0.06f)
+                    close()
+                }
+                drawPath(wing, PlayKeyColors.Pink)
+            }
+            drawCircle(PlayKeyColors.shade(PlayKeyColors.Pink, 0.25f), radius = w * 0.035f, center = knot)
+        }
+        Accessory.SCARF -> {
+            val y = h * 0.69f
+            drawRoundRect(
+                PlayKeyColors.Orange, topLeft = Offset(cx - w * 0.33f, y - h * 0.035f), size = Size(w * 0.66f, h * 0.075f),
+                cornerRadius = CornerRadius(h * 0.04f),
+            )
+            listOf(-0.2f, 0f, 0.2f).forEach { dx ->
+                drawLine(Color.White.copy(alpha = 0.6f), Offset(cx + w * dx, y - h * 0.03f), Offset(cx + w * dx, y + h * 0.03f), w * 0.02f)
+            }
+            drawRoundRect(
+                PlayKeyColors.Orange, topLeft = Offset(cx + w * 0.12f, y), size = Size(w * 0.09f, h * 0.18f),
+                cornerRadius = CornerRadius(w * 0.03f),
+            )
+        }
+        Accessory.HEADPHONES -> {
+            val band = PlayKeyColors.Ink
+            drawArc(
+                band, 180f, 180f, useCenter = false,
+                topLeft = Offset(cx - w * 0.37f, top - h * 0.04f), size = Size(w * 0.74f, h * 0.48f),
+                style = Stroke(w * 0.04f, cap = StrokeCap.Round),
+            )
+            listOf(-1f, 1f).forEach { side ->
+                drawRoundRect(
+                    PlayKeyColors.Sky, topLeft = Offset(cx + side * w * 0.37f - w * 0.06f, h * 0.40f), size = Size(w * 0.12f, h * 0.17f),
+                    cornerRadius = CornerRadius(w * 0.05f),
+                )
+            }
         }
     }
 }
@@ -365,6 +431,6 @@ class BipIconPainter(private val avatar: Avatar = Avatar()) : androidx.compose.u
         val inset = size.minDimension * 0.08f
         drawContext.transform.translate(inset, inset)
         drawContext.size = Size(size.width - 2 * inset, size.height - 2 * inset)
-        drawMascot(PlayKeyColors.Avatar.getOrElse(avatar.color) { PlayKeyColors.Indigo }, avatar.hat, Mood.HAPPY, 1f, 0f, avatar.skin)
+        drawMascot(PlayKeyColors.Avatar.getOrElse(avatar.color) { PlayKeyColors.Indigo }, avatar.hat, Mood.HAPPY, 1f, 0f, avatar.skin, avatar.accessory)
     }
 }

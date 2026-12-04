@@ -202,7 +202,12 @@ private fun GoalsCard(controller: AppController) {
                     Text(" ${strings.goalProgress(progress, goal.stars)}", fontSize = 13.sp, color = palette.muted, fontWeight = FontWeight.Bold)
                 }
                 AnimatedMeter(progress.toFloat() / goal.stars, if (goal.isReached) palette.correct else PlayKeyColors.Pink, height = 10.dp)
-                if (goal.isReached) Text(strings.goalReached, color = palette.correct, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                if (goal.isRequested) {
+                    Text(strings.goalRequested, color = palette.correct, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                } else if (goal.isReached) {
+                    Text(strings.goalReached, color = palette.correct, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    BigButton(strings.goalWantIt, onClick = { controller.requestGoal(goal.id) }, color = PlayKeyColors.Pink)
+                }
             }
         }
     }

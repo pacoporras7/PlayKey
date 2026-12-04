@@ -552,6 +552,24 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val accessoriesTitle = "Accessories"
+    override fun accessoryName(accessory: dev.playkey.model.Accessory) = when (accessory) {
+        dev.playkey.model.Accessory.NONE -> "None"
+        dev.playkey.model.Accessory.GLASSES -> "Glasses"
+        dev.playkey.model.Accessory.BOWTIE -> "Bow tie"
+        dev.playkey.model.Accessory.SCARF -> "Scarf"
+        dev.playkey.model.Accessory.SUNGLASSES -> "Sunglasses"
+        dev.playkey.model.Accessory.HEADPHONES -> "Headphones"
+    }
+    override val goalWantIt = "I want it!"
+    override val goalRequested = "Asked! Your family knows."
+    override fun goalRequestedParent(name: String) = "$name asked for it"
+    override fun notifyRewardTitle(name: String, title: String) = "$name asked for a reward: $title"
+    override val notifyRewardBody = "They earned it with their stars. Mark it as given in the parent area."
+    override val goalIdeasTitle = "Ideas"
+    override val goalIdeas = listOf("A trip to the park" to 20, "Choose dinner" to 40, "Family movie" to 60, "Board game night" to 60, "A special day out" to 150)
+    override val rewardsHistoryTitle = "Rewards already given"
+    override fun rewardGivenLine(title: String, stars: Int) = "$title ($stars stars)"
     override val groupLimitsTitle = "Daily limit per kind of app"
     override val groupLimitsBody = "Even with play time earned, each kind of app has a daily maximum. 0 = no limit."
     override fun groupName(group: dev.playkey.model.AppGroup) = when (group) {

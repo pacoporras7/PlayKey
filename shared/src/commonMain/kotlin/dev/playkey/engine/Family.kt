@@ -88,6 +88,21 @@ object FamilyGoals {
     /** The family gave the reward (or changed their mind): it leaves the list. */
     fun remove(data: AppData, id: Long): AppData = data.copy(goals = data.goals.filterNot { it.id == id })
 
+    /** The child asks for a reward they reached. */
+    fun request(data: AppData, id: Long, nowMillis: Long): AppData =
+        data.copy(goals = data.goals.map { if (it.id == id && it.isReached && !it.isRequested) it.copy(requestedAtMillis = nowMillis) else it })
+
+    /** The parent gave a reached reward: it leaves the list and is kept in the history. */
+    fun give(data: AppData, id: Long, nowMillis: Long): AppData {
+        val goal = data.goals.firstOrNull { it.id == id } ?: return data
+        return data.copy(
+            goals = data.goals - goal,
+            rewardsGiven = (data.rewardsGiven + dev.playkey.model.GivenReward(goal.title, goal.stars, nowMillis)).takeLast(MAX_HISTORY),
+        )
+    }
+
+    const val MAX_HISTORY = 20
+
     /** Marks the goals that have just been reached. */
     fun markReached(data: AppData, nowMillis: Long): Pair<AppData, List<FamilyGoal>> {
         val reached = data.goals.filter { !it.isReached && progress(it, data) >= it.stars }
