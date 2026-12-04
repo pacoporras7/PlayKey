@@ -357,6 +357,20 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Parent notifications and activity
+    val notifyTitle: String
+    fun notifyBody(name: String): String
+    val notifySwitch: String
+    val notifyPermission: String
+    val notifyPermissionMissing: String
+    fun notifyEarnedTitle(name: String, minutes: Int): String
+    fun notifyEarnedBody(subject: String, correct: Int, answered: Int): String
+    fun notifyTimeUpTitle(name: String): String
+    val notifyTimeUpBody: String
+    val activityTitle: String
+    val activityEmpty: String
+    fun activityLine(kind: dev.playkey.model.ActivityKind, minutes: Int): String
+    val today: String
     // Backup and offline
     val backupTitle: String
     val offlineNote: String

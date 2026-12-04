@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import dev.playkey.data.AndroidPlatform
 import dev.playkey.data.FamilyRepository
+import dev.playkey.data.ParentNotifier
 import dev.playkey.data.platformKeyValueStore
 import dev.playkey.i18n.Strings
 import dev.playkey.i18n.stringsFor
@@ -39,9 +40,13 @@ class GateAccessibilityService : AccessibilityService() {
     private val warned = mutableSetOf<Long>()
     private var banner: View? = null
 
+    /** Whether play time was locked at the last check (null before the first one). */
+    private var wasLocked: Boolean? = null
+
     /** Also re-checks periodically, so time running out inside a game sends the child back. */
     private val periodicCheck = object : Runnable {
         override fun run() {
+            notifyWhenTimeRunsOut()
             enforce()
             handler.postDelayed(this, CHECK_INTERVAL_MILLIS)
         }
@@ -91,6 +96,26 @@ class GateAccessibilityService : AccessibilityService() {
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
         )
+    }
+
+    /**
+     * Tells the parent when play time runs out, if they turned notifications on.
+     * Done here because PlayKey itself may be closed while the child plays.
+     */
+    private fun notifyWhenTimeRunsOut() {
+        if (!GateState.isEnabled(this)) return
+        val locked = GateState.isLocked(this)
+        val ranOut = wasLocked == false && locked
+        wasLocked = locked
+        if (!ranOut) return
+        runCatching {
+            AndroidPlatform.init(this)
+            val family = FamilyRepository(platformKeyValueStore()).load()
+            val child = family.active ?: return
+            if (!child.settings.parentNotifications) return
+            val strings = stringsFor(family.language)
+            ParentNotifier.notify(strings.notifyTimeUpTitle(child.child?.name.orEmpty()), strings.notifyTimeUpBody)
+        }
     }
 
     /** Shows a banner when two minutes and thirty seconds of play time are left. */

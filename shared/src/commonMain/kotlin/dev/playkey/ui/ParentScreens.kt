@@ -135,6 +135,8 @@ private fun ProgressTab(controller: AppController) {
             StatTile(strings.sessionsThisWeek, report.sessionsThisWeek.toString(), PlayKeyColors.Green, Modifier.weight(1f))
         }
 
+        ActivityCard(controller)
+
         SectionCard {
             Text(strings.lastSevenDays, fontWeight = FontWeight.Bold)
             WeekChart(report)
@@ -427,6 +429,8 @@ private fun SettingsTab(controller: AppController) {
             }
             done?.let { (title, body) -> ParentActionDialog(title, body, strings.gotIt) { done = null } }
         }
+
+        ParentNotificationsCard(controller)
 
         val bedtime = settings.bedtime
         SectionCard {

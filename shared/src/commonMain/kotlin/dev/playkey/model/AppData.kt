@@ -34,6 +34,8 @@ data class AppData(
     val recentQuestions: List<String> = emptyList(),
     /** Days (ISO dates) the challenge of the day was finished. */
     val dailyChallenges: List<String> = emptyList(),
+    /** Play time earned, given, locked and used up, newest last, for the parent's activity list. */
+    val activity: List<ActivityEvent> = emptyList(),
 ) {
     val isOnboarded: Boolean get() = child != null
 
@@ -47,6 +49,7 @@ data class AppData(
         const val MAX_FIXES = 40
         const val MAX_LEVEL_UPS = 80
         const val MAX_RECENT_QUESTIONS = 400
+        const val MAX_ACTIVITY = 40
     }
 }
 
@@ -86,6 +89,13 @@ data class ChildStats(
     val bonusStars: Int = 0,
 )
 
+/** Something that happened to play time, shown to the parent. */
+@Serializable
+data class ActivityEvent(val kind: ActivityKind, val timestampMillis: Long, val minutes: Int = 0)
+
+@Serializable
+enum class ActivityKind { EARNED, GIVEN, LOCKED, TIME_UP }
+
 /** A skill reached a new step of the difficulty ladder. */
 @Serializable
 data class LevelUp(val skill: Skill, val level: Int, val timestampMillis: Long)
@@ -101,6 +111,8 @@ data class ParentSettings(
     val enabledSubjects: Set<Subject> = Subject.entries.toSet(),
     val deviceLockEnabled: Boolean = false,
     val bedtime: Bedtime = Bedtime(),
+    /** Notify on this device when play time is earned or used up. */
+    val parentNotifications: Boolean = false,
 )
 
 /**

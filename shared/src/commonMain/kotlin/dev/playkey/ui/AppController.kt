@@ -7,7 +7,10 @@ import dev.playkey.data.FamilyRepository
 import dev.playkey.engine.AdaptiveEngine
 import dev.playkey.engine.AvatarShop
 import dev.playkey.engine.BedtimeRules
+import dev.playkey.data.ParentNotifier
 import dev.playkey.engine.DailyChallenge
+import dev.playkey.model.ActivityEvent
+import dev.playkey.model.ActivityKind
 import dev.playkey.engine.DailyMissions
 import dev.playkey.engine.Diplomas
 import dev.playkey.engine.ExerciseFactory
@@ -109,10 +112,14 @@ class AppController(
     var blockedNotice: String? by mutableStateOf(null)
         private set
 
+    /** Whether play time was locked at the last check, to notice it running out. */
+    private var wasLocked = false
+
     init {
         // The gate may have paused play time while PlayKey was closed: start from its value.
         val live = gate.effectiveUnlockedUntil(now())
         if (live != null && family.active != null && live != data.unlockedUntilMillis) update(data.copy(unlockedUntilMillis = live)) else syncGate()
+        wasLocked = isLocked()
     }
 
     fun now(): Long = clock()
@@ -134,11 +141,28 @@ class AppController(
 
     /** Checks whether the child just tried to open a blocked app. Called regularly by the UI. */
     fun pollGate() {
+        noticeTimeUp()
         val app = gate.takeBlockedAttempt() ?: return
         if (screen == Screen.Parent || screen is Screen.Pin) goHome()
         blockedNotice = app
         play(Sound.TAP)
     }
+
+    /** Logs play time running out, and notifies the parent where the device gate does not already do it. */
+    private fun noticeTimeUp() {
+        val locked = isLocked()
+        val ranOut = locked && !wasLocked && family.active != null
+        wasLocked = locked
+        if (!ranOut) return
+        update(logged(data, ActivityKind.TIME_UP))
+        if (data.settings.parentNotifications && gate.effectiveUnlockedUntil(now()) == null) {
+            val name = data.child?.name.orEmpty()
+            ParentNotifier.notify(strings.notifyTimeUpTitle(name), strings.notifyTimeUpBody)
+        }
+    }
+
+    private fun logged(data: AppData, kind: ActivityKind, minutes: Int = 0): AppData =
+        data.copy(activity = (data.activity + ActivityEvent(kind, now(), minutes)).takeLast(AppData.MAX_ACTIVITY))
 
     fun dismissBlockedNotice(startChallenge: Boolean) {
         blockedNotice = null
@@ -285,8 +309,18 @@ class AppController(
     fun continuePractice() {
         val current = screen as? Screen.Practice ?: return
         screen = if (current.state.isLast) {
-            val (outcome, newData) = coordinator.finish(current.state, data.copy(unlockedUntilMillis = liveUnlockedUntil()), now())
+            val (outcome, finished) = coordinator.finish(current.state, data.copy(unlockedUntilMillis = liveUnlockedUntil()), now())
+            val minutes = outcome.reward.grantedMinutes
+            val newData = if (minutes > 0) logged(finished, ActivityKind.EARNED, minutes) else finished
             update(newData)
+            wasLocked = isLocked()
+            if (minutes > 0 && data.settings.parentNotifications) {
+                val name = data.child?.name.orEmpty()
+                ParentNotifier.notify(
+                    strings.notifyEarnedTitle(name, minutes),
+                    strings.notifyEarnedBody(strings.subjectName(outcome.subject), outcome.correct, outcome.answered),
+                )
+            }
             if (outcome.newStickers.isNotEmpty()) play(Sound.STICKER) else if (outcome.reward.passed) play(Sound.LEVEL_UP)
             Screen.Result(outcome)
         } else {
@@ -464,10 +498,14 @@ class AppController(
 
     fun grantMinutes(minutes: Int) {
         val start = maxOf(now(), liveUnlockedUntil())
-        update(data.copy(unlockedUntilMillis = start + minutes * PracticeCoordinator.MINUTE_MILLIS))
+        update(logged(data.copy(unlockedUntilMillis = start + minutes * PracticeCoordinator.MINUTE_MILLIS), ActivityKind.GIVEN, minutes))
+        wasLocked = isLocked()
     }
 
-    fun lockNow() = update(data.copy(unlockedUntilMillis = now()))
+    fun lockNow() {
+        update(logged(data.copy(unlockedUntilMillis = now()), ActivityKind.LOCKED))
+        wasLocked = true
+    }
 
     /** Replaces the active child's data. */
     private fun update(newData: AppData) {
