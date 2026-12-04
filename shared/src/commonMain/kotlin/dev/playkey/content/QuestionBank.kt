@@ -25,11 +25,11 @@ data class BankQuestion(
 object QuestionBank {
     private val english by lazy {
         EnglishQuestions.all + BilingualQuestions.english +
-            ScienceFacts.built.english + SocietyAndShapes.built.english + EnglishLanguage.built.english
+            ScienceFacts.built.english + SocietyAndShapes.built.english + EnglishLanguage.built.english + ReadingTexts.english
     }
     private val spanish by lazy {
         SpanishQuestions.all + BilingualQuestions.spanish +
-            ScienceFacts.built.spanish + SocietyAndShapes.built.spanish + SpanishLanguage.built.spanish
+            ScienceFacts.built.spanish + SocietyAndShapes.built.spanish + SpanishLanguage.built.spanish + ReadingTexts.spanish
     }
 
     fun questions(language: AppLanguage): List<BankQuestion> = when (language) {

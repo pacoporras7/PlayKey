@@ -234,6 +234,17 @@ object Lessons {
                 step("Para encontrar el sujeto, pregunta «¿quién?».", example = "¿Quién come pienso? [Mi perro] come pienso."),
             )
             ),
+        MistakeKind.READING_DETAIL to (
+            lesson(
+                "Go back to the text",
+                step("Read the question first, so you know what to look for."),
+                step("Then find the sentence in the text that answers it. The answer is written there, or can be worked out from it.", example = "Where did they play? ... in [the park]"),
+            ) to lesson(
+                "Vuelve al texto",
+                step("Lee primero la pregunta, para saber qué tienes que buscar."),
+                step("Luego busca la frase del texto que la responde. La respuesta está escrita ahí o se deduce de ella.", example = "¿Dónde juegan? ... en [el parque]"),
+            )
+            ),
         MistakeKind.FACT_RECALL to (
             lesson(
                 "Facts are learned by repeating them",

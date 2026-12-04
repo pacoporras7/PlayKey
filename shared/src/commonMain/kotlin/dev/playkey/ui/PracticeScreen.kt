@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -152,7 +155,7 @@ private fun QuestionCard(controller: AppController, state: PracticeState, showHi
     val exercise = state.exercise
     if (controller.canReadAloud) {
         // Read each new question aloud when the parent turned that on, and stop when leaving it.
-        LaunchedEffect(state.index) { if (controller.appearance.readAloud) controller.readAloud(exercise) }
+        LaunchedEffect(state.index) { if (controller.appearance.readAloud || exercise.spoken != null) controller.readAloud(exercise) }
         DisposableEffect(state.index) { onDispose { controller.stopReading() } }
     }
     SectionCard(Modifier.popIn(state.index)) {
@@ -161,15 +164,30 @@ private fun QuestionCard(controller: AppController, state: PracticeState, showHi
                 SpeakerButton(strings.readAloudButton) { controller.readAloud(exercise) }
             }
         }
-        Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
+        // A reading question is a text, a blank line and the question: the text goes in its own box.
+        val passage = exercise.prompt.substringBeforeLast("\n\n", "").takeIf { it.isNotBlank() }
+        val question = if (passage != null) exercise.prompt.substringAfterLast("\n\n") else exercise.prompt
+        if (passage != null) {
             Text(
-                exercise.prompt,
-                fontSize = if (exercise.prompt.length > 40) 23.sp else 38.sp,
+                passage,
+                fontSize = 18.sp,
+                lineHeight = 27.sp,
+                color = palette.ink,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surfaceAlt).padding(14.dp),
+            )
+        }
+        Box(Modifier.fillMaxWidth().heightIn(min = if (passage != null) 0.dp else 120.dp), contentAlignment = Alignment.Center) {
+            Text(
+                question,
+                fontSize = if (question.length > 40) 23.sp else 38.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
-                lineHeight = if (exercise.prompt.length > 40) 30.sp else 46.sp,
+                lineHeight = if (question.length > 40) 30.sp else 46.sp,
                 color = palette.ink,
             )
+        }
+        if (exercise.spoken != null && controller.canReadAloud) {
+            BigButton(strings.listenAgain, onClick = { controller.readAloud(exercise) }, color = PlayKeyColors.Sky)
         }
         val hint = exercise.hint
         if (hint != null && state.feedback == null) {
@@ -212,6 +230,34 @@ private fun Answers(controller: AppController, state: PracticeState, color: Colo
                     }
                     if (row.size == 1) Box(Modifier.weight(1f))
                 }
+            }
+        }
+
+        AnswerFormat.TextInput -> {
+            val (fill, ink) = when {
+                feedback == null -> palette.surface to color
+                feedback.correct -> palette.correct to Color.White
+                else -> palette.wrong to Color.White
+            }
+            if (feedback != null) {
+                Chunky(color = fill, depth = 4.dp, modifier = Modifier.shakeOn(shake)) {
+                    Text(feedback.given, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = ink, modifier = Modifier.padding(vertical = 14.dp))
+                }
+            } else {
+                androidx.compose.material3.OutlinedTextField(
+                    value = typed,
+                    onValueChange = { onTyped(it.take(30)) },
+                    placeholder = { Text(strings.typeWord) },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        autoCorrectEnabled = false,
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { if (typed.isNotBlank()) controller.submitAnswer(typed) }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                BigButton(strings.check, onClick = { controller.submitAnswer(typed) }, color = color, enabled = typed.isNotBlank())
             }
         }
 

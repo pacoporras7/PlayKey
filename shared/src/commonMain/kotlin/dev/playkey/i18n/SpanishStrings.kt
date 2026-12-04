@@ -120,6 +120,7 @@ object SpanishStrings : Strings {
         Skill.SPELLING -> "Ortografía"
         Skill.VOCABULARY -> "Vocabulario"
         Skill.GRAMMAR -> "Gramática"
+        Skill.READING -> "Comprensión lectora"
         Skill.NATURE -> "Naturaleza"
         Skill.HUMAN_BODY -> "Cuerpo humano"
         Skill.EARTH_AND_SPACE -> "La Tierra, el espacio y la energía"
@@ -144,6 +145,7 @@ object SpanishStrings : Strings {
         MistakeKind.SPELLING_RULE -> "Reglas de ortografía"
         MistakeKind.WORD_MEANING -> "Significado de palabras"
         MistakeKind.GRAMMAR_RULE -> "Reglas de gramática"
+        MistakeKind.READING_DETAIL -> "Lee deprisa y no vuelve al texto"
         MistakeKind.FACT_RECALL -> "Conceptos que repasar"
         MistakeKind.GUESSING -> "Probablemente adivina"
     }
@@ -166,6 +168,7 @@ object SpanishStrings : Strings {
         MistakeKind.SPELLING_RULE -> "Leed juntos 10 minutos al día y buscad palabras difíciles."
         MistakeKind.WORD_MEANING -> "Jugad a \"dilo de otra manera\" con palabras del día a día."
         MistakeKind.GRAMMAR_RULE -> "Leed frases en voz alta: ¿suena bien?"
+        MistakeKind.READING_DETAIL -> "Leed juntos un cuento y preguntad: ¿quién?, ¿dónde?, ¿por qué?"
         MistakeKind.FACT_RECALL -> "Ved juntos un documental corto sobre el tema."
         MistakeKind.GUESSING -> "Responde muy rápido o al azar: acompáñale durante un reto."
     }
@@ -552,6 +555,11 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val typeAnswersSwitch = "Responder escribiendo"
+    override fun typeAnswersBody(dictation: Boolean) = "Las cuentas se escriben con el teclado en vez de elegir entre opciones, así no se acierta por descarte" +
+        if (dictation) ". En ortografía, la voz dicta la palabra y hay que escribirla." else "."
+    override val listenAgain = "Escuchar otra vez"
+    override val typeWord = "Escribe aquí"
     override val adventureButton = "Aventura"
     override val adventureTitle = "La aventura de Bip"
     override fun adventureBody(zone: String) = "Cada reto superado es un paso más. Ahora estás en: $zone."

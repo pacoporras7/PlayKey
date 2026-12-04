@@ -40,6 +40,8 @@ enum class Skill(val subject: Subject, val minGrade: Int, val maxGrade: Int = Gr
     SPELLING(Subject.LANGUAGE, 1),
     VOCABULARY(Subject.LANGUAGE, 0),
     GRAMMAR(Subject.LANGUAGE, 1),
+    /** Short texts with questions about them. */
+    READING(Subject.LANGUAGE, 1),
 
     NATURE(Subject.SCIENCE, 0),
     HUMAN_BODY(Subject.SCIENCE, 0),

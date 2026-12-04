@@ -64,28 +64,28 @@ object Curriculum {
                 "Letters and first sounds; syllables; rhymes; words for animals, fruit and objects",
             ),
             t(
-                "Sílabas y palabras; mayúsculas; m antes de p y b; r y rr; c y qu; nombre, masculino y femenino, singular y plural; contrarios",
-                "Syllables and words; capital letters; short vowel words; nouns; singular and plural; opposites",
+                "Sílabas y palabras; mayúsculas; m antes de p y b; r y rr; c y qu; nombre, masculino y femenino, singular y plural; contrarios; comprensión lectora",
+                "Syllables and words; capital letters; short vowel words; nouns; singular and plural; opposites; reading comprehension",
             ),
             t(
-                "ge, gi, gue, gui; z y c; br y bl; ¿? y ¡!; adjetivos y verbos; sinónimos; diminutivos y palabras compuestas",
-                "Silent e; ck and k; question marks; adjectives and verbs; synonyms; compound words",
+                "ge, gi, gue, gui; z y c; br y bl; ¿? y ¡!; adjetivos y verbos; sinónimos; diminutivos y palabras compuestas; comprensión lectora",
+                "Silent e; ck and k; question marks; adjectives and verbs; synonyms; compound words; reading comprehension",
             ),
             t(
-                "-aba con b; h inicial; ll e y; tildes en palabras agudas; tiempos verbales; nombres propios; pronombres; prefijos y sufijos",
-                "Past tense -ed; plurals -es and -ies; verb tenses; proper nouns; pronouns; prefixes and suffixes",
+                "-aba con b; h inicial; ll e y; tildes en palabras agudas; tiempos verbales; nombres propios; pronombres; prefijos y sufijos; comprensión lectora",
+                "Past tense -ed; plurals -es and -ies; verb tenses; proper nouns; pronouns; prefixes and suffixes; reading comprehension",
             ),
             t(
-                "Palabras llanas y esdrújulas; diéresis; z → ces; sujeto y predicado; conjugaciones; adverbios; gentilicios y homófonos",
-                "Homophones; apostrophes; subject and predicate; adverbs; irregular verbs; word families",
+                "Palabras llanas y esdrújulas; diéresis; z → ces; sujeto y predicado; conjugaciones; adverbios; gentilicios y homófonos; comprensión lectora",
+                "Homophones; apostrophes; subject and predicate; adverbs; irregular verbs; word families; reading comprehension",
             ),
             t(
-                "Tilde diacrítica; -ción y -sión; g en -ger y -gir; tiempos compuestos; preposiciones; superlativos; frases hechas",
-                "Tricky spellings; perfect tenses; prepositions; comparatives and superlatives; idioms",
+                "Tilde diacrítica; -ción y -sión; g en -ger y -gir; tiempos compuestos; preposiciones; superlativos; frases hechas; comprensión lectora",
+                "Tricky spellings; perfect tenses; prepositions; comparatives and superlatives; idioms; reading comprehension",
             ),
             t(
-                "Hiatos; porque, porqué, por qué; haber y a ver; hecho y echo; complementos del verbo; subjuntivo; refranes",
-                "Their, there and they're; its and it's; relative clauses; passive voice; conditionals; proverbs",
+                "Hiatos; porque, porqué, por qué; haber y a ver; hecho y echo; complementos del verbo; subjuntivo; refranes; comprensión lectora",
+                "Their, there and they're; its and it's; relative clauses; passive voice; conditionals; proverbs; reading comprehension",
             ),
         ),
         Subject.SCIENCE to listOf(

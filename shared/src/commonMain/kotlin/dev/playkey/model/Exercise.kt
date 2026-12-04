@@ -12,6 +12,10 @@ sealed interface AnswerFormat {
     /** Type a whole number on the on-screen keypad. */
     @Serializable
     data object NumberInput : AnswerFormat
+
+    /** Type a word with the keyboard ("answer by typing" and dictation). */
+    @Serializable
+    data object TextInput : AnswerFormat
 }
 
 /**
@@ -30,6 +34,8 @@ data class Exercise(
     val answer: String,
     val hint: String? = null,
     val mistakeHints: Map<String, MistakeKind> = emptyMap(),
+    /** What the voice says instead of the prompt: the word of a dictation. */
+    val spoken: String? = null,
 ) {
     fun isCorrect(given: String): Boolean = normalize(given) == normalize(answer)
 
@@ -69,6 +75,7 @@ enum class MistakeKind {
     SPELLING_RULE,
     WORD_MEANING,
     GRAMMAR_RULE,
+    READING_DETAIL,
     FACT_RECALL,
     GUESSING,
 }

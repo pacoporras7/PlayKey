@@ -120,6 +120,7 @@ object EnglishStrings : Strings {
         Skill.SPELLING -> "Spelling"
         Skill.VOCABULARY -> "Vocabulary"
         Skill.GRAMMAR -> "Grammar"
+        Skill.READING -> "Reading comprehension"
         Skill.NATURE -> "Nature"
         Skill.HUMAN_BODY -> "Human body"
         Skill.EARTH_AND_SPACE -> "Earth, space and energy"
@@ -144,6 +145,7 @@ object EnglishStrings : Strings {
         MistakeKind.SPELLING_RULE -> "Spelling rules"
         MistakeKind.WORD_MEANING -> "Word meanings"
         MistakeKind.GRAMMAR_RULE -> "Grammar rules"
+        MistakeKind.READING_DETAIL -> "Reads quickly and does not go back to the text"
         MistakeKind.FACT_RECALL -> "Facts to review"
         MistakeKind.GUESSING -> "Probably guessing"
     }
@@ -166,6 +168,7 @@ object EnglishStrings : Strings {
         MistakeKind.SPELLING_RULE -> "Read together for 10 minutes; spot tricky words."
         MistakeKind.WORD_MEANING -> "Play \"say it another way\" with everyday words."
         MistakeKind.GRAMMAR_RULE -> "Read sentences aloud: does it sound right?"
+        MistakeKind.READING_DETAIL -> "Read a story together and ask: who? where? why?"
         MistakeKind.FACT_RECALL -> "Watch a short documentary together on the topic."
         MistakeKind.GUESSING -> "Answers came very fast or at random: sit with them for one session."
     }
@@ -552,6 +555,11 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val typeAnswersSwitch = "Answer by typing"
+    override fun typeAnswersBody(dictation: Boolean) = "Sums are typed on the keypad instead of picked from options, so answers cannot be found by ruling options out" +
+        if (dictation) ". In spelling, the voice says a word and the child writes it." else "."
+    override val listenAgain = "Listen again"
+    override val typeWord = "Type here"
     override val adventureButton = "Adventure"
     override val adventureTitle = "Bip's adventure"
     override fun adventureBody(zone: String) = "Every challenge you pass is one more step. You are now in: $zone."

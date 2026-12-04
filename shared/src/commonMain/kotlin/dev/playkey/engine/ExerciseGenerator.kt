@@ -52,6 +52,7 @@ class ExerciseFactory(
         Skill.SPELLING,
         Skill.VOCABULARY,
         Skill.GRAMMAR,
+        Skill.READING,
         Skill.NATURE,
         Skill.HUMAN_BODY,
         Skill.EARTH_AND_SPACE,

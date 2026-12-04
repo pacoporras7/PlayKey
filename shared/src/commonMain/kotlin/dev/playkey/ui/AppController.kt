@@ -299,14 +299,21 @@ class AppController(
 
     fun startPractice(subject: Subject) {
         if (isBedtime()) return
-        screen = Screen.Practice(coordinator.start(data, subject, now()))
+        screen = Screen.Practice(typed(coordinator.start(data, subject, now())))
+    }
+
+    /** With "answer by typing" on, asks the question without options where that makes sense. */
+    private fun typed(state: PracticeState): PracticeState {
+        if (!data.settings.typeAnswers || state.feedback != null) return state
+        val adapted = dev.playkey.engine.TypedAnswers.adapt(state.exercise, data.language, speaker.isAvailable)
+        return if (adapted == state.exercise) state else state.copy(exercise = adapted, hidden = emptySet())
     }
 
     /** Starts today's challenge of the day. */
     fun startDailyChallenge() {
         if (isBedtime()) return
         val subject = dailySubject()
-        screen = Screen.Practice(coordinator.start(data, subject, now()).copy(daily = true))
+        screen = Screen.Practice(typed(coordinator.start(data, subject, now()).copy(daily = true)))
     }
 
     fun dailySubject(): Subject = DailyChallenge.subjectFor(data, now(), insights)
@@ -346,7 +353,7 @@ class AppController(
             if (outcome.newStickers.isNotEmpty()) play(Sound.STICKER) else if (outcome.reward.passed) play(Sound.LEVEL_UP)
             Screen.Result(outcome)
         } else {
-            Screen.Practice(coordinator.next(current.state, data, now()))
+            Screen.Practice(typed(coordinator.next(current.state, data, now())))
         }
     }
 
@@ -387,7 +394,7 @@ class AppController(
     /** Starts the weekly boss: last week's mistakes, one after another. */
     fun startBoss() {
         if (isBedtime() || !bossReady()) return
-        coordinator.startBoss(data, now())?.let { screen = Screen.Practice(it) }
+        coordinator.startBoss(data, now())?.let { screen = Screen.Practice(typed(it)) }
     }
 
     fun openIsland() {
@@ -462,6 +469,8 @@ class AppController(
 
     /** Reads a question and its options aloud, in the app's language. */
     fun readAloud(exercise: dev.playkey.model.Exercise) {
+        val spoken = exercise.spoken
+        if (spoken != null) return speaker.speak(spoken, data.language)
         val options = (exercise.format as? dev.playkey.model.AnswerFormat.MultipleChoice)?.options.orEmpty()
         speaker.speak(dev.playkey.sound.Speakable.of(exercise.prompt, options, data.language), data.language)
     }

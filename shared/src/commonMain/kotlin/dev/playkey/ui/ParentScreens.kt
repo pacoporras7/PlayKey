@@ -347,6 +347,8 @@ private fun SettingsTab(controller: AppController) {
             Stepper(strings.passPercent, settings.passPercent, 0..100, step = 10) { value ->
                 controller.updateSettings { it.copy(passPercent = value) }
             }
+            SwitchRow(strings.typeAnswersSwitch, settings.typeAnswers) { on -> controller.updateSettings { it.copy(typeAnswers = on) } }
+            Subtitle(strings.typeAnswersBody(controller.canReadAloud))
         }
 
         SectionCard {

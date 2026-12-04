@@ -357,6 +357,10 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val typeAnswersSwitch: String
+    fun typeAnswersBody(dictation: Boolean): String
+    val listenAgain: String
+    val typeWord: String
     val adventureButton: String
     val adventureTitle: String
     fun adventureBody(zone: String): String

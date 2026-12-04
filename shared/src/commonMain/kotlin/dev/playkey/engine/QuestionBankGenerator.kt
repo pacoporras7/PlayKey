@@ -52,6 +52,7 @@ class QuestionBankGenerator(
             Skill.SPELLING, Skill.LETTERS_AND_SOUNDS -> MistakeKind.SPELLING_RULE
             Skill.VOCABULARY -> MistakeKind.WORD_MEANING
             Skill.GRAMMAR -> MistakeKind.GRAMMAR_RULE
+            Skill.READING -> MistakeKind.READING_DETAIL
             else -> MistakeKind.FACT_RECALL
         }
         return Exercise(

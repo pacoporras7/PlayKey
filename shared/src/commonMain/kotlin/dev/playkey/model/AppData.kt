@@ -129,6 +129,8 @@ data class ParentSettings(
     val parentNotifications: Boolean = false,
     /** Most minutes a day for each kind of app, on top of earned play time (Android). Missing or 0 means no limit. */
     val groupLimits: Map<AppGroup, Int> = emptyMap(),
+    /** Ask questions without options where they make sense: typed numbers and dictation. */
+    val typeAnswers: Boolean = false,
 )
 
 /**
