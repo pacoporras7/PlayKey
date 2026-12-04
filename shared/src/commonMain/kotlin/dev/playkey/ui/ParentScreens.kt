@@ -100,15 +100,7 @@ private fun ProgressTab(controller: AppController) {
     val weekly = remember(controller.data) { controller.weeklySummary() }
 
     ScreenColumn(maxWidth = 760.dp) {
-        SectionCard(color = PlayKeyColors.Indigo) {
-            Text(strings.weeklyTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White)
-            strings.weeklyLines(weekly).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.padding(top = 7.dp)) { Dot(Color.White.copy(alpha = 0.85f), 8.dp) }
-                    Text(line, color = Color.White, fontSize = 15.sp)
-                }
-            }
-        }
+        WeeklyReportCard(strings, controller.data.child?.name.orEmpty(), weekly)
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             StatTile(strings.minutesToday, report.minutesToday.toString(), PlayKeyColors.Indigo, Modifier.weight(1f))

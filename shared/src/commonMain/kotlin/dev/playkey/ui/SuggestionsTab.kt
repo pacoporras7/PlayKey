@@ -91,8 +91,8 @@ internal fun SuggestionsTab(controller: AppController) {
 private const val MAX_SUGGESTION_LENGTH = 1_000
 
 /** A mailto: link with the subject and body percent-encoded, as common code has no URL encoder. */
-internal fun mailto(subject: String, body: String): String =
-    "mailto:$FEEDBACK_EMAIL?subject=${percentEncode(subject)}&body=${percentEncode(body)}"
+internal fun mailto(subject: String, body: String, to: String = FEEDBACK_EMAIL): String =
+    "mailto:$to?subject=${percentEncode(subject)}&body=${percentEncode(body)}"
 
 internal fun percentEncode(text: String): String = buildString {
     for (byte in text.encodeToByteArray()) {

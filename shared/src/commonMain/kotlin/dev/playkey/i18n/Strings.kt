@@ -357,6 +357,22 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Weekly report
+    val weeklyReportTitle: String
+    fun weeklyHeadline(name: String, sessions: Int): String
+    val weeklyPeriod: String
+    val statChallenges: String
+    val statQuestions: String
+    val statAccuracy: String
+    val statStreak: String
+    fun weeklyVsLast(points: Int): String
+    val weeklyImproved: String
+    val weeklyStruggles: String
+    val weeklyStrugglesTip: String
+    val weeklyFixed: String
+    fun weeklyStickers(count: Int): String
+    val weeklyEmptyTip: String
+    val weeklyShare: String
     val blockedTitle: String
     fun blockedBody(app: String): String
     val blockedGo: String
