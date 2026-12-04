@@ -555,6 +555,10 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val widgetMinutes = "min de juego"
+    override val widgetLocked = "Bloqueado: haz un reto"
+    override val widgetDailyDone = "Reto del día: ¡hecho!"
+    override fun widgetDaily(subject: String) = "Reto del día: $subject"
     override val highContrastSwitch = "Alto contraste"
     override val reduceMotionSwitch = "Menos animaciones"
     override val reduceMotionBody = "Sin confeti, saltos ni deslizamientos, para niños a los que el movimiento les distrae o marea."

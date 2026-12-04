@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="gate_service_description">PlayKey uses this service only to see which app is opened, so it can bring the learning challenge back while play time is locked. It does not read screen content or what you type.</string>
+    <string name="widget_description">Play time left and the challenge of the day</string>
 </resources>

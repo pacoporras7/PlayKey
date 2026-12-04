@@ -555,6 +555,10 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val widgetMinutes = "min of play"
+    override val widgetLocked = "Locked: do a challenge"
+    override val widgetDailyDone = "Challenge of the day: done!"
+    override fun widgetDaily(subject: String) = "Challenge of the day: $subject"
     override val highContrastSwitch = "High contrast"
     override val reduceMotionSwitch = "Less motion"
     override val reduceMotionBody = "No confetti, bouncing or sliding, for children who find motion distracting or dizzying."

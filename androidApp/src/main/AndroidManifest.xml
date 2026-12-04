@@ -35,6 +35,19 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/gate_accessibility_service" />
         </service>
+
+        <!-- Home-screen widget: play time left and the challenge of the day. -->
+        <receiver
+            android:name=".PlayKeyWidget"
+            android:exported="false"
+            android:label="PlayKey">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_playkey_info" />
+        </receiver>
     </application>
 
     <queries>

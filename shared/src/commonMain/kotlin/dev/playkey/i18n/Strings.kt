@@ -357,6 +357,10 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val widgetMinutes: String
+    val widgetLocked: String
+    val widgetDailyDone: String
+    fun widgetDaily(subject: String): String
     val highContrastSwitch: String
     val reduceMotionSwitch: String
     val reduceMotionBody: String

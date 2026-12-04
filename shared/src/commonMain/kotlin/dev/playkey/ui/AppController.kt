@@ -616,11 +616,28 @@ class AppController(
         syncGate()
     }
 
+    /** Keeps the Android home-screen widget up to date. */
+    private fun refreshWidget() {
+        val child = data.child ?: return
+        val daily = if (dailyChallengeDone()) strings.widgetDailyDone else strings.widgetDaily(strings.subjectName(dailySubject()))
+        dev.playkey.data.updateHomeWidget(
+            dev.playkey.data.WidgetSnapshot(
+                title = "PlayKey · ${child.name}",
+                usableUntilMillis = usableUntil(),
+                minutesLabel = strings.widgetMinutes,
+                lockedLabel = strings.widgetLocked,
+                dailyLine = daily,
+                starsLine = strings.starsCount(stars()),
+            ),
+        )
+    }
+
     private fun syncGate() {
         gate.onLockChanged(
             data.settings.deviceLockEnabled && data.isOnboarded,
             dev.playkey.engine.QuietTimes.usableUntil(data.settings, data.unlockedUntilMillis, now()),
         )
         if (gate.supportsGroupLimits) gate.setGroupLimits(data.settings.groupLimits.mapKeys { it.key.name })
+        runCatching { refreshWidget() }
     }
 }
