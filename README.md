@@ -39,6 +39,14 @@ Most screen-time apps hand out minutes for finishing a task. PlayKey uses these 
 21. **An island that follows the seasons.** At Christmas it snows and a decorated tree appears, in autumn there are falling leaves and a pumpkin, in spring butterflies, and in summer a beach umbrella. The child has a reason to come back and look.
 22. **One face everywhere.** Bip is also the app icon: an adaptive vector icon on Android (with a monochrome layer for themed icons), the window icon on desktop, an SVG favicon and an animated loading screen on the web.
 23. **Accessible and safe to update.** Larger text sizes, colour-blind friendly colours (blue/orange plus a ✓ or ✗ icon, so meaning never depends on colour alone), and screen-reader descriptions for Bip, the path stops and the answers. Saved data has a version number and upgrades step by step (the old single-child file is upgraded with all its progress), and every save keeps the previous file as a backup, so a damaged file falls back to the last good copy.
+24. **A first-run tour.** New installs see five friendly pages (earning play time, Bip, the parent area, how blocking works) after choosing the language. It is shown once and never again. The language picker also lists the languages on the way.
+25. **A weekly report for parents.** "This week Samuel did 12 challenges", with four big numbers (challenges, questions, accuracy, streak), the change on last week, what improved, what is hard, mistakes fixed and stickers won, and a button to email it.
+26. **Questions read aloud.** A speaker button on every question reads it and its options with the device's own voice (Android TextToSpeech, iOS AVSpeechSynthesizer, the browser's Web Speech API), with maths symbols read as words. Parents can turn on reading every question automatically, for children who cannot read well yet or have dyslexia.
+27. **The challenge of the day.** One subject per day, the same for the whole family. Passing it gives 5 extra stars and leads to five exclusive stickers (1, 3, 7, 15 and 30 days).
+28. **Medals.** Six medals with bronze, silver, gold and diamond tiers (days in a row, challenges, stars, topics mastered, perfect challenges, challenges of the day), with the next goal of each, worked out from the child's data.
+29. **A guide to the parent area, safer PIN recovery, backup.** The first visit to the parent area shows a six-step guide that switches tabs as it explains them. "Forgot the PIN?" asks two two-digit multiplications in a row and then asks for a new PIN. The Family tab says PlayKey works offline and can copy or share the whole family as one line of text to restore on another device.
+30. **Notifications and activity.** On Android the parent can get a notification on the device when the child earns play time or runs out of it (sent by the accessibility service, so it arrives with PlayKey closed). Every platform shows a recent activity list.
+31. **Daily limits per kind of app (Android).** Even with play time earned, parents can cap games, videos and social networks separately ("30 min of YouTube, 60 of games"). The service counts the minutes used today and sends the child back with a friendly message when a limit is reached.
 
 | Child | Parent |
 |---|---|
@@ -181,12 +189,12 @@ Without a Mac, the `iPhone` GitHub Actions workflow (`.github/workflows/ios.yml`
 * Kotlin 2.4 Multiplatform: Android, iOS, JVM desktop, Wasm
 * Compose Multiplatform 1.11 with Material 3 (one UI for every platform)
 * kotlinx.serialization for persistence, kotlinx-datetime for calendar days
-* kotlin.test for common unit tests (60 tests), run on every push by GitHub Actions (`.github/workflows/ci.yml`)
+* kotlin.test for common unit tests (74 tests), run on every push by GitHub Actions (`.github/workflows/ci.yml`)
 
 ## Future work
 
 * iOS family mode (`.child` authorisation from the parent's iPhone) once Apple grants Family Controls distribution.
-* Syncing the family and the parent dashboard across devices.
+* Syncing the family and the parent dashboard across devices, so notifications reach the parent's own phone.
 * More question banks (history, geography, other languages) and spaced repetition for facts.
 
 ## License
