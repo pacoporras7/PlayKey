@@ -555,6 +555,7 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val otherPhoneCopy = "Copy progress"
     override val demoButton = "Watch a 1-minute demo"
     override val demoLabel = "DEMO · PlayKey plays by itself"
     override val demoExit = "Exit"
@@ -763,7 +764,11 @@ object EnglishStrings : Strings {
     override val statQuestions = "questions"
     override val statAccuracy = "correct"
     override val statStreak = "days in a row"
-    override fun weeklyVsLast(points: Int) = if (points >= 0) "+$points points on last week" else "$points points on last week"
+    override fun weeklyVsLast(points: Int): String {
+        val n = kotlin.math.abs(points)
+        val unit = if (n == 1) "point" else "points"
+        return if (points >= 0) "Accuracy up $n $unit on last week" else "Accuracy down $n $unit on last week"
+    }
     override val weeklyImproved = "Improved in"
     override val weeklyStruggles = "Finds it hard"
     override val weeklyStrugglesTip = "Practise it together for a bit: 5 minutes a day makes a difference."

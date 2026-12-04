@@ -76,8 +76,9 @@ fun PracticeScreen(controller: AppController, state: PracticeState) {
                 }
                 AnimatedMeter((state.index + if (feedback != null) 1 else 0).toFloat() / state.total, color)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.boss) Pill(strings.bossTitle, PlayKeyColors.Purple)
                     when (state.source) {
-                        QuestionSource.REVIEW -> Pill(strings.reviewBadge, PlayKeyColors.Orange)
+                        QuestionSource.REVIEW -> if (!state.boss) Pill(strings.reviewBadge, PlayKeyColors.Orange)
                         QuestionSource.TARGETED -> Pill(strings.targetedBadge, PlayKeyColors.Orange)
                         QuestionSource.SECOND_CHANCE -> Pill(strings.secondChanceBadge, PlayKeyColors.Sky)
                         QuestionSource.NEW -> Unit

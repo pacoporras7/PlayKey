@@ -45,7 +45,7 @@ internal fun OtherPhoneCard(controller: AppController) {
             OutlinedButton(onClick = {
                 clipboard.setText(AnnotatedString(controller.exportProgress()))
                 note = strings.backupCopied to true
-            }) { Text(strings.backupCopy) }
+            }) { Text(strings.otherPhoneCopy) }
         }
         Text(strings.followTitle, fontWeight = FontWeight.Bold)
         OutlinedTextField(

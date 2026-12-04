@@ -357,6 +357,7 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val otherPhoneCopy: String
     val demoButton: String
     val demoLabel: String
     val demoExit: String

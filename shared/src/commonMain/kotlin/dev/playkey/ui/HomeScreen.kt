@@ -24,9 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -91,8 +91,8 @@ fun HomeScreen(controller: AppController) {
                 }
             }
             val actions = buildList {
-                add(HomeAction(Icons.Default.LocationOn, strings.adventureButton, PlayKeyColors.Red, controller::openAdventure))
-                add(HomeAction(Icons.Default.Place, strings.islandButton, PlayKeyColors.Green, controller::openIsland))
+                add(HomeAction(Icons.Default.Place, strings.adventureButton, PlayKeyColors.Red, controller::openAdventure))
+                add(HomeAction(Icons.Default.Home, strings.islandButton, PlayKeyColors.Green, controller::openIsland))
                 add(HomeAction(Icons.Default.Face, strings.avatarButton, PlayKeyColors.Pink, controller::openAvatar))
                 add(HomeAction(Icons.Default.Star, strings.albumButton, PlayKeyColors.Orange, controller::openStickers))
                 add(HomeAction(Icons.Default.FavoriteBorder, strings.breatheButton, PlayKeyColors.Sky) { breathing = true })
