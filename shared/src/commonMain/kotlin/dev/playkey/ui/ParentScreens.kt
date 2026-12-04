@@ -695,6 +695,9 @@ private fun FamilyTab(controller: AppController) {
             }
             SwitchRow(strings.colorBlindSwitch, appearance.colorBlind) { on -> controller.updateAppearance { it.copy(colorBlind = on) } }
             Subtitle(strings.colorBlindBody)
+            SwitchRow(strings.highContrastSwitch, appearance.highContrast) { on -> controller.updateAppearance { it.copy(highContrast = on) } }
+            SwitchRow(strings.reduceMotionSwitch, appearance.reduceMotion) { on -> controller.updateAppearance { it.copy(reduceMotion = on) } }
+            Subtitle(strings.reduceMotionBody)
             SwitchRow(strings.soundsSwitch, appearance.sounds) { on ->
                 controller.updateAppearance { it.copy(sounds = on) }
                 if (on) controller.play(Sound.CORRECT)

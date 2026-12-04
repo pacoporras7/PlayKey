@@ -74,6 +74,10 @@ data class Appearance(
     val vibration: Boolean = true,
     /** Read every question aloud as soon as it appears. */
     val readAloud: Boolean = false,
+    /** Black on white (or white on black) with stronger borders, for low vision. */
+    val highContrast: Boolean = false,
+    /** No confetti, bouncing or sliding: calmer for children sensitive to motion. */
+    val reduceMotion: Boolean = false,
 )
 
 @Serializable

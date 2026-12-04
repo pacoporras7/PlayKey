@@ -357,6 +357,9 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val highContrastSwitch: String
+    val reduceMotionSwitch: String
+    val reduceMotionBody: String
     val schoolBubble: String
     val schoolTitle: String
     fun schoolBody(endHour: Int): String

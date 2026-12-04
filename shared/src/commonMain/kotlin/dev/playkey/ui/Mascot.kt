@@ -63,6 +63,8 @@ fun Mascot(
     description: String? = null,
     animate: Boolean = true,
 ) {
+    @Suppress("NAME_SHADOWING")
+    val animate = animate && !LocalReduceMotion.current
     val color = PlayKeyColors.Avatar.getOrElse(avatar.color) { PlayKeyColors.Indigo }
     val transition = rememberInfiniteTransition()
     val bounce by transition.animateFloat(

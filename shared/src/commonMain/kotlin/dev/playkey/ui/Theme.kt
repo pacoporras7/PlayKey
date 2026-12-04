@@ -70,12 +70,32 @@ data class PlayKeyPalette(
     val colorBlind: Boolean,
 )
 
-private fun palette(dark: Boolean, colorBlind: Boolean) = PlayKeyPalette(
-    background = if (dark) Color(0xFF15141F) else Color(0xFFFFF8EE),
-    surface = if (dark) Color(0xFF242233) else Color.White,
-    surfaceAlt = if (dark) Color(0xFF2F2C42) else Color(0xFFF1EEF8),
-    ink = if (dark) Color(0xFFF4F2FF) else PlayKeyColors.Ink,
-    muted = if (dark) Color(0xFFB4B0CC) else Color(0xFF6B6880),
+private fun palette(dark: Boolean, colorBlind: Boolean, highContrast: Boolean = false) = PlayKeyPalette(
+    background = when {
+        highContrast -> if (dark) Color.Black else Color.White
+        dark -> Color(0xFF15141F)
+        else -> Color(0xFFFFF8EE)
+    },
+    surface = when {
+        highContrast -> if (dark) Color.Black else Color.White
+        dark -> Color(0xFF242233)
+        else -> Color.White
+    },
+    surfaceAlt = when {
+        highContrast -> if (dark) Color(0xFF8C8C99) else Color(0xFF1A1A24)
+        dark -> Color(0xFF2F2C42)
+        else -> Color(0xFFF1EEF8)
+    },
+    ink = when {
+        highContrast -> if (dark) Color.White else Color.Black
+        dark -> Color(0xFFF4F2FF)
+        else -> PlayKeyColors.Ink
+    },
+    muted = when {
+        highContrast -> if (dark) Color(0xFFE6E6F0) else Color(0xFF2A2A36)
+        dark -> Color(0xFFB4B0CC)
+        else -> Color(0xFF6B6880)
+    },
     correct = if (colorBlind) PlayKeyColors.SafeBlue else PlayKeyColors.Green,
     wrong = if (colorBlind) PlayKeyColors.SafeOrange else PlayKeyColors.Red,
     isDark = dark,
@@ -83,6 +103,9 @@ private fun palette(dark: Boolean, colorBlind: Boolean) = PlayKeyPalette(
 )
 
 val LocalPalette = staticCompositionLocalOf { palette(dark = false, colorBlind = false) }
+
+/** True when the family asked for less motion: effects check it and stay still. */
+val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** Shortcut for the current [PlayKeyPalette]. */
 val palette: PlayKeyPalette
@@ -95,7 +118,7 @@ fun PlayKeyTheme(appearance: Appearance = Appearance(), content: @Composable () 
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val colors = palette(dark, appearance.colorBlind)
+    val colors = palette(dark, appearance.colorBlind, appearance.highContrast)
     val scheme = if (dark) {
         darkColorScheme(
             primary = Color(0xFF8E8CF0),
@@ -130,6 +153,7 @@ fun PlayKeyTheme(appearance: Appearance = Appearance(), content: @Composable () 
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalPalette provides colors,
+        LocalReduceMotion provides appearance.reduceMotion,
         LocalDensity provides Density(density.density, density.fontScale * appearance.textSize.scale),
     ) {
         MaterialTheme(

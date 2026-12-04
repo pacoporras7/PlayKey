@@ -555,6 +555,9 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val highContrastSwitch = "High contrast"
+    override val reduceMotionSwitch = "Less motion"
+    override val reduceMotionBody = "No confetti, bouncing or sliding, for children who find motion distracting or dizzying."
     override val schoolBubble = "Time to learn at school!"
     override val schoolTitle = "School time"
     override fun schoolBody(endHour: Int) = "No playing or earning play time right now. See you at $endHour:00."

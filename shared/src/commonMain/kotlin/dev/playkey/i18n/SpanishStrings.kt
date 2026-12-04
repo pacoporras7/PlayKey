@@ -555,6 +555,9 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val highContrastSwitch = "Alto contraste"
+    override val reduceMotionSwitch = "Menos animaciones"
+    override val reduceMotionBody = "Sin confeti, saltos ni deslizamientos, para niños a los que el movimiento les distrae o marea."
     override val schoolBubble = "¡Ahora toca aprender en el cole!"
     override val schoolTitle = "Hora del cole"
     override fun schoolBody(endHour: Int) = "Ahora no se puede jugar ni ganar tiempo. Volvemos a las $endHour:00."

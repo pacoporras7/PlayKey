@@ -55,6 +55,7 @@ fun App(controller: AppController) {
                         targetState = controller.screen,
                         contentKey = { it::class },
                         transitionSpec = {
+                            if (controller.appearance.reduceMotion) return@AnimatedContent fadeIn(tween(150)) togetherWith fadeOut(tween(150))
                             val forward = targetState.depth() >= initialState.depth()
                             val direction = if (forward) 1 else -1
                             (slideInHorizontally(tween(320)) { direction * it / 5 } + fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.97f)) togetherWith

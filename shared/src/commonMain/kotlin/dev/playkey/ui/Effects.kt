@@ -124,8 +124,9 @@ fun Chunky(
 @Composable
 fun Modifier.shakeOn(trigger: Int): Modifier {
     val offset = remember { Animatable(0f) }
+    val still = LocalReduceMotion.current
     LaunchedEffect(trigger) {
-        if (trigger > 0) {
+        if (trigger > 0 && !still) {
             for (x in listOf(-14f, 12f, -9f, 6f, -3f, 0f)) offset.animateTo(x, tween(55))
         }
     }
@@ -136,6 +137,7 @@ fun Modifier.shakeOn(trigger: Int): Modifier {
 @Composable
 fun Modifier.popIn(key: Any?): Modifier {
     val scale = remember(key) { Animatable(0.85f) }
+    if (LocalReduceMotion.current) return this
     LaunchedEffect(key) { scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f)) }
     return this.graphicsLayer {
         scaleX = scale.value
@@ -148,7 +150,7 @@ private class Piece(val angle: Double, val speed: Float, val spin: Float, val co
 /** A burst of confetti each time [trigger] changes to a new positive value. Draws over its parent. */
 @Composable
 fun ConfettiBurst(trigger: Int, modifier: Modifier = Modifier, pieces: Int = 70) {
-    if (trigger <= 0) return
+    if (trigger <= 0 || LocalReduceMotion.current) return
     val progress = remember(trigger) { Animatable(0f) }
     val confetti = remember(trigger) {
         val random = Random(trigger * 7919)
@@ -224,6 +226,7 @@ fun AnimatedMeter(fraction: Float, color: Color, modifier: Modifier = Modifier, 
 @Composable
 fun PlayfulBackground(modifier: Modifier = Modifier) {
     val dark = palette.isDark
+    if (LocalReduceMotion.current) return
     val transition = rememberInfiniteTransition()
     val drift by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(14_000, easing = LinearEasing), RepeatMode.Reverse))
     Canvas(modifier.fillMaxSize()) {
