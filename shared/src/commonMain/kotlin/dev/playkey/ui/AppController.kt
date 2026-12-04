@@ -194,6 +194,13 @@ class AppController(
         if (!family.tourSeen) updateFamily(family.copy(tourSeen = true))
     }
 
+    fun markParentTourSeen() {
+        if (!family.parentTourSeen) updateFamily(family.copy(parentTourSeen = true))
+    }
+
+    /** "Show the guide again", from the Family tab. */
+    fun replayParentTour() = updateFamily(family.copy(parentTourSeen = false))
+
     fun startAddingChild() {
         screen = Screen.Onboarding(adding = true)
     }

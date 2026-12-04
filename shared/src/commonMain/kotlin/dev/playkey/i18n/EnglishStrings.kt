@@ -552,6 +552,24 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val parentTourTitles = listOf(
+        "Progress",
+        "How much time is earned",
+        "Block games and apps",
+        "Bedtime",
+        "Family",
+        "Ideas",
+    )
+    override val parentTourBodies = listOf(
+        "Here is the weekly report: challenges, correct answers, what improved and what is hard. You can email it.",
+        "In Settings you choose the minutes per correct answer, the most minutes a day and the subjects to practise.",
+        "In \"Lock this device\" turn blocking on, grant the permission and tap \"Choose what to block\" to tick the games and apps.",
+        "Further down you can set night hours: while they last, PlayKey does not allow play.",
+        "Add more children, change the PIN and let Bip read the questions aloud.",
+        "Tell us what you would improve. We read every suggestion.",
+    )
+    override fun parentTourLabel(step: Int, total: Int) = "GUIDE · $step OF $total"
+    override val parentTourAgain = "Show the parent area guide again"
     override fun pinForgotBody(questions: Int) = "To check you are an adult, solve $questions multiplications in a row. A wrong answer starts again with new ones."
     override fun pinForgotStep(step: Int, total: Int) = "Multiplication $step of $total"
     override val pinResetTitle = "PIN cleared: create a new one"

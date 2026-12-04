@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.playkey.engine.WeeklySummary
@@ -59,7 +60,8 @@ internal fun WeeklyReportCard(strings: Strings, name: String, weekly: WeeklySumm
     }
 
     if (weekly.isEmpty) return
-    val improved = (listOfNotNull(weekly.mostImproved) + weekly.climbed.keys).distinct()
+    // A skill that is still hard is shown only under "finds it hard", never as improved too.
+    val improved = (listOfNotNull(weekly.mostImproved) + weekly.climbed.keys).distinct() - setOfNotNull(weekly.needsHelp)
     if (improved.isNotEmpty() || weekly.needsHelp != null || weekly.fixedThisWeek.isNotEmpty() || weekly.stickersThisWeek > 0) {
         SectionCard {
             if (improved.isNotEmpty()) {
@@ -100,7 +102,7 @@ private fun ReportNumber(value: String, label: String, modifier: Modifier = Modi
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(value, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-        Text(label, color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1)
+        Text(label, color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 2, lineHeight = 13.sp, textAlign = TextAlign.Center)
     }
 }
 

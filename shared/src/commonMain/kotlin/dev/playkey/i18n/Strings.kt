@@ -357,6 +357,11 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Parent area guide
+    val parentTourTitles: List<String>
+    val parentTourBodies: List<String>
+    fun parentTourLabel(step: Int, total: Int): String
+    val parentTourAgain: String
     // PIN recovery
     fun pinForgotBody(questions: Int): String
     fun pinForgotStep(step: Int, total: Int): String

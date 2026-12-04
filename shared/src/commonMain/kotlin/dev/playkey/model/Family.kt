@@ -24,6 +24,8 @@ data class Family(
     val suggestions: List<Suggestion> = emptyList(),
     /** True once the "how it works" tour has been shown, so it only appears on first install. */
     val tourSeen: Boolean = false,
+    /** True once the parent area guide was finished or skipped. */
+    val parentTourSeen: Boolean = false,
 ) {
     val active: AppData? get() = children.getOrNull(activeChild)
 

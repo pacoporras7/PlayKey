@@ -552,6 +552,24 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val parentTourTitles = listOf(
+        "Progreso",
+        "Cuánto tiempo se gana",
+        "Bloquear juegos y apps",
+        "Hora de dormir",
+        "Familia",
+        "Ideas",
+    )
+    override val parentTourBodies = listOf(
+        "Aquí está el informe semanal: retos, aciertos, en qué mejora y qué le cuesta. Puedes enviarlo por correo.",
+        "En Ajustes eliges los minutos por cada acierto, el máximo de minutos al día y las asignaturas que practica.",
+        "En «Bloquear este dispositivo» activa el bloqueo, da el permiso y pulsa «Elegir qué se bloquea» para marcar los juegos y apps.",
+        "Más abajo puedes poner un horario de noche: mientras dura, PlayKey no deja jugar.",
+        "Añade más niños, cambia el PIN y activa que Bip lea las preguntas en voz alta.",
+        "Cuéntanos qué mejorarías. Leemos todas las sugerencias.",
+    )
+    override fun parentTourLabel(step: Int, total: Int) = "GUÍA · $step DE $total"
+    override val parentTourAgain = "Ver otra vez la guía de la zona de padres"
     override fun pinForgotBody(questions: Int) = "Para comprobar que eres una persona adulta, resuelve $questions multiplicaciones seguidas. Si fallas, empiezan otras nuevas."
     override fun pinForgotStep(step: Int, total: Int) = "Multiplicación $step de $total"
     override val pinResetTitle = "PIN borrado: crea uno nuevo"

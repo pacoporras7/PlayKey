@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -69,7 +70,12 @@ import kotlin.time.Instant
 fun ParentScreen(controller: AppController) {
     val strings = controller.strings
     var tab by remember { mutableIntStateOf(0) }
+    var tourStep by remember { mutableIntStateOf(0) }
+    val touring = !controller.family.parentTourSeen
+    // Starting (or replaying) the guide shows the tab its first step talks about.
+    LaunchedEffect(touring) { if (touring) tab = PARENT_TOUR_TABS[tourStep] }
 
+    Box(Modifier.fillMaxSize()) {
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -90,6 +96,27 @@ fun ParentScreen(controller: AppController) {
             2 -> FamilyTab(controller)
             else -> SuggestionsTab(controller)
         }
+    }
+    if (touring) {
+        ParentTourCard(
+            strings = strings,
+            step = tourStep,
+            onNext = {
+                if (tourStep >= PARENT_TOUR_TABS.lastIndex) {
+                    controller.markParentTourSeen()
+                    tourStep = 0
+                } else {
+                    tourStep++
+                    tab = PARENT_TOUR_TABS[tourStep]
+                }
+            },
+            onSkip = {
+                controller.markParentTourSeen()
+                tourStep = 0
+            },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+        )
+    }
     }
 }
 
@@ -527,6 +554,7 @@ private fun FamilyTab(controller: AppController) {
                 OutlinedButton(onClick = controller::changePin) { Text(if (hasPin) strings.pinChange else strings.pinCreate) }
                 if (hasPin) OutlinedButton(onClick = controller::removePin) { Text(strings.pinRemove) }
             }
+            TextButton(onClick = controller::replayParentTour) { Text(strings.parentTourAgain) }
         }
 
         SectionCard {
