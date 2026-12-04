@@ -1,0 +1,366 @@
+package dev.playkey.i18n
+
+import dev.playkey.engine.IslandItem
+import dev.playkey.engine.Mission
+import dev.playkey.engine.MissionKind
+import dev.playkey.engine.Sticker
+import dev.playkey.engine.Season
+import kotlinx.datetime.LocalDate
+import dev.playkey.engine.WeeklySummary
+import dev.playkey.gate.GateMode
+import dev.playkey.model.Hat
+import dev.playkey.model.Skin
+import dev.playkey.model.TextSize
+import dev.playkey.model.ThemeMode
+import dev.playkey.model.AppLanguage
+import dev.playkey.model.MistakeKind
+import dev.playkey.model.Skill
+import dev.playkey.model.Subject
+
+/** All user-facing text. One implementation per [AppLanguage]. */
+interface Strings {
+    val appName: String get() = "PlayKey"
+    val tagline: String
+
+    // Onboarding
+    val welcomeTitle: String
+    val welcomeBody: String
+    val languageLabel: String
+    val childTitle: String
+    val childBody: String
+    val childSettingsBody: String
+    val childSectionTitle: String
+    fun years(age: Int): String
+    fun curriculumTitle(grade: String): String
+    val readAloudTip: String
+    val childNameLabel: String
+    val childAgeLabel: String
+    val gradeLabel: String
+    fun gradeName(grade: Int): String
+    val next: String
+    val back: String
+    val start: String
+
+    // Child home
+    fun hello(name: String): String
+    val lockedTitle: String
+    val lockedBody: String
+    val unlockedTitle: String
+    val unlockedBody: String
+    fun earnedToday(minutes: Int, cap: Int): String
+    val chooseSubject: String
+    fun subjectName(subject: Subject): String
+    fun subjectDescription(subject: Subject): String
+    val parentArea: String
+
+    // Practice
+    fun questionOf(index: Int, total: Int): String
+    val check: String
+    val nextQuestion: String
+    val seeResults: String
+    val hint: String
+    val correctTitles: List<String>
+    val wrongTitle: String
+    fun correctAnswerWas(answer: String): String
+    val typeAnswer: String
+    val quit: String
+
+    // Result
+    val resultPassedTitle: String
+    val resultFailedTitle: String
+    fun resultFailedBody(percent: Int): String
+    fun correctCount(correct: Int, total: Int): String
+    val baseMinutes: String
+    val growthBonus: String
+    val growthExplained: String
+    val totalUnlocked: String
+    val dailyCapReached: String
+    fun levelChange(before: Double, after: Double): String
+    val tryAgain: String
+    val backHome: String
+    fun minutes(value: Int): String
+
+    // Parent area
+    val progressTab: String
+    val settingsTab: String
+    val exitParent: String
+    val minutesToday: String
+    val streak: String
+    val sessionsThisWeek: String
+    val lastSevenDays: String
+    val skillsTitle: String
+    val needsHelpTitle: String
+    val strengthsTitle: String
+    val mistakesTitle: String
+    val mistakesBody: String
+    val noMistakes: String
+    val notPractised: String
+    fun skillName(skill: Skill): String
+    fun mistakeName(kind: MistakeKind): String
+    fun mistakeTip(kind: MistakeKind): String
+    fun times(count: Int): String
+    fun level(rating: Double): String
+
+    // Settings
+    val exercisesPerSession: String
+    val minutesPerCorrect: String
+    val maxGrowthBonus: String
+    val dailyCap: String
+    val passPercent: String
+    val subjectsTitle: String
+    val deviceLockTitle: String
+    fun deviceLockBody(mode: GateMode): String
+    val deviceLockSwitch: String
+    val chooseApps: String
+    val chooseAppsTitle: String
+    val chooseAppsBody: String
+    val suggestedApp: String
+    fun appsBlocked(count: Int): String
+    val nothingBlocked: String
+    val save: String
+    val grantPermission: String
+    val permissionReady: String
+    val permissionMissing: String
+    val unlockFifteen: String
+    val lockNow: String
+    fun runningOn(platform: String): String
+
+    // Lessons, reviews and read-aloud
+    val reviewBadge: String
+    val targetedBadge: String
+    val lessonHeader: String
+    fun lessonPractice(count: Int): String
+    val lessonStart: String
+    val recoveredFeedback: String
+    fun fixedFeedback(mistake: String): String
+    val reviewBonus: String
+    val fixBonus: String
+    fun fixInProgress(streak: Int, needed: Int): String
+    fun fixedOn(day: Int, month: Int): String
+    val fixedTitle: String
+    val fixedBody: String
+    fun reviewsPending(count: Int): String
+
+    // Difficulty ladder and second chances
+    fun levelOf(level: Int, max: Int): String
+    val secondChanceBadge: String
+    fun levelUpFeedback(level: Int): String
+    val secondChanceWonFeedback: String
+    val willRetryFeedback: String
+    val mascotCheers: List<String>
+    val mascotEncourage: List<String>
+    val mascotThinking: List<String>
+    fun homeBubble(locked: Boolean, streak: Int): String
+
+    // Home, map, stickers and avatar
+    fun starsCount(stars: Int): String
+    fun streakDays(days: Int): String
+    val mapTitle: String
+    val startHere: String
+    val albumButton: String
+    val avatarButton: String
+    val switchChild: String
+    val levelUpsTitle: String
+    fun levelUpLine(skill: Skill, level: Int): String
+    fun secondChancesLine(count: Int): String
+    val perfectSession: String
+    val newStickersTitle: String
+    val stickersTitle: String
+    fun stickersCount(owned: Int, total: Int): String
+    fun stickerName(sticker: Sticker): String
+    fun stickerHow(sticker: Sticker): String
+    val avatarTitle: String
+    val avatarBody: String
+    val colorsTitle: String
+    val hatsTitle: String
+    fun hatName(hat: Hat): String
+    val skinsTitle: String
+    fun skinName(skin: Skin): String
+    fun starsNeeded(stars: Int): String
+    val mascotName: String
+
+    // Children
+    val whoPlays: String
+    val addChild: String
+    val childrenTitle: String
+    val childrenBody: String
+    val playingNow: String
+    val removeChild: String
+    fun removeChildConfirm(name: String): String
+    val cancel: String
+    val confirm: String
+
+    // Parent PIN
+    val pinEnterTitle: String
+    val pinEnterBody: String
+    val pinCreateTitle: String
+    val pinCreateBody: String
+    val pinRepeat: String
+    val pinMismatch: String
+    fun pinWrong(triesLeft: Int): String
+    fun pinBlocked(seconds: Int): String
+    val pinSkip: String
+    val pinForgot: String
+    fun pinForgotQuestion(a: Int, b: Int): String
+    val pinForgotWrong: String
+    val pinSectionTitle: String
+    val pinOn: String
+    val pinOff: String
+    val pinCreate: String
+    val pinChange: String
+    val pinRemove: String
+
+    // Weekly summary and skill levels
+    val weeklyTitle: String
+    fun weeklyLines(summary: WeeklySummary): List<String>
+    fun trendWord(trend: Double?): String
+    val familyTab: String
+
+    // Appearance and accessibility
+    val appearanceTitle: String
+    val themeLabel: String
+    fun themeName(mode: ThemeMode): String
+    val textSizeLabel: String
+    fun textSizeName(size: TextSize): String
+    val colorBlindSwitch: String
+    val colorBlindBody: String
+    val soundsSwitch: String
+    val vibrationSwitch: String
+    val correctLabel: String
+    val wrongLabel: String
+    fun subjectNodeDescription(subject: String, level: Int): String
+
+    // Daily missions
+    val missionsTitle: String
+    fun missionText(mission: Mission): String
+    fun missionsHint(starsEach: Int, allDoneStars: Int): String
+    val missionsAllDone: String
+    val missionsDoneTitle: String
+    fun missionsStarsLine(stars: Int): String
+
+    // Help in a question
+    val helpButton: String
+    val helpedFeedback: String
+
+    // Bip's island and the memory game
+    val islandButton: String
+    val islandTitle: String
+    val islandBody: String
+    fun islandNext(item: IslandItem, challengesLeft: Int): String
+    val islandComplete: String
+    fun islandItemName(item: IslandItem): String
+    val islandNewTitle: String
+    val memoryTitle: String
+    val memoryBody: String
+    fun memoryTickets(tickets: Int): String
+    val memoryPlay: String
+    val memoryNoTickets: String
+    fun memoryMoves(moves: Int): String
+    fun memoryBest(moves: Int): String
+    fun memoryDone(moves: Int, best: Int): String
+    val memoryCardDescription: String
+    fun ticketLine(tickets: Int): String
+
+    // Streak shields
+    fun shieldCount(count: Int): String
+    val shieldExplained: String
+    fun shieldsUsedLine(count: Int): String
+    val shieldEarnedLine: String
+
+    // Family rewards
+    val goalsTitle: String
+    fun goalProgress(progress: Int, total: Int): String
+    val goalReached: String
+    fun goalReachedLine(title: String): String
+    val goalsParentTitle: String
+    val goalsParentBody: String
+    val goalNameLabel: String
+    val goalStarsLabel: String
+    val goalAdd: String
+    val goalGiven: String
+    val goalDelete: String
+    fun goalsMax(max: Int): String
+
+    // Bedtime
+    val bedtimeTitle: String
+    val bedtimeBody: String
+    val bedtimeSwitch: String
+    val bedtimeFrom: String
+    val bedtimeTo: String
+    val sleepingTitle: String
+    val goodNight: String
+    fun sleepingBody(endHour: Int): String
+    fun hourLabel(hour: Int): String
+
+    // Lightning round
+    val lightningTitle: String
+    val lightningBody: String
+    val lightningStart: String
+    fun lightningBest(best: Int): String
+    fun lightningScore(score: Int): String
+    val lightningTimeUp: String
+    fun lightningResult(score: Int, record: Boolean): String
+    fun lightningStars(stars: Int): String
+    val lightningAgain: String
+
+    // Breathing break
+    val breatheTitle: String
+    val breatheIn: String
+    val breatheOut: String
+    val breatheOffer: String
+    val breatheDone: String
+    fun breatheCount(index: Int, total: Int): String
+    val breatheButton: String
+    val breatheEnd: String
+
+    // Diplomas
+    val diplomasTitle: String
+    val diplomasEmpty: String
+    val diplomaNew: String
+    val diplomaHeading: String
+    val diplomaAwardedTo: String
+    fun diplomaFor(skill: String, grade: String): String
+    fun dateLong(date: LocalDate): String
+    val diplomaSigned: String
+    val diplomaOpen: String
+
+    // Seasons
+    fun seasonLine(season: Season): String?
+
+    // Play time that only runs inside the apps, and the messages around it.
+    val timeOnlyWhilePlaying: String
+    val timeAlmostOver: String
+    val lockedNowTitle: String
+    fun lockedNowBody(name: String): String
+    val grantedTitle: String
+    fun grantedBody(name: String, minutes: Int): String
+    val gotIt: String
+    val comingSoonTitle: String
+    val comingSoonBody: String
+    val comingSoonSubjects: List<String>
+    val blockedTitle: String
+    fun blockedBody(app: String): String
+    val blockedGo: String
+    val blockedLater: String
+    fun lowTimeTitle(left: String): String
+    val lowTimeBody: String
+    val twoMinutesLeft: String
+    val thirtySecondsLeft: String
+}
+
+
+fun stringsFor(language: AppLanguage): Strings = when (language) {
+    AppLanguage.ENGLISH -> EnglishStrings
+    AppLanguage.SPANISH -> SpanishStrings
+}
+
+/** Whole percentage, e.g. 0.834 → 83. */
+fun percent(value: Double): Int = kotlin.math.round(value * 100).toInt()
+
+fun formatLevel(rating: Double): Int = rating.toInt().coerceIn(1, 5)
+
+/** Rounds to one decimal place. Common code has no `String.format`. */
+fun oneDecimal(value: Double): String {
+    val tenths = kotlin.math.round(value * 10).toLong()
+    return "${tenths / 10}.${kotlin.math.abs(tenths % 10)}"
+}

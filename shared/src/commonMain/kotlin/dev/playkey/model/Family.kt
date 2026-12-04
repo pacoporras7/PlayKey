@@ -1,0 +1,68 @@
+package dev.playkey.model
+
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.Serializable
+
+/**
+ * Everything PlayKey stores on a device: one [AppData] per child, plus what the whole
+ * family shares (the parent PIN and how the app looks).
+ *
+ * [version] is always written, so a newer app can recognise and upgrade an older file
+ * instead of losing the children's progress. See `dev.playkey.data.Migrations`.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class Family(
+    @EncodeDefault val version: Int = CURRENT_VERSION,
+    val children: List<AppData> = emptyList(),
+    val activeChild: Int = 0,
+    val language: AppLanguage = AppLanguage.ENGLISH,
+    val parentLock: ParentLock = ParentLock(),
+    val appearance: Appearance = Appearance(),
+) {
+    val active: AppData? get() = children.getOrNull(activeChild)
+
+    companion object {
+        /** 1 = a single child (`playkey.data.v1`), 2 = families, difficulty ladder and stats. */
+        const val CURRENT_VERSION = 2
+        const val MAX_CHILDREN = 6
+    }
+}
+
+/**
+ * The parent PIN, stored only as a salted hash.
+ * After [ParentLock.MAX_TRIES] wrong tries the PIN pad waits before accepting more.
+ */
+@Serializable
+data class ParentLock(
+    val pinHash: String? = null,
+    val salt: String = "",
+    val failedTries: Int = 0,
+    val blockedUntilMillis: Long = 0,
+) {
+    val hasPin: Boolean get() = pinHash != null
+
+    companion object {
+        const val PIN_LENGTH = 4
+        const val MAX_TRIES = 5
+        const val BLOCK_MILLIS = 60_000L
+    }
+}
+
+/** Device-wide look and accessibility options. */
+@Serializable
+data class Appearance(
+    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val textSize: TextSize = TextSize.NORMAL,
+    /** Blue and orange instead of green and red, plus icons, for colour-blind children. */
+    val colorBlind: Boolean = false,
+    val sounds: Boolean = true,
+    val vibration: Boolean = true,
+)
+
+@Serializable
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+@Serializable
+enum class TextSize(val scale: Float) { NORMAL(1f), LARGE(1.15f), EXTRA_LARGE(1.3f) }

@@ -1,0 +1,127 @@
+package dev.playkey.engine
+
+import dev.playkey.model.AppData
+import dev.playkey.model.Bedtime
+import dev.playkey.model.FamilyGoal
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+
+/**
+ * Shields that keep a streak alive. One is earned every [EVERY_DAYS] days of streak, up to [MAX].
+ * A missed day uses a shield. Days covered by a shield keep the streak going but do not add to it.
+ */
+object StreakShields {
+    const val EVERY_DAYS = 5
+    const val MAX = 2
+
+    /** Walks back from today. [covered] are missed days a spare shield would cover. */
+    data class Walk(val streak: Int, val covered: List<kotlinx.datetime.LocalDate>)
+
+    fun walk(data: AppData, nowMillis: Long, insights: InsightsAnalyzer): Walk {
+        val active = data.sessions.map { insights.dayOf(it.timestampMillis) }.toSet()
+        val protected = data.shield.protectedDays.toSet()
+        var spare = data.shield.count
+        var cursor = if (insights.dayOf(nowMillis) in active) nowMillis else nowMillis - InsightsAnalyzer.DAY_MILLIS
+        var streak = 0
+        val covered = mutableListOf<kotlinx.datetime.LocalDate>()
+        val pending = mutableListOf<kotlinx.datetime.LocalDate>()
+        repeat(MAX_DAYS) {
+            val day = insights.dayOf(cursor)
+            when {
+                day in active -> {
+                    streak++
+                    covered += pending
+                    pending.clear()
+                }
+                day.toString() in protected -> Unit
+                spare > 0 -> {
+                    spare--
+                    pending += day
+                }
+                else -> return Walk(streak, covered)
+            }
+            cursor -= InsightsAnalyzer.DAY_MILLIS
+        }
+        return Walk(streak, covered)
+    }
+
+    /**
+     * Called when a session finishes: uses shields for the missed days of the current streak,
+     * then gives a new shield every [EVERY_DAYS] days.
+     * @return the new data, the shields used and whether one was earned.
+     */
+    fun settle(data: AppData, nowMillis: Long, insights: InsightsAnalyzer): Triple<AppData, Int, Boolean> {
+        val walk = walk(data, nowMillis, insights)
+        val used = walk.covered.size
+        var shield = data.shield.copy(
+            count = data.shield.count - used,
+            protectedDays = (data.shield.protectedDays + walk.covered.map { it.toString() }).takeLast(MAX_PROTECTED),
+        )
+        val today = insights.dayOf(nowMillis).toString()
+        val earned = walk.streak > 0 && walk.streak % EVERY_DAYS == 0 && shield.lastEarnedDay != today && shield.count < MAX
+        if (earned) shield = shield.copy(count = shield.count + 1, lastEarnedDay = today)
+        return Triple(data.copy(shield = shield), used, earned)
+    }
+
+    private const val MAX_DAYS = 2_000
+    private const val MAX_PROTECTED = 30
+}
+
+/** Real-world rewards agreed with the family, paid in stars. */
+object FamilyGoals {
+    const val MAX = 5
+    val STAR_CHOICES = listOf(20, 40, 60, 100, 150)
+
+    fun progress(goal: FamilyGoal, data: AppData): Int =
+        (AvatarShop.stars(data) - goal.startStars).coerceIn(0, goal.stars)
+
+    fun add(data: AppData, title: String, stars: Int, nowMillis: Long): AppData {
+        val clean = title.trim().take(40)
+        if (clean.isEmpty() || data.goals.size >= MAX || stars <= 0) return data
+        return data.copy(goals = data.goals + FamilyGoal(nowMillis, clean, stars, AvatarShop.stars(data)))
+    }
+
+    /** The family gave the reward (or changed their mind): it leaves the list. */
+    fun remove(data: AppData, id: Long): AppData = data.copy(goals = data.goals.filterNot { it.id == id })
+
+    /** Marks the goals that have just been reached. */
+    fun markReached(data: AppData, nowMillis: Long): Pair<AppData, List<FamilyGoal>> {
+        val reached = data.goals.filter { !it.isReached && progress(it, data) >= it.stars }
+        if (reached.isEmpty()) return data to emptyList()
+        val ids = reached.map { it.id }.toSet()
+        return data.copy(goals = data.goals.map { if (it.id in ids) it.copy(reachedAtMillis = nowMillis) else it }) to reached
+    }
+}
+
+/** Bedtime: between [Bedtime.startHour] and [Bedtime.endHour] the device stays locked and practice waits. */
+object BedtimeRules {
+    fun isBedtime(bedtime: Bedtime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Boolean {
+        if (!bedtime.enabled || bedtime.startHour == bedtime.endHour) return false
+        val hour = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone).hour
+        return if (bedtime.startHour < bedtime.endHour) {
+            hour >= bedtime.startHour && hour < bedtime.endHour
+        } else {
+            hour >= bedtime.startHour || hour < bedtime.endHour
+        }
+    }
+
+    /** The next moment bedtime starts, so earned play time ends then at the latest. */
+    fun nextStart(bedtime: Bedtime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long? {
+        if (!bedtime.enabled || bedtime.startHour == bedtime.endHour) return null
+        val now = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone)
+        val todayStart = LocalDateTime(now.date, LocalTime(bedtime.startHour, 0))
+            .toInstant(timeZone).toEpochMilliseconds()
+        return if (todayStart > nowMillis) todayStart else todayStart + InsightsAnalyzer.DAY_MILLIS
+    }
+
+    /** Play time actually usable: it stops at bedtime and is zero during it. */
+    fun usableUntil(bedtime: Bedtime, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long {
+        if (isBedtime(bedtime, nowMillis, timeZone)) return minOf(unlockedUntilMillis, nowMillis)
+        val start = nextStart(bedtime, nowMillis, timeZone) ?: return unlockedUntilMillis
+        return minOf(unlockedUntilMillis, start)
+    }
+}

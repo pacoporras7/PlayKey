@@ -1,0 +1,435 @@
+package dev.playkey.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import dev.playkey.data.FamilyRepository
+import dev.playkey.engine.AdaptiveEngine
+import dev.playkey.engine.AvatarShop
+import dev.playkey.engine.BedtimeRules
+import dev.playkey.engine.DailyMissions
+import dev.playkey.engine.Diplomas
+import dev.playkey.engine.ExerciseFactory
+import dev.playkey.engine.LightningRound
+import dev.playkey.engine.Season
+import dev.playkey.engine.Seasons
+import dev.playkey.engine.FamilyGoals
+import dev.playkey.engine.Island
+import dev.playkey.engine.MissionProgress
+import dev.playkey.engine.InsightsAnalyzer
+import dev.playkey.engine.ParentPin
+import dev.playkey.engine.ParentReport
+import dev.playkey.engine.PracticeCoordinator
+import dev.playkey.engine.PracticeState
+import dev.playkey.engine.SessionOutcome
+import dev.playkey.engine.WeeklySummaries
+import dev.playkey.engine.WeeklySummary
+import dev.playkey.gate.DeviceGate
+import dev.playkey.i18n.Strings
+import dev.playkey.i18n.stringsFor
+import dev.playkey.model.AppData
+import dev.playkey.model.AppLanguage
+import dev.playkey.model.Appearance
+import dev.playkey.model.Avatar
+import dev.playkey.model.Bedtime
+import dev.playkey.model.ChildProfile
+import dev.playkey.model.Family
+import dev.playkey.model.Grades
+import dev.playkey.model.ParentSettings
+import dev.playkey.model.Subject
+import dev.playkey.sound.Sound
+import dev.playkey.sound.SoundPlayer
+import dev.playkey.sound.platformSoundPlayer
+import kotlin.time.Clock
+
+/** The screens of the app. */
+sealed interface Screen {
+    /** First run, or [adding] another child from the parent area. */
+    data class Onboarding(val adding: Boolean = false) : Screen
+    data object ChildPicker : Screen
+    data object Home : Screen
+    data class Practice(val state: PracticeState) : Screen
+    data class Result(val outcome: SessionOutcome) : Screen
+    data object Stickers : Screen
+    data object Avatar : Screen
+    data object Island : Screen
+    data object Lightning : Screen
+    data class Diploma(val skill: dev.playkey.model.Skill) : Screen
+    data object Memory : Screen
+    data class Pin(val purpose: PinPurpose) : Screen
+    data object Parent : Screen
+}
+
+enum class PinPurpose {
+    /** Asked before opening the parent area. */
+    ENTER,
+
+    /** Offered the first time the parent area is opened, or from its settings. */
+    CREATE,
+}
+
+/**
+ * Single source of truth for the UI. Holds the [Family], persists every change and
+ * tells the platform [DeviceGate] when the lock changes. [data] is always the child playing now.
+ */
+class AppController(
+    private val repository: FamilyRepository,
+    val gate: DeviceGate,
+    private val coordinator: PracticeCoordinator = PracticeCoordinator(),
+    private val insights: InsightsAnalyzer = InsightsAnalyzer(),
+    private val engine: AdaptiveEngine = AdaptiveEngine(),
+    private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val sounds: SoundPlayer = platformSoundPlayer(),
+) {
+    var family: Family by mutableStateOf(repository.load())
+        private set
+
+    /** The child playing now, or an empty profile before the first child is added. */
+    val data: AppData get() = family.active ?: AppData(language = family.language)
+
+    var screen: Screen by mutableStateOf(
+        when {
+            family.children.isEmpty() -> Screen.Onboarding()
+            family.children.size > 1 -> Screen.ChildPicker
+            else -> Screen.Home
+        },
+    )
+        private set
+
+    val strings: Strings get() = stringsFor(family.language)
+
+    val appearance: Appearance get() = family.appearance
+
+    /** The blocked app the child just tried to open, shown as a friendly message. */
+    var blockedNotice: String? by mutableStateOf(null)
+        private set
+
+    init {
+        // The gate may have paused play time while PlayKey was closed: start from its value.
+        val live = gate.effectiveUnlockedUntil(now())
+        if (live != null && family.active != null && live != data.unlockedUntilMillis) update(data.copy(unlockedUntilMillis = live)) else syncGate()
+    }
+
+    fun now(): Long = clock()
+
+    fun isLocked(nowMillis: Long = now()): Boolean = nowMillis >= usableUntil(nowMillis)
+
+    /** Earned play time, cut short by bedtime. */
+    fun usableUntil(nowMillis: Long = now()): Long =
+        BedtimeRules.usableUntil(data.settings.bedtime, liveUnlockedUntil(nowMillis), nowMillis)
+
+    /** Play time left, paused while the child is not playing on platforms that can tell. */
+    fun playTimeLeft(nowMillis: Long = now()): Long = (usableUntil(nowMillis) - nowMillis).coerceAtLeast(0)
+
+    /** True when play time only counts down inside the blocked apps. */
+    fun timeRunsOnlyWhilePlaying(): Boolean = data.settings.deviceLockEnabled && gate.effectiveUnlockedUntil(now()) != null
+
+    private fun liveUnlockedUntil(nowMillis: Long = now()): Long =
+        gate.effectiveUnlockedUntil(nowMillis) ?: data.unlockedUntilMillis
+
+    /** Checks whether the child just tried to open a blocked app. Called regularly by the UI. */
+    fun pollGate() {
+        val app = gate.takeBlockedAttempt() ?: return
+        if (screen == Screen.Parent || screen is Screen.Pin) goHome()
+        blockedNotice = app
+        play(Sound.TAP)
+    }
+
+    fun dismissBlockedNotice(startChallenge: Boolean) {
+        blockedNotice = null
+        if (startChallenge && screen == Screen.Home) suggestedSubject()?.let(::startPractice)
+    }
+
+    fun isBedtime(nowMillis: Long = now()): Boolean = BedtimeRules.isBedtime(data.settings.bedtime, nowMillis)
+
+    fun missions(): List<MissionProgress> = DailyMissions.progress(data, now(), insights)
+
+    fun shields(): Int = data.shield.count
+
+    fun season(): Season = Seasons.of(insights.dayOf(now()))
+
+    fun diplomas(): List<Diplomas.Diploma> = Diplomas.list(data)
+
+    fun minutesEarnedToday(): Int = insights.minutesEarnedOn(data, insights.dayOf(now()))
+
+    fun report(): ParentReport = insights.report(data, now())
+
+    fun weeklySummary(): WeeklySummary = WeeklySummaries.build(data, now(), insights)
+
+    fun streakDays(): Int = insights.streakDays(data, now())
+
+    fun stars(): Int = AvatarShop.stars(data)
+
+    fun subjectLevel(subject: Subject): Double = engine.subjectLevel(subject, data.child?.grade ?: 1, data)
+
+    /** The subject the map suggests: the lowest level, then the least practised. */
+    fun suggestedSubject(): Subject? = data.settings.enabledSubjects
+        .minWithOrNull(compareBy<Subject>({ subjectLevel(it) }, { subject -> data.sessions.count { it.subject == subject } }))
+
+    // ---------------------------------------------------------------- Children
+
+    fun setLanguage(language: AppLanguage) = updateFamily(
+        family.copy(language = language, children = family.children.map { it.copy(language = language) }),
+    )
+
+    fun completeOnboarding(name: String, age: Int, grade: Int) {
+        val template = family.active
+        val child = AppData(
+            child = ChildProfile(name.trim(), age, grade),
+            language = family.language,
+            settings = template?.settings ?: ParentSettings(),
+        )
+        val children = (family.children + child).takeLast(Family.MAX_CHILDREN)
+        updateFamily(family.copy(children = children, activeChild = children.lastIndex))
+        screen = Screen.Home
+    }
+
+    fun startAddingChild() {
+        screen = Screen.Onboarding(adding = true)
+    }
+
+    fun cancelOnboarding() {
+        screen = if (family.children.isEmpty()) Screen.Onboarding() else Screen.Parent
+    }
+
+    fun selectChild(index: Int) {
+        if (index !in family.children.indices) return
+        updateFamily(family.copy(activeChild = index))
+        screen = Screen.Home
+    }
+
+    fun openChildPicker() {
+        screen = Screen.ChildPicker
+    }
+
+    fun removeChild(index: Int) {
+        if (index !in family.children.indices) return
+        val children = family.children.toMutableList().also { it.removeAt(index) }
+        val active = when {
+            children.isEmpty() -> 0
+            family.activeChild > index -> family.activeChild - 1
+            else -> family.activeChild.coerceAtMost(children.lastIndex)
+        }
+        updateFamily(family.copy(children = children, activeChild = active))
+        if (children.isEmpty()) screen = Screen.Onboarding()
+    }
+
+    fun setAvatar(avatar: Avatar) {
+        val child = data.child ?: return
+        if (!AvatarShop.isColorUnlocked(data, avatar.color) || !AvatarShop.isHatUnlocked(data, avatar.hat.ordinal)) return
+        update(data.copy(child = child.copy(avatar = avatar)))
+        play(Sound.TAP)
+    }
+
+    // ---------------------------------------------------------------- Practice
+
+    fun startPractice(subject: Subject) {
+        if (isBedtime()) return
+        screen = Screen.Practice(coordinator.start(data, subject, now()))
+    }
+
+    fun submitAnswer(given: String) {
+        val current = screen as? Screen.Practice ?: return
+        val (state, newData) = coordinator.submit(current.state, data, given, now())
+        update(newData)
+        screen = Screen.Practice(state)
+        val feedback = state.feedback ?: return
+        play(
+            when {
+                feedback.levelUp != null -> Sound.LEVEL_UP
+                feedback.correct -> Sound.CORRECT
+                else -> Sound.WRONG
+            },
+        )
+    }
+
+    fun continuePractice() {
+        val current = screen as? Screen.Practice ?: return
+        screen = if (current.state.isLast) {
+            val (outcome, newData) = coordinator.finish(current.state, data.copy(unlockedUntilMillis = liveUnlockedUntil()), now())
+            update(newData)
+            if (outcome.newStickers.isNotEmpty()) play(Sound.STICKER) else if (outcome.reward.passed) play(Sound.LEVEL_UP)
+            Screen.Result(outcome)
+        } else {
+            Screen.Practice(coordinator.next(current.state, data, now()))
+        }
+    }
+
+    /** Takes two wrong options away from the current question. */
+    fun useHelp() {
+        val current = screen as? Screen.Practice ?: return
+        if (!current.state.canUseHelp) return
+        screen = Screen.Practice(coordinator.useHelp(current.state))
+        play(Sound.TAP)
+    }
+
+    fun dismissLesson() {
+        val current = screen as? Screen.Practice ?: return
+        screen = Screen.Practice(coordinator.dismissLesson(current.state, now()))
+    }
+
+    fun goHome() {
+        screen = if (family.children.isEmpty()) Screen.Onboarding() else Screen.Home
+    }
+
+    fun openStickers() {
+        screen = Screen.Stickers
+    }
+
+    fun openAvatar() {
+        screen = Screen.Avatar
+    }
+
+    fun openIsland() {
+        screen = Screen.Island
+    }
+
+    fun openDiploma(skill: dev.playkey.model.Skill) {
+        screen = Screen.Diploma(skill)
+    }
+
+    // ---------------------------------------------------------------- Lightning round
+
+    private val lightningFactory = ExerciseFactory()
+    private val lightningRandom = kotlin.random.Random.Default
+
+    fun openLightning() {
+        if (!isBedtime()) screen = Screen.Lightning
+    }
+
+    fun lightningQuestion(recent: Set<String>): dev.playkey.model.Exercise =
+        LightningRound.question(data, lightningFactory, lightningRandom, recent)
+
+    /** Saves the round and says whether it was a new record. */
+    fun finishLightning(score: Int): Boolean {
+        val (newData, record) = LightningRound.record(data, score)
+        update(newData)
+        play(if (record) Sound.STICKER else Sound.LEVEL_UP)
+        return record
+    }
+
+    /** Spends a ticket and opens the memory game. */
+    fun startMemoryGame() {
+        val paid = Island.useTicket(data) ?: return
+        update(paid)
+        screen = Screen.Memory
+    }
+
+    fun finishMemoryGame(moves: Int) {
+        update(Island.recordGame(data, moves))
+        play(Sound.STICKER)
+    }
+
+    // ---------------------------------------------------------------- Family rewards and bedtime
+
+    fun addGoal(title: String, stars: Int) = update(FamilyGoals.add(data, title, stars, now()))
+
+    fun removeGoal(id: Long) = update(FamilyGoals.remove(data, id))
+
+    fun updateBedtime(transform: (Bedtime) -> Bedtime) = updateSettings { it.copy(bedtime = transform(it.bedtime)) }
+
+    // ---------------------------------------------------------------- Sound and vibration
+
+    fun play(sound: Sound) {
+        if (appearance.sounds) sounds.play(sound)
+    }
+
+    fun updateAppearance(transform: (Appearance) -> Appearance) = updateFamily(family.copy(appearance = transform(appearance)))
+
+
+    // ---------------------------------------------------------------- Parent area and PIN
+
+    fun openParentArea() {
+        screen = Screen.Pin(if (family.parentLock.hasPin) PinPurpose.ENTER else PinPurpose.CREATE)
+    }
+
+    /** Checks the PIN; on success opens the parent area. */
+    fun enterPin(pin: String): ParentPin.Check {
+        val (result, lock) = ParentPin.check(family.parentLock, pin, now())
+        updateFamily(family.copy(parentLock = lock))
+        if (result == ParentPin.Check.Correct) screen = Screen.Parent
+        return result
+    }
+
+    fun createPin(pin: String) {
+        updateFamily(family.copy(parentLock = ParentPin.set(pin)))
+        screen = Screen.Parent
+    }
+
+    fun skipPin() {
+        if (!family.parentLock.hasPin) screen = Screen.Parent
+    }
+
+    /** Back from "change PIN", which is only reachable from inside the parent area. */
+    fun returnToParentArea() {
+        if (screen == Screen.Pin(PinPurpose.CREATE) && family.parentLock.hasPin) screen = Screen.Parent
+    }
+
+    fun changePin() {
+        screen = Screen.Pin(PinPurpose.CREATE)
+    }
+
+    fun removePin() = updateFamily(family.copy(parentLock = family.parentLock.copy(pinHash = null, salt = "", failedTries = 0)))
+
+    /** "Forgot the PIN?": the adult question was answered, so the PIN is removed and the area opens. */
+    fun resetPin() {
+        removePin()
+        screen = Screen.Parent
+    }
+
+    fun updateSettings(transform: (ParentSettings) -> ParentSettings) =
+        update(data.copy(settings = transform(data.settings)))
+
+    fun updateChildName(name: String) {
+        val child = data.child ?: return
+        update(data.copy(child = child.copy(name = name)))
+    }
+
+    /** Changing the age also moves the child to the usual school year for that age. */
+    fun updateAge(age: Int) {
+        val child = data.child ?: return
+        updateChild(child.copy(age = age, grade = Grades.forAge(age)))
+    }
+
+    fun updateGrade(grade: Int) {
+        val child = data.child ?: return
+        updateChild(child.copy(grade = grade))
+    }
+
+    /**
+     * Levels are measured inside a school year, so a new school year starts every skill
+     * on the first step of that year's ladder. The answer history is kept for the dashboard.
+     */
+    private fun updateChild(child: ChildProfile) {
+        val gradeChanged = child.grade != data.child?.grade
+        update(data.copy(child = child, skills = if (gradeChanged) emptyMap() else data.skills))
+    }
+
+    fun grantMinutes(minutes: Int) {
+        val start = maxOf(now(), liveUnlockedUntil())
+        update(data.copy(unlockedUntilMillis = start + minutes * PracticeCoordinator.MINUTE_MILLIS))
+    }
+
+    fun lockNow() = update(data.copy(unlockedUntilMillis = now()))
+
+    /** Replaces the active child's data. */
+    private fun update(newData: AppData) {
+        if (family.active == null) return
+        // Changes that do not touch play time keep the gate's live value, which includes the pauses.
+        val fresh = if (newData.unlockedUntilMillis != data.unlockedUntilMillis) newData else newData.copy(unlockedUntilMillis = liveUnlockedUntil())
+        updateFamily(family.copy(children = family.children.toMutableList().also { it[family.activeChild] = fresh }))
+    }
+
+    private fun updateFamily(newFamily: Family) {
+        family = newFamily
+        repository.save(newFamily)
+        syncGate()
+    }
+
+    private fun syncGate() {
+        gate.onLockChanged(
+            data.settings.deviceLockEnabled && data.isOnboarded,
+            BedtimeRules.usableUntil(data.settings.bedtime, data.unlockedUntilMillis, now()),
+        )
+    }
+}

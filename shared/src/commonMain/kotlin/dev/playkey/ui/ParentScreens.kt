@@ -1,0 +1,622 @@
+package dev.playkey.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.playkey.data.platformName
+import dev.playkey.engine.FamilyGoals
+import dev.playkey.engine.MistakeCoach
+import dev.playkey.engine.ParentReport
+import dev.playkey.engine.SkillInsight
+import dev.playkey.gate.DeviceGate
+import dev.playkey.gate.GateMode
+import dev.playkey.i18n.Strings
+import dev.playkey.model.AppLanguage
+import dev.playkey.model.MistakeFix
+import dev.playkey.model.Family
+import dev.playkey.model.Subject
+import dev.playkey.model.TextSize
+import dev.playkey.model.ThemeMode
+import dev.playkey.sound.Sound
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlin.time.Instant
+
+/** Parent dashboard: progress insights and the rules for earning play time. */
+@Composable
+fun ParentScreen(controller: AppController) {
+    val strings = controller.strings
+    var tab by remember { mutableIntStateOf(0) }
+
+    Column {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        ) {
+            Title("${strings.parentArea} · ${controller.data.child?.name.orEmpty()}", Modifier.weight(1f))
+            OutlinedButton(onClick = controller::goHome) { Text(strings.exitParent) }
+        }
+        PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(strings.progressTab) })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(strings.settingsTab) })
+            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(strings.familyTab) })
+        }
+        when (tab) {
+            0 -> ProgressTab(controller)
+            1 -> SettingsTab(controller)
+            else -> FamilyTab(controller)
+        }
+    }
+}
+
+@Composable
+private fun ProgressTab(controller: AppController) {
+    val strings = controller.strings
+    val report = remember(controller.data) { controller.report() }
+    val weekly = remember(controller.data) { controller.weeklySummary() }
+
+    ScreenColumn(maxWidth = 760.dp) {
+        SectionCard(color = PlayKeyColors.Indigo) {
+            Text(strings.weeklyTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White)
+            strings.weeklyLines(weekly).forEach { line ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.padding(top = 7.dp)) { Dot(Color.White.copy(alpha = 0.85f), 8.dp) }
+                    Text(line, color = Color.White, fontSize = 15.sp)
+                }
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            StatTile(strings.minutesToday, report.minutesToday.toString(), PlayKeyColors.Indigo, Modifier.weight(1f))
+            StatTile(strings.streak, report.streakDays.toString(), PlayKeyColors.Orange, Modifier.weight(1f))
+            StatTile(strings.sessionsThisWeek, report.sessionsThisWeek.toString(), PlayKeyColors.Green, Modifier.weight(1f))
+        }
+
+        SectionCard {
+            Text(strings.lastSevenDays, fontWeight = FontWeight.Bold)
+            WeekChart(report)
+        }
+
+        if (report.needsHelp.isNotEmpty()) {
+            SectionCard {
+                Text(strings.needsHelpTitle, fontWeight = FontWeight.Bold, color = palette.wrong)
+                report.needsHelp.forEach { SkillRow(strings, it) }
+            }
+        }
+
+        SectionCard {
+            Text(strings.mistakesTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Subtitle(strings.mistakesBody)
+            if (report.mistakes.isEmpty()) {
+                Text(strings.noMistakes, color = palette.correct)
+            }
+            report.mistakes.take(5).forEach { pattern ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(strings.mistakeName(pattern.kind), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Pill(strings.times(pattern.count), palette.wrong)
+                    }
+                    Text(strings.skillName(pattern.skill), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.mistakeTip(pattern.kind), fontSize = 14.sp)
+                    report.fixFor(pattern)?.let { fix -> FixStatus(strings, fix) }
+                }
+            }
+            if (report.pendingReviews > 0) {
+                Text(strings.reviewsPending(report.pendingReviews), fontSize = 14.sp, color = PlayKeyColors.Orange)
+            }
+        }
+
+        if (report.fixedMistakes.isNotEmpty()) {
+            SectionCard {
+                Text(strings.fixedTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = palette.correct)
+                Subtitle(strings.fixedBody)
+                report.fixedMistakes.forEach { fix ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(strings.mistakeName(fix.kind), fontWeight = FontWeight.Bold)
+                            Text(strings.skillName(fix.skill), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        FixStatus(strings, fix)
+                    }
+                }
+            }
+        }
+
+        if (report.strengths.isNotEmpty()) {
+            SectionCard {
+                Text(strings.strengthsTitle, fontWeight = FontWeight.Bold, color = palette.correct)
+                report.strengths.forEach { SkillRow(strings, it) }
+            }
+        }
+
+        SectionCard {
+            Text(strings.skillsTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Subject.entries.filter { it in controller.data.settings.enabledSubjects }.forEach { subject ->
+                val skills = report.skills.filter { it.skill.subject == subject }
+                if (skills.isNotEmpty()) {
+                    Text(strings.subjectName(subject), color = PlayKeyColors.forSubject(subject), fontWeight = FontWeight.Bold)
+                    skills.forEach { SkillRow(strings, it) }
+                }
+            }
+        }
+        Subtitle(strings.runningOn(platformName))
+    }
+}
+
+@Composable
+private fun FixStatus(strings: Strings, fix: MistakeFix) {
+    val fixedAt = fix.fixedAtMillis
+    if (fixedAt != null) {
+        val date = Instant.fromEpochMilliseconds(fixedAt).toLocalDateTime(TimeZone.currentSystemDefault()).date
+        Pill(strings.fixedOn(date.day, date.month.number), palette.correct)
+    } else {
+        Pill(strings.fixInProgress(fix.streak, MistakeCoach.STREAK_TO_FIX), PlayKeyColors.Orange)
+    }
+}
+
+@Composable
+private fun StatTile(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(color.copy(alpha = 0.12f))
+            .padding(14.dp),
+    ) {
+        Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = color)
+        Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun WeekChart(report: ParentReport) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier.fillMaxWidth().height(120.dp),
+    ) {
+        report.dailyAccuracy.forEach { day ->
+            Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                    val fraction = if (day.answered == 0) 0.02f else day.accuracy.toFloat().coerceAtLeast(0.05f)
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight(fraction)
+                            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+                            .background(if (day.answered == 0) palette.muted.copy(alpha = 0.3f) else PlayKeyColors.Indigo),
+                    )
+                }
+                Text(
+                    if (day.answered == 0) "–" else "${(day.accuracy * 100).roundToInt()}%",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(day.date.day.toString(), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkillRow(strings: Strings, insight: SkillInsight) {
+    val color = PlayKeyColors.forSubject(insight.skill.subject)
+    val practised = insight.answered > 0 || insight.accuracy != null || insight.level > 1
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(strings.skillName(insight.skill), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            val trend = strings.trendWord(insight.trend)
+            if (trend.isNotEmpty()) {
+                val trendColor = when {
+                    (insight.trend ?: 0.0) > 0.05 -> palette.correct
+                    (insight.trend ?: 0.0) < -0.05 -> palette.wrong
+                    else -> palette.muted
+                }
+                Text(trend, color = trendColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            if (practised) {
+                Text(strings.levelOf(insight.level, 5), fontSize = 13.sp, color = palette.muted)
+                LevelStars(insight.level, size = 12.dp)
+            } else {
+                Text(strings.notPractised, fontSize = 13.sp, color = palette.muted)
+            }
+        }
+        MeterBar(insight.level / 5f, color)
+    }
+}
+
+@Composable
+private fun SettingsTab(controller: AppController) {
+    val strings = controller.strings
+    val data = controller.data
+    val settings = data.settings
+    val gate = controller.gate
+
+    ScreenColumn {
+        val child = data.child
+        if (child != null) {
+            SectionCard {
+                Text(strings.childSectionTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Subtitle(strings.childSettingsBody)
+                var name by remember { mutableStateOf(child.name) }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it.take(20)
+                        if (name.isNotBlank()) controller.updateChildName(name.trim())
+                    },
+                    label = { Text(strings.childNameLabel) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ChildLevelControls(
+                    strings = strings,
+                    age = child.age,
+                    grade = child.grade,
+                    onAgeChange = controller::updateAge,
+                    onGradeChange = controller::updateGrade,
+                )
+            }
+            CurriculumPreview(strings, child.grade, data.language, settings.enabledSubjects)
+        }
+
+        SectionCard {
+            Stepper(strings.exercisesPerSession, settings.exercisesPerSession, 3..15) { value ->
+                controller.updateSettings { it.copy(exercisesPerSession = value) }
+            }
+            Stepper(strings.minutesPerCorrect, settings.minutesPerCorrect, 1..10) { value ->
+                controller.updateSettings { it.copy(minutesPerCorrect = value) }
+            }
+            Stepper(strings.maxGrowthBonus, settings.maxGrowthBonus, 0..30) { value ->
+                controller.updateSettings { it.copy(maxGrowthBonus = value) }
+            }
+            Stepper(strings.dailyCap, settings.dailyCapMinutes, 10..240, step = 10) { value ->
+                controller.updateSettings { it.copy(dailyCapMinutes = value) }
+            }
+            Stepper(strings.passPercent, settings.passPercent, 0..100, step = 10) { value ->
+                controller.updateSettings { it.copy(passPercent = value) }
+            }
+        }
+
+        SectionCard {
+            Text(strings.subjectsTitle, fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Subject.entries.forEach { subject ->
+                    val selected = subject in settings.enabledSubjects
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            controller.updateSettings {
+                                val subjects = if (selected) it.enabledSubjects - subject else it.enabledSubjects + subject
+                                it.copy(enabledSubjects = subjects.ifEmpty { setOf(subject) })
+                            }
+                        },
+                        label = { Text(strings.subjectName(subject)) },
+                    )
+                }
+            }
+            ComingSoonSubjects(strings)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.languageLabel, modifier = Modifier.width(90.dp))
+                AppLanguage.entries.forEach { language ->
+                    FilterChip(
+                        selected = data.language == language,
+                        onClick = { controller.setLanguage(language) },
+                        label = { Text(if (language == AppLanguage.ENGLISH) "English" else "Español") },
+                    )
+                }
+            }
+        }
+
+        SectionCard {
+            Text(strings.deviceLockTitle, fontWeight = FontWeight.Bold)
+            Subtitle(strings.deviceLockBody(gate.mode))
+            if (gate.mode != GateMode.IN_APP) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(strings.deviceLockSwitch, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = settings.deviceLockEnabled,
+                        onCheckedChange = { enabled -> controller.updateSettings { it.copy(deviceLockEnabled = enabled) } },
+                    )
+                }
+                if (gate.mode == GateMode.SYSTEM_WIDE || gate.mode == GateMode.SCREEN_TIME) {
+                    // The permission and the picker are answered outside the app, so re-read them now and then.
+                    var tick by remember { mutableIntStateOf(0) }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            delay(1_500)
+                            tick++
+                        }
+                    }
+                    val ready = remember(tick) { gate.isReady() }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Pill(
+                            if (ready) strings.permissionReady else strings.permissionMissing,
+                            if (ready) palette.correct else palette.wrong,
+                        )
+                        Box(Modifier.weight(1f))
+                        TextButton(onClick = { gate.openSetup() }) { Text(strings.grantPermission) }
+                    }
+                    var picking by remember { mutableStateOf(false) }
+                    val blocked = remember(tick, picking) { gate.blockedCount() }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (blocked > 0) strings.appsBlocked(blocked) else strings.nothingBlocked,
+                            fontSize = 13.sp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedButton(onClick = {
+                            if (gate.hasSystemPicker) gate.openSystemPicker() else picking = true
+                        }) { Text(strings.chooseApps) }
+                    }
+                    if (picking) AppPickerDialog(gate, strings) { picking = false }
+                }
+            }
+            // A short confirmation, so the parent knows the button worked.
+            var done by remember { mutableStateOf<Pair<String, String>?>(null) }
+            val childName = data.child?.name.orEmpty()
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = {
+                    controller.grantMinutes(15)
+                    done = strings.grantedTitle to strings.grantedBody(childName, 15)
+                }) { Text(strings.unlockFifteen) }
+                OutlinedButton(onClick = {
+                    controller.lockNow()
+                    done = strings.lockedNowTitle to strings.lockedNowBody(childName)
+                }) { Text(strings.lockNow) }
+            }
+            done?.let { (title, body) -> ParentActionDialog(title, body, strings.gotIt) { done = null } }
+        }
+
+        val bedtime = settings.bedtime
+        SectionCard {
+            Text(strings.bedtimeTitle, fontWeight = FontWeight.Bold)
+            Subtitle(strings.bedtimeBody)
+            SwitchRow(strings.bedtimeSwitch, bedtime.enabled) { enabled -> controller.updateBedtime { it.copy(enabled = enabled) } }
+            if (bedtime.enabled) {
+                Stepper(strings.bedtimeFrom, bedtime.startHour, 0..23) { hour ->
+                    controller.updateBedtime { it.copy(startHour = hour) }
+                }
+                Stepper(strings.bedtimeTo, bedtime.endHour, 0..23) { hour ->
+                    controller.updateBedtime { it.copy(endHour = hour) }
+                }
+            }
+        }
+
+        GoalsEditor(controller)
+    }
+}
+
+/** The parent adds real rewards, paid in stars, and removes them once given. */
+@Composable
+private fun GoalsEditor(controller: AppController) {
+    val strings = controller.strings
+    val data = controller.data
+    var title by remember { mutableStateOf("") }
+    var stars by remember { mutableStateOf(FamilyGoals.STAR_CHOICES[1]) }
+    SectionCard {
+        Text(strings.goalsParentTitle, fontWeight = FontWeight.Bold)
+        Subtitle(strings.goalsParentBody)
+        data.goals.forEach { goal ->
+            val progress = FamilyGoals.progress(goal, data)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(goal.title, fontWeight = FontWeight.Bold)
+                    Text(strings.goalProgress(progress, goal.stars), fontSize = 13.sp, color = if (goal.isReached) palette.correct else palette.muted)
+                }
+                TextButton(onClick = { controller.removeGoal(goal.id) }) {
+                    Text(if (goal.isReached) strings.goalGiven else strings.goalDelete)
+                }
+            }
+        }
+        if (data.goals.size < FamilyGoals.MAX) {
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it.take(40) },
+                label = { Text(strings.goalNameLabel) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(strings.goalStarsLabel, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FamilyGoals.STAR_CHOICES.forEach { choice ->
+                    FilterChip(selected = stars == choice, onClick = { stars = choice }, label = { Text(choice.toString()) })
+                }
+            }
+            OutlinedButton(
+                onClick = {
+                    controller.addGoal(title, stars)
+                    title = ""
+                },
+                enabled = title.isNotBlank(),
+            ) { Text(strings.goalAdd) }
+        } else {
+            Subtitle(strings.goalsMax(FamilyGoals.MAX))
+        }
+    }
+}
+
+/** Children, the parent PIN, and how the app looks and sounds. */
+@Composable
+private fun FamilyTab(controller: AppController) {
+    val strings = controller.strings
+    val family = controller.family
+    val appearance = controller.appearance
+    var removing by remember { mutableStateOf<Int?>(null) }
+
+    ScreenColumn {
+        SectionCard {
+            Text(strings.childrenTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Subtitle(strings.childrenBody)
+            family.children.forEachIndexed { index, child ->
+                val profile = child.child ?: return@forEachIndexed
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Mascot(profile.avatar, Mood.IDLE, size = 44.dp, animate = false)
+                    Column(Modifier.weight(1f)) {
+                        Text(profile.name, fontWeight = FontWeight.Bold)
+                        Text(strings.gradeName(profile.grade), fontSize = 13.sp, color = palette.muted)
+                    }
+                    if (index == family.activeChild) {
+                        Pill(strings.playingNow, palette.correct)
+                    } else {
+                        TextButton(onClick = { controller.selectChild(index) }) { Text(strings.switchChild) }
+                    }
+                    if (family.children.size > 1) {
+                        TextButton(onClick = { removing = index }) { Text(strings.removeChild, color = palette.wrong) }
+                    }
+                }
+                if (removing == index) {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(palette.wrong.copy(alpha = 0.12f)).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(strings.removeChildConfirm(profile.name), fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { removing = null }) { Text(strings.cancel) }
+                            OutlinedButton(onClick = {
+                                removing = null
+                                controller.removeChild(index)
+                            }) { Text(strings.confirm, color = palette.wrong) }
+                        }
+                    }
+                }
+            }
+            if (family.children.size < Family.MAX_CHILDREN) {
+                OutlinedButton(onClick = controller::startAddingChild) { Text("+ ${strings.addChild}") }
+            }
+        }
+
+        SectionCard {
+            Text(strings.pinSectionTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            val hasPin = family.parentLock.hasPin
+            Pill(if (hasPin) strings.pinOn else strings.pinOff, if (hasPin) palette.correct else PlayKeyColors.Orange)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = controller::changePin) { Text(if (hasPin) strings.pinChange else strings.pinCreate) }
+                if (hasPin) OutlinedButton(onClick = controller::removePin) { Text(strings.pinRemove) }
+            }
+        }
+
+        SectionCard {
+            Text(strings.appearanceTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(strings.themeLabel, fontWeight = FontWeight.SemiBold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ThemeMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = appearance.theme == mode,
+                        onClick = { controller.updateAppearance { it.copy(theme = mode) } },
+                        label = { Text(strings.themeName(mode)) },
+                    )
+                }
+            }
+            Text(strings.textSizeLabel, fontWeight = FontWeight.SemiBold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextSize.entries.forEach { size ->
+                    FilterChip(
+                        selected = appearance.textSize == size,
+                        onClick = { controller.updateAppearance { it.copy(textSize = size) } },
+                        label = { Text(strings.textSizeName(size)) },
+                    )
+                }
+            }
+            SwitchRow(strings.colorBlindSwitch, appearance.colorBlind) { on -> controller.updateAppearance { it.copy(colorBlind = on) } }
+            Subtitle(strings.colorBlindBody)
+            SwitchRow(strings.soundsSwitch, appearance.sounds) { on ->
+                controller.updateAppearance { it.copy(sounds = on) }
+                if (on) controller.play(Sound.CORRECT)
+            }
+            SwitchRow(strings.vibrationSwitch, appearance.vibration) { on -> controller.updateAppearance { it.copy(vibration = on) } }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Android: the parent ticks the installed apps to block. Games, social networks and video apps come ticked. */
+@Composable
+private fun AppPickerDialog(gate: DeviceGate, strings: Strings, onClose: () -> Unit) {
+    val apps = remember { gate.installedApps() }
+    val chosen = remember { mutableStateListOf<String>().apply { addAll(gate.blockedApps()) } }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(strings.chooseAppsTitle) },
+        text = {
+            Column {
+                Text(strings.chooseAppsBody, fontSize = 13.sp)
+                LazyColumn(Modifier.heightIn(max = 380.dp).padding(top = 8.dp)) {
+                    items(apps, key = { it.id }) { app ->
+                        val ticked = app.id in chosen
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().clickable { if (ticked) chosen.remove(app.id) else chosen.add(app.id) },
+                        ) {
+                            Checkbox(checked = ticked, onCheckedChange = { if (it) chosen.add(app.id) else chosen.remove(app.id) })
+                            Text(app.name, modifier = Modifier.weight(1f))
+                            if (app.suggested) Text(strings.suggestedApp, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                gate.setBlockedApps(chosen.toSet())
+                onClose()
+            }) { Text(strings.save) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(strings.cancel) } },
+    )
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Marked as a game, so PlayKey suggests blocking it. -->
+    <application android:label="Caza Estrellas" android:icon="@drawable/ic_launcher" android:appCategory="game" android:isGame="true" />
+</manifest>
