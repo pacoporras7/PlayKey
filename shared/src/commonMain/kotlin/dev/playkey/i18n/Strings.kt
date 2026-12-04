@@ -357,6 +357,13 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    // Daily limits per kind of app
+    val groupLimitsTitle: String
+    val groupLimitsBody: String
+    fun groupName(group: dev.playkey.model.AppGroup): String
+    fun groupLimitLabel(group: dev.playkey.model.AppGroup, minutes: Int, usedToday: Int): String
+    fun limitReachedTitle(group: dev.playkey.model.AppGroup): String
+    fun limitReachedBody(group: dev.playkey.model.AppGroup, minutes: Int): String
     // Parent notifications and activity
     val notifyTitle: String
     fun notifyBody(name: String): String

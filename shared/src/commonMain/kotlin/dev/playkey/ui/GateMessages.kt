@@ -57,6 +57,20 @@ fun BlockedAppDialog(controller: AppController, app: String) {
     )
 }
 
+/** The child used up today's minutes for one kind of app (games, videos or social networks). */
+@Composable
+fun LimitReachedDialog(controller: AppController, group: dev.playkey.model.AppGroup) {
+    val strings = controller.strings
+    val minutes = controller.data.settings.groupLimits[group] ?: 0
+    AlertDialog(
+        onDismissRequest = controller::dismissLimitNotice,
+        containerColor = palette.surface,
+        title = { Text(strings.limitReachedTitle(group), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = palette.ink) },
+        text = { Text(strings.limitReachedBody(group, minutes), fontSize = 16.sp, color = palette.ink) },
+        confirmButton = { Button(onClick = controller::dismissLimitNotice) { Text(strings.gotIt, fontWeight = FontWeight.Bold) } },
+    )
+}
+
 /** A short confirmation after a parent locks play time or gives minutes. */
 @Composable
 fun ParentActionDialog(title: String, body: String, ok: String, onDismiss: () -> Unit) {

@@ -62,4 +62,13 @@ final class ScreenTimeGate: NSObject, DeviceGate {
 
     /** The Screen Time shield explains the block itself. */
     func takeBlockedAttempt() -> String? { nil }
+
+    /// Daily limits per kind of app are Android only for now.
+    var supportsGroupLimits: Bool { false }
+
+    func setGroupLimits(limits: [String: KotlinInt]) {}
+
+    func usedTodayMinutes(group: String) -> Int32 { 0 }
+
+    func takeLimitReached() -> String? { nil }
 }

@@ -412,6 +412,19 @@ private fun SettingsTab(controller: AppController) {
                         }) { Text(strings.chooseApps) }
                     }
                     if (picking) AppPickerDialog(gate, strings) { picking = false }
+                    if (gate.supportsGroupLimits) {
+                        Text(strings.groupLimitsTitle, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                        Subtitle(strings.groupLimitsBody)
+                        dev.playkey.model.AppGroup.entries.forEach { group ->
+                            val used = remember(tick) { gate.usedTodayMinutes(group.name) }
+                            Stepper(
+                                strings.groupLimitLabel(group, settings.groupLimits[group] ?: 0, used),
+                                settings.groupLimits[group] ?: 0,
+                                0..240,
+                                step = 15,
+                            ) { minutes -> controller.setGroupLimit(group, minutes) }
+                        }
+                    }
                 }
             }
             // A short confirmation, so the parent knows the button worked.

@@ -79,6 +79,7 @@ fun App(controller: AppController) {
                     }
                 }
                 controller.blockedNotice?.let { BlockedAppDialog(controller, it) }
+                controller.limitNotice?.let { LimitReachedDialog(controller, it) }
             }
         }
     }

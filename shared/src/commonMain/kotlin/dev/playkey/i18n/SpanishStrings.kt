@@ -552,6 +552,22 @@ object SpanishStrings : Strings {
     )
     override val tourSkip = "Saltar"
     override val tourDone = "¡Vamos!"
+    override val groupLimitsTitle = "Límite diario por tipo de app"
+    override val groupLimitsBody = "Aunque tenga tiempo ganado, cada tipo de app tiene un máximo al día. 0 = sin límite."
+    override fun groupName(group: dev.playkey.model.AppGroup) = when (group) {
+        dev.playkey.model.AppGroup.GAMES -> "Juegos"
+        dev.playkey.model.AppGroup.VIDEO -> "Vídeos"
+        dev.playkey.model.AppGroup.SOCIAL -> "Redes sociales"
+    }
+    override fun groupLimitLabel(group: dev.playkey.model.AppGroup, minutes: Int, usedToday: Int) =
+        "${groupName(group)} (hoy: $usedToday min)"
+    override fun limitReachedTitle(group: dev.playkey.model.AppGroup) = when (group) {
+        dev.playkey.model.AppGroup.GAMES -> "Se acabaron los juegos por hoy"
+        dev.playkey.model.AppGroup.VIDEO -> "Se acabaron los vídeos por hoy"
+        dev.playkey.model.AppGroup.SOCIAL -> "Se acabaron las redes por hoy"
+    }
+    override fun limitReachedBody(group: dev.playkey.model.AppGroup, minutes: Int) =
+        "Ya has usado tus $minutes min de ${groupName(group).lowercase()} de hoy. Puedes usar tu tiempo en otra cosa o volver mañana."
     override val notifyTitle = "Avisos para padres"
     override fun notifyBody(name: String) = "Recibe una notificación en este dispositivo cuando ${name.ifBlank { "el niño" }} gana tiempo de juego o se le acaba."
     override val notifySwitch = "Avisarme"

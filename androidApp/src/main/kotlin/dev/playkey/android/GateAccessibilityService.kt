@@ -40,6 +40,8 @@ class GateAccessibilityService : AccessibilityService() {
     private val warned = mutableSetOf<Long>()
     private var banner: View? = null
 
+    private var lastUsageTick = 0L
+
     /** Whether play time was locked at the last check (null before the first one). */
     private var wasLocked: Boolean? = null
 
@@ -47,6 +49,7 @@ class GateAccessibilityService : AccessibilityService() {
     private val periodicCheck = object : Runnable {
         override fun run() {
             notifyWhenTimeRunsOut()
+            countGroupUsage()
             enforce()
             handler.postDelayed(this, CHECK_INTERVAL_MILLIS)
         }
@@ -86,7 +89,19 @@ class GateAccessibilityService : AccessibilityService() {
         val blocked = current in ALWAYS_BLOCKED || current in GateState.blockedApps(this)
         if (!blocked) return
         if (!GateState.isLocked(this)) {
-            warnIfLow()
+            val group = AppCatalog.groupOf(this, current)
+            if (group == null || !GateState.isOverLimit(this, group)) {
+                warnIfLow()
+                return
+            }
+            // Play time is left, but today's minutes for this kind of app are used up.
+            GateState.recordLimitHit(this, group)
+            GateState.setPlaying(this, false)
+            hideBanner()
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+            )
             return
         }
         if (current !in ALWAYS_BLOCKED) GateState.recordAttempt(this, appName(current))
@@ -96,6 +111,18 @@ class GateAccessibilityService : AccessibilityService() {
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
         )
+    }
+
+    /** Adds the time since the last check to today's minutes of the kind of app being played. */
+    private fun countGroupUsage() {
+        val now = System.currentTimeMillis()
+        val elapsed = now - lastUsageTick
+        lastUsageTick = now
+        val current = foregroundPackage ?: return
+        if (elapsed !in 1..MAX_USAGE_TICK_MILLIS || !GateState.isEnabled(this) || GateState.isLocked(this, now)) return
+        if (!isBlocked(current)) return
+        val group = AppCatalog.groupOf(this, current) ?: return
+        GateState.addUsage(this, group, elapsed, now)
     }
 
     /**
@@ -198,6 +225,9 @@ class GateAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val CHECK_INTERVAL_MILLIS = 2_000L
+
+        /** A longer gap means the phone slept: that time is not counted as play. */
+        private const val MAX_USAGE_TICK_MILLIS = 10_000L
         private const val BANNER_MILLIS = 5_000L
         private const val TWO_MINUTES = 2 * 60_000L
         private const val THIRTY_SECONDS = 30_000L

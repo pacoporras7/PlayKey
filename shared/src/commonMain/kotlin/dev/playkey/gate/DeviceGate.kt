@@ -65,6 +65,18 @@ interface DeviceGate {
 
     /** The name of the blocked app the child just tried to open, returned once. */
     fun takeBlockedAttempt(): String? = null
+
+    /** True when the platform can limit games, videos and social apps separately each day (Android). */
+    val supportsGroupLimits: Boolean get() = false
+
+    /** Daily minutes per [dev.playkey.model.AppGroup] name. Missing or 0 means no limit. */
+    fun setGroupLimits(limits: Map<String, Int>) {}
+
+    /** Minutes already used today in apps of [group] (an [dev.playkey.model.AppGroup] name). */
+    fun usedTodayMinutes(group: String): Int = 0
+
+    /** The [dev.playkey.model.AppGroup] name whose daily limit the child just hit, returned once. */
+    fun takeLimitReached(): String? = null
 }
 
 /** Gate for platforms without system-wide enforcement. */

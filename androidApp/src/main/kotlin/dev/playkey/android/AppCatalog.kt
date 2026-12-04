@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.provider.Telephony
 import dev.playkey.gate.GateApp
+import dev.playkey.model.AppGroup
 
 /** The apps installed on the phone, and which ones distract a child the most. */
 object AppCatalog {
@@ -29,6 +30,37 @@ object AppCatalog {
         "com.google.android.apps.messaging", "com.android.mms", "com.samsung.android.messaging",
         "com.google.android.apps.tachyon", "com.google.android.contacts", "com.android.contacts",
     )
+
+    private val KNOWN_VIDEO = setOf(
+        "com.google.android.youtube", "com.google.android.apps.youtube.kids", "com.netflix.mediaclient",
+        "com.disney.disneyplus", "com.amazon.avod.thirdpartyclient", "tv.twitch.android.app",
+    )
+
+    private val KNOWN_SOCIAL = setOf(
+        "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.instagram.android", "com.instagram.barcelona",
+        "com.snapchat.android", "com.facebook.katana", "com.facebook.lite", "com.twitter.android", "com.reddit.frontpage",
+        "com.pinterest", "com.bereal.ft", "com.discord",
+    )
+
+    private val groups = mutableMapOf<String, AppGroup?>()
+
+    /** Games, videos or social networks, for the daily limit of each kind. Null for anything else. */
+    @Suppress("DEPRECATION")
+    fun groupOf(context: Context, packageName: String): AppGroup? = groups.getOrPut(packageName) {
+        when (packageName) {
+            in KNOWN_VIDEO -> return@getOrPut AppGroup.VIDEO
+            in KNOWN_SOCIAL -> return@getOrPut AppGroup.SOCIAL
+        }
+        val info = runCatching { context.packageManager.getApplicationInfo(packageName, 0) }.getOrNull() ?: return@getOrPut null
+        when {
+            info.flags and ApplicationInfo.FLAG_IS_GAME != 0 -> AppGroup.GAMES
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.O -> null
+            info.category == ApplicationInfo.CATEGORY_GAME -> AppGroup.GAMES
+            info.category == ApplicationInfo.CATEGORY_VIDEO -> AppGroup.VIDEO
+            info.category == ApplicationInfo.CATEGORY_SOCIAL -> AppGroup.SOCIAL
+            else -> null
+        }
+    }
 
     private var cachedSuggestions: Set<String>? = null
     private var cachedAt = 0L

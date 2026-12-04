@@ -2,6 +2,7 @@ package dev.playkey.android
 
 import android.content.Context
 import android.content.SharedPreferences
+import dev.playkey.model.AppGroup
 
 /**
  * Lock state shared between the app and [GateAccessibilityService].
@@ -22,6 +23,10 @@ object GateState {
     private const val CHOSEN = "blocked_chosen"
     private const val ATTEMPT_APP = "attempt_app"
     private const val ATTEMPT_AT = "attempt_at"
+
+    private const val USAGE_DAY = "usage_day"
+    private const val LIMIT_HIT = "limit_hit"
+    private const val LIMIT_HIT_AT = "limit_hit_at"
 
     /** A blocked-app attempt older than this is not shown any more. */
     private const val ATTEMPT_FRESH_MILLIS = 20_000L
@@ -95,6 +100,53 @@ object GateState {
         val preferences = preferences(context)
         val openUntil = maxOf(unlockedUntil(context, now), preferences.getLong(GRACE_UNTIL, 0))
         return preferences.getBoolean(ENABLED, false) && now >= openUntil
+    }
+
+    // ------------------------------------------------------------ Daily limits per kind of app
+
+    fun setLimits(context: Context, limits: Map<String, Int>) {
+        val editor = preferences(context).edit()
+        AppGroup.entries.forEach { editor.putInt("limit_${it.name}", limits[it.name] ?: 0) }
+        editor.apply()
+    }
+
+    /** Daily minutes for [group], or 0 for no limit. */
+    fun limitMinutes(context: Context, group: AppGroup): Int = preferences(context).getInt("limit_${group.name}", 0)
+
+    private fun today(now: Long): String = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date(now))
+
+    /** Milliseconds spent today in apps of [group]. Starts again at zero each day. */
+    fun usedMillis(context: Context, group: AppGroup, now: Long = System.currentTimeMillis()): Long {
+        val preferences = preferences(context)
+        if (preferences.getString(USAGE_DAY, null) != today(now)) return 0
+        return preferences.getLong("used_${group.name}", 0)
+    }
+
+    fun addUsage(context: Context, group: AppGroup, millis: Long, now: Long = System.currentTimeMillis()) {
+        val preferences = preferences(context)
+        val editor = preferences.edit()
+        if (preferences.getString(USAGE_DAY, null) != today(now)) {
+            editor.putString(USAGE_DAY, today(now))
+            AppGroup.entries.forEach { editor.putLong("used_${it.name}", 0) }
+        }
+        editor.putLong("used_${group.name}", usedMillis(context, group, now) + millis).apply()
+    }
+
+    fun isOverLimit(context: Context, group: AppGroup, now: Long = System.currentTimeMillis()): Boolean {
+        val limit = limitMinutes(context, group)
+        return limit > 0 && usedMillis(context, group, now) >= limit * 60_000L
+    }
+
+    fun recordLimitHit(context: Context, group: AppGroup, now: Long = System.currentTimeMillis()) {
+        preferences(context).edit().putString(LIMIT_HIT, group.name).putLong(LIMIT_HIT_AT, now).apply()
+    }
+
+    fun takeLimitHit(context: Context, now: Long = System.currentTimeMillis()): String? {
+        val preferences = preferences(context)
+        val group = preferences.getString(LIMIT_HIT, null) ?: return null
+        val at = preferences.getLong(LIMIT_HIT_AT, 0)
+        preferences.edit().remove(LIMIT_HIT).remove(LIMIT_HIT_AT).apply()
+        return group.takeIf { now - at in 0..ATTEMPT_FRESH_MILLIS }
     }
 
     /** Remembers the blocked app the child tried to open, so PlayKey can explain why it came back. */

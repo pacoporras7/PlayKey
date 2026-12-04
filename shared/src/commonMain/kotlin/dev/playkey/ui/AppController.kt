@@ -108,6 +108,18 @@ class AppController(
 
     val appearance: Appearance get() = family.appearance
 
+    /** The kind of app whose daily limit the child just used up, shown as a friendly message. */
+    var limitNotice: dev.playkey.model.AppGroup? by mutableStateOf(null)
+        private set
+
+    fun dismissLimitNotice() {
+        limitNotice = null
+    }
+
+    fun setGroupLimit(group: dev.playkey.model.AppGroup, minutes: Int) = updateSettings {
+        it.copy(groupLimits = if (minutes <= 0) it.groupLimits - group else it.groupLimits + (group to minutes))
+    }
+
     /** The blocked app the child just tried to open, shown as a friendly message. */
     var blockedNotice: String? by mutableStateOf(null)
         private set
@@ -142,6 +154,13 @@ class AppController(
     /** Checks whether the child just tried to open a blocked app. Called regularly by the UI. */
     fun pollGate() {
         noticeTimeUp()
+        gate.takeLimitReached()?.let { name ->
+            dev.playkey.model.AppGroup.entries.firstOrNull { it.name == name }?.let {
+                if (screen == Screen.Parent || screen is Screen.Pin) goHome()
+                limitNotice = it
+                play(Sound.TAP)
+            }
+        }
         val app = gate.takeBlockedAttempt() ?: return
         if (screen == Screen.Parent || screen is Screen.Pin) goHome()
         blockedNotice = app
@@ -526,5 +545,6 @@ class AppController(
             data.settings.deviceLockEnabled && data.isOnboarded,
             BedtimeRules.usableUntil(data.settings.bedtime, data.unlockedUntilMillis, now()),
         )
+        if (gate.supportsGroupLimits) gate.setGroupLimits(data.settings.groupLimits.mapKeys { it.key.name })
     }
 }

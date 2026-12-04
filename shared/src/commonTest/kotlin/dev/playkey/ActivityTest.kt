@@ -29,3 +29,15 @@ class ActivityTest {
         assertEquals(15, controller.data.activity.first().minutes)
     }
 }
+
+class GroupLimitsTest {
+    @Test
+    fun limitsAreSavedAndZeroMeansNoLimit() {
+        val controller = AppController(FamilyRepository(MemoryKeyValueStore()), InAppGate, sounds = SilentSoundPlayer)
+        controller.completeOnboarding("Ana", 8, 3)
+        controller.setGroupLimit(dev.playkey.model.AppGroup.VIDEO, 30)
+        controller.setGroupLimit(dev.playkey.model.AppGroup.GAMES, 60)
+        controller.setGroupLimit(dev.playkey.model.AppGroup.GAMES, 0)
+        assertEquals(mapOf(dev.playkey.model.AppGroup.VIDEO to 30), controller.data.settings.groupLimits)
+    }
+}

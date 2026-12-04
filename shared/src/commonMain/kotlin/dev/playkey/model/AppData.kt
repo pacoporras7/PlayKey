@@ -89,6 +89,10 @@ data class ChildStats(
     val bonusStars: Int = 0,
 )
 
+/** Kinds of blocked apps that can have their own daily limit. */
+@Serializable
+enum class AppGroup { GAMES, VIDEO, SOCIAL }
+
 /** Something that happened to play time, shown to the parent. */
 @Serializable
 data class ActivityEvent(val kind: ActivityKind, val timestampMillis: Long, val minutes: Int = 0)
@@ -113,6 +117,8 @@ data class ParentSettings(
     val bedtime: Bedtime = Bedtime(),
     /** Notify on this device when play time is earned or used up. */
     val parentNotifications: Boolean = false,
+    /** Most minutes a day for each kind of app, on top of earned play time (Android). Missing or 0 means no limit. */
+    val groupLimits: Map<AppGroup, Int> = emptyMap(),
 )
 
 /**
