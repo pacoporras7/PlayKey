@@ -72,6 +72,8 @@ data class PracticeState(
     val helped: Boolean = false,
     /** Wrong answers in a row in this session: after two, Bip offers a breathing break. */
     val missStreak: Int = 0,
+    /** This session is the weekly boss: only last week's wrong answers. */
+    val boss: Boolean = false,
 ) {
     /** Help can take two wrong options away from a multiple-choice question with at least three options. */
     val canUseHelp: Boolean
@@ -127,6 +129,10 @@ data class SessionOutcome(
     val dailyChallenge: Boolean = false,
     /** Medals that went up a tier, with the new tier. */
     val newMedals: List<Pair<MedalKind, Int>> = emptyList(),
+    /** The zone of the adventure map this session opened. */
+    val newZone: Zone? = null,
+    /** This session beat the weekly boss. */
+    val bossBeaten: Boolean = false,
 )
 
 /**
@@ -169,6 +175,27 @@ class PracticeCoordinator(
             targetedLeft = targeted,
             showLesson = fix != null,
             focus = focusSkills(data, subject),
+        )
+        return advance(initial, data, nowMillis).copy(index = 0)
+    }
+
+    /** The weekly boss: the wrong answers of the last week, one after another, with no new questions. */
+    fun startBoss(data: AppData, nowMillis: Long): PracticeState? {
+        val items = WeeklyBoss.questions(data, nowMillis)
+        if (items.size < WeeklyBoss.MIN_QUESTIONS) return null
+        val subject = WeeklyBoss.subject(items)
+        val initial = PracticeState(
+            subject = subject,
+            index = -1,
+            total = items.size,
+            exercise = PLACEHOLDER,
+            correctCount = 0,
+            ratingBefore = engine.subjectRating(subject, data.gradeOrDefault(), data),
+            questionShownAt = nowMillis,
+            shownPrompts = emptySet(),
+            reviewQueue = items.map { it.id },
+            focus = focusSkills(data, subject),
+            boss = true,
         )
         return advance(initial, data, nowMillis).copy(index = 0)
     }
@@ -233,7 +260,7 @@ class PracticeCoordinator(
             if (fixedNow) justFixed = updatedFix.kind
         }
 
-        val retry = !correct && state.source != QuestionSource.SECOND_CHANCE && state.retriesAdded < MAX_RETRIES
+        val retry = !correct && !state.boss && state.source != QuestionSource.SECOND_CHANCE && state.retriesAdded < MAX_RETRIES
         val newState = state.copy(
             correctCount = state.correctCount + if (correct) 1 else 0,
             feedback = Feedback(correct, given, mistake, recovered, justFixed, levelUp?.level, secondChanceWon, retry, state.helped),
@@ -317,8 +344,10 @@ class PracticeCoordinator(
         val withTicket = if (reward.passed) Island.addTicket(withMissions) else withMissions
         val (withGoals, goalsReached) = FamilyGoals.markReached(withTicket, nowMillis)
         val (withDaily, dailyDone) = if (state.daily) DailyChallenge.complete(withGoals, reward.passed, nowMillis, insights) else withGoals to false
-        val newStickers = Stickers.newlyWon(withDaily)
-        val newData = withDaily.copy(stickers = withDaily.stickers + newStickers.associate { it.name to nowMillis })
+        val (withBoss, bossBeaten) = if (state.boss) WeeklyBoss.complete(withDaily, reward.passed, nowMillis, insights) else withDaily to false
+        val (withAdventure, newZone) = Adventure.advance(withBoss, reward.passed)
+        val newStickers = Stickers.newlyWon(withAdventure)
+        val newData = withAdventure.copy(stickers = withAdventure.stickers + newStickers.associate { it.name to nowMillis })
         return outcome.copy(
             levelUps = state.levelUps,
             secondChancesWon = state.secondChancesWon,
@@ -332,6 +361,8 @@ class PracticeCoordinator(
             goalsReached = goalsReached,
             dailyChallenge = dailyDone,
             newMedals = Medals.newlyWon(data, newData),
+            newZone = newZone,
+            bossBeaten = bossBeaten,
         ) to newData
     }
 

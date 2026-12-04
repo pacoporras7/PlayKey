@@ -36,7 +36,7 @@ import dev.playkey.model.Hat
 import dev.playkey.model.Skin
 
 @Composable
-private fun BackHeader(title: String, onBack: () -> Unit, backLabel: String) {
+internal fun BackHeader(title: String, onBack: () -> Unit, backLabel: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel, tint = palette.ink)

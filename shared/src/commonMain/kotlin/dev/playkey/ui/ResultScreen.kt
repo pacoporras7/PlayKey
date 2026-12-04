@@ -1,5 +1,6 @@
 package dev.playkey.ui
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -89,6 +90,21 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                     }
                 }
 
+                if (outcome.bossBeaten) {
+                    SectionCard(Modifier.popIn("boss"), color = PlayKeyColors.Purple) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            BossMonster(Modifier.size(56.dp))
+                            Text(" " + strings.bossBeatenTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White)
+                        }
+                        Text(strings.bossBeatenLine(dev.playkey.engine.WeeklyBoss.STARS), fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+                outcome.newZone?.let { zone ->
+                    SectionCard(Modifier.popIn("zone"), color = zoneColor(zone)) {
+                        Text(strings.adventureNewZone(strings.zoneName(zone)), fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White)
+                        BigButton(strings.adventureButton, onClick = controller::openAdventure, color = PlayKeyColors.Ink)
+                    }
+                }
                 if (outcome.dailyChallenge) {
                     SectionCard(Modifier.popIn("daily"), color = PlayKeyColors.Yellow) {
                         Text(strings.dailyDoneTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFF3D2C00))

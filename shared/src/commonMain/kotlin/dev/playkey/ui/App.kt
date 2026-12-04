@@ -32,7 +32,7 @@ fun App(store: KeyValueStore, gate: DeviceGate) {
 /** How deep a screen is, so moving deeper slides in from the right and going back slides from the left. */
 private fun Screen.depth(): Int = when (this) {
     is Screen.Onboarding, Screen.ChildPicker, Screen.Home -> 0
-    Screen.Stickers, Screen.Avatar, Screen.Island, is Screen.Pin -> 1
+    Screen.Stickers, Screen.Avatar, Screen.Island, Screen.Adventure, is Screen.Pin -> 1
     is Screen.Practice, Screen.Parent, Screen.Memory, Screen.Lightning, is Screen.Diploma -> 2
     is Screen.Result -> 3
 }
@@ -70,6 +70,7 @@ fun App(controller: AppController) {
                             Screen.Stickers -> StickersScreen(controller)
                             Screen.Avatar -> AvatarScreen(controller)
                             Screen.Island -> IslandScreen(controller)
+                            Screen.Adventure -> AdventureScreen(controller)
                             Screen.Memory -> MemoryGameScreen(controller)
                             Screen.Lightning -> LightningScreen(controller)
                             is Screen.Diploma -> DiplomaScreen(controller, screen.skill)

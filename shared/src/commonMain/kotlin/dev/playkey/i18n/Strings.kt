@@ -357,6 +357,20 @@ interface Strings {
     val tourBodies: List<String>
     val tourSkip: String
     val tourDone: String
+    val adventureButton: String
+    val adventureTitle: String
+    fun adventureBody(zone: String): String
+    fun adventureProgress(steps: Int, total: Int): String
+    val adventureFinished: String
+    fun adventureLocked(missing: Int): String
+    fun adventureNewZone(zone: String): String
+    fun zoneName(zone: dev.playkey.engine.Zone): String
+    val bossTitle: String
+    fun bossBody(questions: Int): String
+    fun bossReward(stars: Int): String
+    val bossGo: String
+    val bossBeatenTitle: String
+    fun bossBeatenLine(stars: Int): String
     val accessoriesTitle: String
     fun accessoryName(accessory: dev.playkey.model.Accessory): String
     val goalWantIt: String

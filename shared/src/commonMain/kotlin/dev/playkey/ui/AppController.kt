@@ -57,6 +57,7 @@ sealed interface Screen {
     data object Stickers : Screen
     data object Avatar : Screen
     data object Island : Screen
+    data object Adventure : Screen
     data object Lightning : Screen
     data class Diploma(val skill: dev.playkey.model.Skill) : Screen
     data object Memory : Screen
@@ -372,6 +373,21 @@ class AppController(
 
     fun openAvatar() {
         screen = Screen.Avatar
+    }
+
+    fun openAdventure() {
+        screen = Screen.Adventure
+    }
+
+    /** Wrong answers of the last week waiting for the boss, when it can be played now. */
+    fun bossQuestions(): Int = dev.playkey.engine.WeeklyBoss.questions(data, now()).size
+
+    fun bossReady(): Boolean = dev.playkey.engine.WeeklyBoss.isReady(data, now(), insights)
+
+    /** Starts the weekly boss: last week's mistakes, one after another. */
+    fun startBoss() {
+        if (isBedtime() || !bossReady()) return
+        coordinator.startBoss(data, now())?.let { screen = Screen.Practice(it) }
     }
 
     fun openIsland() {

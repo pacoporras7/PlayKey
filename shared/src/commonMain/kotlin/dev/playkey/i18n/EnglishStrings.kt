@@ -552,6 +552,27 @@ object EnglishStrings : Strings {
     )
     override val tourSkip = "Skip"
     override val tourDone = "Let's go!"
+    override val adventureButton = "Adventure"
+    override val adventureTitle = "Bip's adventure"
+    override fun adventureBody(zone: String) = "Every challenge you pass is one more step. You are now in: $zone."
+    override fun adventureProgress(steps: Int, total: Int) = "$steps of $total squares"
+    override val adventureFinished = "You walked the whole map! What an explorer."
+    override fun adventureLocked(missing: Int) = if (missing == 1) "1 challenge to go" else "$missing challenges to go"
+    override fun adventureNewZone(zone: String) = "A new zone on your adventure: $zone!"
+    override fun zoneName(zone: dev.playkey.engine.Zone) = when (zone) {
+        dev.playkey.engine.Zone.FOREST -> "The forest"
+        dev.playkey.engine.Zone.BEACH -> "The beach"
+        dev.playkey.engine.Zone.MOUNTAIN -> "The mountains"
+        dev.playkey.engine.Zone.DESERT -> "The desert"
+        dev.playkey.engine.Zone.VOLCANO -> "The volcano"
+        dev.playkey.engine.Zone.SPACE -> "Outer space"
+    }
+    override val bossTitle = "The boss of the week!"
+    override fun bossBody(questions: Int) = "It comes back with the $questions questions you missed this week. Can you beat it?"
+    override fun bossReward(stars: Int) = "Beat it for $stars extra stars"
+    override val bossGo = "Fight the boss!"
+    override val bossBeatenTitle = "You beat the boss!"
+    override fun bossBeatenLine(stars: Int) = "This week's mistakes are fixed. +$stars stars"
     override val accessoriesTitle = "Accessories"
     override fun accessoryName(accessory: dev.playkey.model.Accessory) = when (accessory) {
         dev.playkey.model.Accessory.NONE -> "None"

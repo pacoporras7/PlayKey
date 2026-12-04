@@ -38,6 +38,10 @@ data class AppData(
     val activity: List<ActivityEvent> = emptyList(),
     /** Family rewards already given, newest last. */
     val rewardsGiven: List<GivenReward> = emptyList(),
+    /** Squares Bip has walked on the adventure map. */
+    val adventureSteps: Int = 0,
+    /** Weeks (the Monday's ISO date) the weekly boss was beaten. */
+    val bossWeeks: List<String> = emptyList(),
 ) {
     val isOnboarded: Boolean get() = child != null
 
