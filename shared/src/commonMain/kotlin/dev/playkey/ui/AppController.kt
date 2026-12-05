@@ -149,10 +149,12 @@ class AppController(
     var limitNotice: AppGroup? by mutableStateOf(null)
         private set
 
+    /** Hides the message shown when a daily limit for a kind of app was reached. */
     fun dismissLimitNotice() {
         limitNotice = null
     }
 
+    /** Daily minutes allowed for one kind of app (games, videos, social); 0 means no limit. */
     fun setGroupLimit(group: AppGroup, minutes: Int) = updateSettings {
         it.copy(groupLimits = if (minutes <= 0) it.groupLimits - group else it.groupLimits + (group to minutes))
     }
@@ -171,8 +173,10 @@ class AppController(
         wasLocked = isLocked()
     }
 
+    /** Current time in milliseconds, from the injected clock so tests can move it. */
     fun now(): Long = clock()
 
+    /** True when the child has no usable play time left right now. */
     fun isLocked(nowMillis: Long = now()): Boolean = nowMillis >= usableUntil(nowMillis)
 
     /** Earned play time, cut short by bedtime. */
@@ -223,18 +227,22 @@ class AppController(
         return data.copy(activity = (data.activity + ActivityEvent(kind, now(), minutes, by)).takeLast(AppData.MAX_ACTIVITY))
     }
 
+    /** Hides the blocked-app message, optionally starting a challenge straight away. */
     fun dismissBlockedNotice(startChallenge: Boolean) {
         blockedNotice = null
         if (startChallenge && screen == Screen.Home) suggestedSubject()?.let(::startPractice)
     }
 
+    /** True during the bedtime hours the parent chose. */
     fun isBedtime(nowMillis: Long = now()): Boolean = BedtimeRules.isBedtime(data.settings.bedtime, nowMillis)
 
+    /** True during school hours on a school day. */
     fun isSchoolTime(nowMillis: Long = now()): Boolean = SchoolRules.isSchoolTime(data.settings.schoolTime, nowMillis)
 
     /** Bedtime or school time: challenges wait and play time cannot be used. */
     fun isResting(nowMillis: Long = now()): Boolean = isBedtime(nowMillis) || isSchoolTime(nowMillis)
 
+    /** Changes the school hours, keeping the rest of the settings. */
     fun updateSchoolTime(transform: (SchoolTime) -> SchoolTime) =
         updateSettings { it.copy(schoolTime = transform(it.schoolTime)) }
 
@@ -521,6 +529,7 @@ class AppController(
     /** The parent gave a reached reward. */
     fun giveGoal(id: Long) = update(FamilyGoals.give(data, id, now()))
 
+    /** Changes the bedtime hours, keeping the rest of the settings. */
     fun updateBedtime(transform: (Bedtime) -> Bedtime) = updateSettings { it.copy(bedtime = transform(it.bedtime)) }
 
     // ---------------------------------------------------------------- Sound and vibration
