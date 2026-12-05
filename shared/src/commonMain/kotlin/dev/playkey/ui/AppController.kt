@@ -391,6 +391,7 @@ class AppController(
 
     // ---------------------------------------------------------------- Practice
 
+    /** Starts a challenge in a subject, unless it is bedtime or school time. */
     fun startPractice(subject: Subject) {
         if (isResting()) return
         screen = Screen.Practice(typed(coordinator.start(data, subject, now())))
@@ -416,6 +417,7 @@ class AppController(
     /** True when today's challenge of the day was already passed. */
     fun dailyChallengeDone(): Boolean = DailyChallenge.isDone(data, now(), insights)
 
+    /** Checks an answer, saves it and plays the matching sound. */
     fun submitAnswer(given: String) {
         val current = screen as? Screen.Practice ?: return
         val (state, newData) = coordinator.submit(current.state, data, given, now())
@@ -431,6 +433,7 @@ class AppController(
         )
     }
 
+    /** Moves to the next question, or finishes the challenge and shows the results. */
     fun continuePractice() {
         val current = screen as? Screen.Practice ?: return
         screen = if (current.state.isLast) {
@@ -461,6 +464,7 @@ class AppController(
         play(Sound.TAP)
     }
 
+    /** Closes the short lesson and starts the questions that practise it. */
     fun dismissLesson() {
         val current = screen as? Screen.Practice ?: return
         screen = Screen.Practice(coordinator.dismissLesson(current.state, now()))
@@ -518,6 +522,7 @@ class AppController(
         if (!isResting()) screen = Screen.Lightning
     }
 
+    /** A quick question for the lightning round, avoiding the ones just asked. */
     fun lightningQuestion(recent: Set<String>): Exercise =
         LightningRound.question(data, lightningFactory, lightningRandom, recent)
 
@@ -536,6 +541,7 @@ class AppController(
         screen = Screen.Memory
     }
 
+    /** Saves the result of a Pairs game. */
     fun finishMemoryGame(moves: Int) {
         update(Island.recordGame(data, moves))
         play(Sound.STICKER)
@@ -543,8 +549,10 @@ class AppController(
 
     // ---------------------------------------------------------------- Family rewards and bedtime
 
+    /** Adds a family reward that the child can earn with stars. */
     fun addGoal(title: String, stars: Int) = update(FamilyGoals.add(data, title, stars, now()))
 
+    /** Deletes a family reward. */
     fun removeGoal(id: Long) = update(FamilyGoals.remove(data, id))
 
     /** The child asks for a reward they reached; the parent is told on this device if they want. */
@@ -565,6 +573,7 @@ class AppController(
 
     // ---------------------------------------------------------------- Sound and vibration
 
+    /** Plays a sound effect, unless sounds are turned off. */
     fun play(sound: Sound) {
         if (appearance.sounds) sounds.play(sound)
     }
@@ -580,6 +589,7 @@ class AppController(
         speaker.speak(Speakable.of(exercise.prompt, options, data.language), data.language)
     }
 
+    /** Stops the voice reading a question aloud. */
     fun stopReading() = speaker.stop()
 
     fun updateAppearance(transform: (Appearance) -> Appearance) = updateFamily(family.copy(appearance = transform(appearance)))
