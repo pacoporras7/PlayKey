@@ -211,6 +211,8 @@ On the command line:
 
 # Unit tests for the shared logic
 ./gradlew :shared:jvmTest
+
+# Test report: shared/build/reports/tests/jvmTest/index.html
 ```
 
 **iOS:** the Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen). On a Mac: `brew install xcodegen && cd iosApp && xcodegen generate`, then open `iosApp.xcodeproj`. The build calls `:shared:embedAndSignAppleFrameworkForXcode`.
