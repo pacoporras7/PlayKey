@@ -11,7 +11,7 @@ All notable changes to PlayKey. Dates are in 2026.
 - Named constants for the accuracy thresholds and the demo's play time.
 
 ### Fixed
-- `oneDecimal` kept the minus sign away from values between -1 and 0.
+- `oneDecimal` dropped the minus sign for values between -1 and 0.
 - No compiler warnings left.
 
 ### Added
