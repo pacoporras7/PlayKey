@@ -17,10 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -524,11 +520,7 @@ fun MemoryGameScreen(controller: AppController) {
 
     Box(Modifier.fillMaxSize()) {
         ScreenColumn(maxWidth = 620.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = controller::openIsland) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.back, tint = palette.ink)
-                }
-                Title(strings.memoryTitle, Modifier.weight(1f))
+            BackHeader(strings.memoryTitle, controller::openIsland, strings.back) {
                 Pill(strings.memoryMoves(moves), PlayKeyColors.Purple)
             }
             if (finished) {
