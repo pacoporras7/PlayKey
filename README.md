@@ -120,15 +120,15 @@ Maths and logic are generated, so the numbers change every time; each generator 
 
 ## How much code is shared
 
-About **96% of the Kotlin code lives in `commonMain`** and runs unchanged on every platform:
+About **94% of the Kotlin code lives in `commonMain`** and runs unchanged on every platform:
 
 | Module or source set | Contents | Non-blank lines |
 |---|---|---|
-| `shared/commonMain` | Domain model, difficulty ladder, exercise generators, per-year curriculum and question banks, mistake coach and lessons, spaced review, stickers, weekly summary, parent PIN, versioned storage and migrations, sound synthesis, daily missions, streak shields, the island, family rewards, bedtime, lightning round, diplomas, seasons, reward rules, insights, i18n, **all UI** including Bip and the animations | ~10,100 |
-| `shared/{android,ios,jvm,wasmJs}Main` | `expect`/`actual` storage (SharedPreferences, NSUserDefaults, file, localStorage) and playing sounds (AudioTrack, AVAudioPlayer, Java Sound, HTML audio) | ~160 |
-| `androidApp` | Activity, the accessibility-service device gate and the app catalogue for selective blocking | ~300 |
+| `shared/commonMain` | Domain model, difficulty ladder, exercise generators, per-year curriculum and question banks, mistake coach and lessons, spaced review, stickers, weekly summary, parent PIN, versioned storage and migrations, sound synthesis, daily missions, streak shields, the island, family rewards, bedtime, lightning round, diplomas, seasons, reward rules, insights, i18n, **all UI** including Bip and the animations | ~16,200 |
+| `shared/{android,ios,jvm,wasmJs}Main` | `expect`/`actual` storage (SharedPreferences, NSUserDefaults, file, localStorage) and playing sounds (AudioTrack, AVAudioPlayer, Java Sound, HTML audio) | ~380 |
+| `androidApp` | Activity, the accessibility-service device gate and the app catalogue for selective blocking | ~590 |
 | `desktopApp`, `webApp` | Thin entry points (desktop includes the kiosk gate) | ~75 |
-| `iosApp` (Swift) | SwiftUI host, the Screen Time gate, the re-lock monitor and the shield screen | ~300 |
+| `iosApp` (Swift) | SwiftUI host, the Screen Time gate, the re-lock monitor and the shield screen | ~225 |
 
 Platform differences go through two small seams:
 
