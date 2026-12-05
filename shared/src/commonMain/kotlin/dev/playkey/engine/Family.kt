@@ -174,10 +174,11 @@ object BedtimeRules {
     /** The next moment bedtime starts, so earned play time ends then at the latest. */
     fun nextStart(bedtime: Bedtime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long? {
         if (!bedtime.enabled || bedtime.startHour == bedtime.endHour) return null
-        val now = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone)
-        val todayStart = LocalDateTime(now.date, LocalTime(bedtime.startHour, 0))
-            .toInstant(timeZone).toEpochMilliseconds()
-        return if (todayStart > nowMillis) todayStart else todayStart + InsightsAnalyzer.DAY_MILLIS
+        val today = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone).date
+        fun startOn(day: LocalDate) = LocalDateTime(day, LocalTime(bedtime.startHour, 0)).toInstant(timeZone).toEpochMilliseconds()
+        val todayStart = startOn(today)
+        // Tomorrow's start is worked out on the calendar, so a 23- or 25-hour day still starts bedtime on time.
+        return if (todayStart > nowMillis) todayStart else startOn(today.plus(DatePeriod(days = 1)))
     }
 
     /** Play time actually usable: it stops at bedtime and is zero during it. */
