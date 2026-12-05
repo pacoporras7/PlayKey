@@ -1,7 +1,6 @@
 package dev.playkey.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -737,11 +738,14 @@ private fun AppPickerDialog(gate: DeviceGate, strings: Strings, onClose: () -> U
                 LazyColumn(Modifier.heightIn(max = 380.dp).padding(top = 8.dp)) {
                     items(apps, key = { it.id }) { app ->
                         val ticked = app.id in chosen
+                        // The whole row is one checkbox for screen readers, and a bigger target to tap.
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().clickable { if (ticked) chosen.remove(app.id) else chosen.add(app.id) },
+                            modifier = Modifier.fillMaxWidth().toggleable(value = ticked, role = Role.Checkbox) { tick ->
+                                if (tick) chosen.add(app.id) else chosen.remove(app.id)
+                            },
                         ) {
-                            Checkbox(checked = ticked, onCheckedChange = { if (it) chosen.add(app.id) else chosen.remove(app.id) })
+                            Checkbox(checked = ticked, onCheckedChange = null)
                             Text(app.name, modifier = Modifier.weight(1f))
                             if (app.suggested) Text(strings.suggestedApp, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                         }
