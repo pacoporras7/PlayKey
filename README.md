@@ -250,8 +250,8 @@ Without a Mac, the `iPhone` GitHub Actions workflow (`.github/workflows/ios.yml`
 ## Future work
 
 * iOS family mode (`.child` authorisation from the parent's iPhone) once Apple grants Family Controls distribution.
-* Syncing the family and the parent dashboard across devices, so notifications reach the parent's own phone.
-* More question banks (history, geography, other languages) and spaced repetition for facts.
+* Automatic syncing between devices (today a progress code is shared by hand), so notifications also reach the parent's own phone.
+* More question banks (English as a subject, history, geography, music) and more app languages (French, German, Italian, Portuguese, Catalan).
 
 ## Essay
 
