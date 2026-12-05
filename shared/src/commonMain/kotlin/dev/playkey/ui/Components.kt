@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -143,6 +144,28 @@ fun SectionCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
         )
+    }
+}
+
+/**
+ * Title row of a screen with a back arrow. [leading] goes between the arrow and the title
+ * (an icon), [trailing] after the title (a counter or a pill).
+ */
+@Composable
+fun BackHeader(
+    title: String,
+    onBack: () -> Unit,
+    backLabel: String,
+    leading: @Composable () -> Unit = {},
+    trailing: @Composable () -> Unit = {},
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel, tint = palette.ink)
+        }
+        leading()
+        Title(title, Modifier.weight(1f))
+        trailing()
     }
 }
 

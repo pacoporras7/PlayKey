@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,16 +32,6 @@ import dev.playkey.model.Accessory
 import dev.playkey.model.Avatar
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
-
-@Composable
-internal fun BackHeader(title: String, onBack: () -> Unit, backLabel: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel, tint = palette.ink)
-        }
-        Title(title, Modifier.weight(1f))
-    }
-}
 
 /** The sticker album: won stickers in colour, the rest locked with how to win them. */
 @Composable
