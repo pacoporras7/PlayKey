@@ -71,9 +71,31 @@ data class ChildProfile(
     val avatar: Avatar = Avatar(),
 )
 
-/** The child's companion: a colour, a hat and a costume, all unlocked with stars. */
+/**
+ * The child's companion: which buddy it is, plus a colour, a hat, a costume and an accessory.
+ * The buddy is a free choice; the rest is unlocked with stars.
+ */
 @Serializable
-data class Avatar(val color: Int = 0, val hat: Hat = Hat.NONE, val skin: Skin = Skin.CLASSIC, val accessory: Accessory = Accessory.NONE)
+data class Avatar(
+    val color: Int = 0,
+    val hat: Hat = Hat.NONE,
+    val skin: Skin = Skin.CLASSIC,
+    val accessory: Accessory = Accessory.NONE,
+    val buddy: Buddy = Buddy.BIP,
+)
+
+/** The three buddies a child can choose. Each has its own shape; saves from before the choice existed load as Bip. */
+@Serializable
+enum class Buddy(val displayName: String) {
+    /** An egg-shaped buddy with an antenna. */
+    BIP("Bip"),
+
+    /** A square buddy with round ears. */
+    BOP("Bop"),
+
+    /** A little ghost with a wavy hem and a sprout on its head. */
+    BUP("Bup"),
+}
 
 /** Small things Bip can wear on top of any costume. */
 @Serializable
