@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.playkey.model.Accessory
 import dev.playkey.model.Avatar
+import dev.playkey.model.Buddy
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
 import kotlin.math.PI
@@ -95,11 +98,20 @@ fun Mascot(
             .semantics { if (description != null) contentDescription = description }
             .graphicsLayer { translationY = jump * this.size.height },
     ) {
-        drawMascot(color, avatar.hat, mood, if (animate) blink else 1f, bounce, avatar.skin, avatar.accessory)
+        drawMascot(color, avatar.hat, mood, if (animate) blink else 1f, bounce, avatar.skin, avatar.accessory, avatar.buddy)
     }
 }
 
-private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Float, phase: Float, skin: Skin = Skin.CLASSIC, accessory: Accessory = Accessory.NONE) {
+private fun DrawScope.drawMascot(
+    chosen: Color,
+    hat: Hat,
+    mood: Mood,
+    blink: Float,
+    phase: Float,
+    skin: Skin = Skin.CLASSIC,
+    accessory: Accessory = Accessory.NONE,
+    buddy: Buddy = Buddy.BIP,
+) {
     val w = size.width
     val h = size.height
     val cx = w / 2
@@ -122,14 +134,24 @@ private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Flo
     // Shadow on the floor.
     drawOval(Color.Black.copy(alpha = 0.12f), topLeft = Offset(cx - w * 0.3f, h * 0.92f), size = Size(w * 0.6f, h * 0.07f))
 
-    // Antenna with a glowing ball that wiggles.
+    // On top of the head: Bip's antenna, Bop's ears or Bup's sprout, hidden by big hats and some costumes.
     val wiggle = sin(phase * 2 * PI.toFloat()) * w * 0.03f
-    val tip = Offset(cx + w * 0.06f + wiggle, h * 0.10f)
-    val antenna = (hat == Hat.NONE || hat == Hat.BOW) && skin !in setOf(Skin.UNICORN, Skin.PIRATE, Skin.CAT, Skin.PANDA, Skin.TIGER)
-    if (antenna) {
-        drawLine(dark, Offset(cx, bodyTop + h * 0.02f), tip, strokeWidth = w * 0.035f, cap = StrokeCap.Round)
-        drawCircle(PlayKeyColors.Yellow, radius = w * 0.065f, center = tip)
-        drawCircle(Color.White.copy(alpha = 0.7f), radius = w * 0.022f, center = tip - Offset(w * 0.02f, w * 0.02f))
+    val headFree = (hat == Hat.NONE || hat == Hat.BOW) && skin !in setOf(Skin.UNICORN, Skin.PIRATE, Skin.CAT, Skin.PANDA, Skin.TIGER)
+    if (headFree) {
+        when (buddy) {
+            Buddy.BIP -> {
+                val tip = Offset(cx + w * 0.06f + wiggle, h * 0.10f)
+                drawLine(dark, Offset(cx, bodyTop + h * 0.02f), tip, strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+                drawCircle(PlayKeyColors.Yellow, radius = w * 0.065f, center = tip)
+                drawCircle(Color.White.copy(alpha = 0.7f), radius = w * 0.022f, center = tip - Offset(w * 0.02f, w * 0.02f))
+            }
+            Buddy.BOP -> listOf(-1f, 1f).forEach { side ->
+                val ear = Offset(cx + side * bodyWidth * 0.36f, bodyTop + h * 0.02f)
+                drawCircle(color, radius = w * 0.10f, center = ear)
+                drawCircle(PlayKeyColors.tint(color, 0.55f), radius = w * 0.055f, center = ear)
+            }
+            Buddy.BUP -> drawSprout(Offset(cx, bodyTop + h * 0.01f), wiggle, w, h)
+        }
     }
 
     drawSkinBehind(skin, chosen, cx, w, h)
@@ -142,13 +164,8 @@ private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Flo
         drawLine(dark, shoulder, hand, strokeWidth = w * 0.09f, cap = StrokeCap.Round)
     }
 
-    // Body: a soft rounded shape, wider at the bottom, with a lighter belly.
-    val body = Path().apply {
-        moveTo(cx, bodyTop)
-        cubicTo(cx + bodyWidth * 0.62f, bodyTop, cx + bodyWidth * 0.55f, bodyBottom, cx, bodyBottom)
-        cubicTo(cx - bodyWidth * 0.55f, bodyBottom, cx - bodyWidth * 0.62f, bodyTop, cx, bodyTop)
-        close()
-    }
+    // Body, with a lighter belly. Each buddy has its own shape; costumes are clipped to it.
+    val body = buddyBody(buddy, cx, bodyTop, bodyBottom, bodyWidth, h)
     drawPath(body, color)
     if (skin != Skin.ROBOT && skin != Skin.NINJA) {
         drawOval(
@@ -239,6 +256,54 @@ private fun DrawScope.drawMascot(chosen: Color, hat: Hat, mood: Mood, blink: Flo
             drawLine(ink, origin + Offset(s, 0f), origin + Offset(0f, s), stroke, StrokeCap.Round)
             drawLine(ink, origin + Offset(0f, s), origin + Offset(s, s), stroke, StrokeCap.Round)
         }
+    }
+}
+
+/**
+ * The outline of each buddy: Bip is an egg, wider at the bottom; Bop a soft square;
+ * Bup a little ghost with a round top and a wavy hem.
+ */
+private fun buddyBody(buddy: Buddy, cx: Float, top: Float, bottom: Float, width: Float, h: Float): Path = Path().apply {
+    when (buddy) {
+        Buddy.BIP -> {
+            moveTo(cx, top)
+            cubicTo(cx + width * 0.62f, top, cx + width * 0.55f, bottom, cx, bottom)
+            cubicTo(cx - width * 0.55f, bottom, cx - width * 0.62f, top, cx, top)
+        }
+        Buddy.BOP -> addRoundRect(
+            RoundRect(Rect(cx - width * 0.5f, top + h * 0.02f, cx + width * 0.5f, bottom), CornerRadius(width * 0.24f)),
+        )
+        Buddy.BUP -> {
+            val radius = width * 0.5f
+            val hem = bottom - h * 0.06f
+            moveTo(cx - radius, hem)
+            lineTo(cx - radius, top + radius)
+            arcTo(Rect(cx - radius, top, cx + radius, top + 2 * radius), 180f, 180f, false)
+            lineTo(cx + radius, hem)
+            // Three soft waves along the bottom, from right to left.
+            val wave = 2 * radius / 3
+            repeat(3) { i ->
+                val start = cx + radius - i * wave
+                quadraticTo(start - wave / 2, hem + h * 0.10f, start - wave, hem)
+            }
+        }
+    }
+    close()
+}
+
+/** Bup's sprout: a short stem with two leaves that sway. */
+private fun DrawScope.drawSprout(base: Offset, wiggle: Float, w: Float, h: Float) {
+    val leaf = Color(0xFF5CC46A)
+    val tip = Offset(base.x + wiggle, base.y - h * 0.10f)
+    drawLine(PlayKeyColors.shade(leaf, 0.3f), base, tip, strokeWidth = w * 0.03f, cap = StrokeCap.Round)
+    listOf(-1f, 1f).forEach { side ->
+        val leafPath = Path().apply {
+            moveTo(tip.x, tip.y)
+            quadraticTo(tip.x + side * w * 0.10f, tip.y - h * 0.07f, tip.x + side * w * 0.16f, tip.y + h * 0.01f)
+            quadraticTo(tip.x + side * w * 0.07f, tip.y + h * 0.03f, tip.x, tip.y)
+            close()
+        }
+        drawPath(leafPath, leaf)
     }
 }
 
