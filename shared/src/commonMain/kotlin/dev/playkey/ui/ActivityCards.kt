@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,12 +43,9 @@ internal fun ParentNotificationsCard(controller: AppController) {
     SectionCard {
         Text(strings.notifyTitle, fontWeight = FontWeight.Bold)
         Subtitle(strings.notifyBody(controller.data.child?.name.orEmpty()))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(strings.notifySwitch, modifier = Modifier.weight(1f))
-            Switch(checked = on, onCheckedChange = { enabled ->
-                controller.updateSettings { it.copy(parentNotifications = enabled) }
-                if (enabled && !ParentNotifier.hasPermission()) ParentNotifier.openSettings()
-            })
+        SwitchRow(strings.notifySwitch, on) { enabled ->
+            controller.updateSettings { it.copy(parentNotifications = enabled) }
+            if (enabled && !ParentNotifier.hasPermission()) ParentNotifier.openSettings()
         }
         if (on && !allowed) {
             Row(verticalAlignment = Alignment.CenterVertically) {
