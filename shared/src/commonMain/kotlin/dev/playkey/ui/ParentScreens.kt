@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -378,12 +377,8 @@ private fun SettingsTab(controller: AppController) {
             Text(strings.deviceLockTitle, fontWeight = FontWeight.Bold)
             Subtitle(strings.deviceLockBody(gate.mode))
             if (gate.mode != GateMode.IN_APP) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.deviceLockSwitch, modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = settings.deviceLockEnabled,
-                        onCheckedChange = { enabled -> controller.updateSettings { it.copy(deviceLockEnabled = enabled) } },
-                    )
+                SwitchRow(strings.deviceLockSwitch, settings.deviceLockEnabled) { enabled ->
+                    controller.updateSettings { it.copy(deviceLockEnabled = enabled) }
                 }
                 if (gate.mode == GateMode.SYSTEM_WIDE || gate.mode == GateMode.SCREEN_TIME) {
                     // The permission and the picker are answered outside the app, so re-read them now and then.
