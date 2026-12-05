@@ -134,7 +134,7 @@ Platform differences go through a few small seams:
 
 * `expect fun platformKeyValueStore(): KeyValueStore`: persistence, one `actual` per platform.
 * `expect fun platformSoundPlayer()`: a way to play samples made in common code.
-* `expect fun platformSpeaker()`: reading questions aloud (TextToSpeech, AVSpeechSynthesizer, Java's speech fallback, the Web Speech API).
+* `expect fun platformSpeaker()`: reading questions aloud (TextToSpeech, AVSpeechSynthesizer, the Web Speech API; hidden on desktop, where the JVM has no voice).
 * `expect object ParentNotifier`: notifications to the parent on Android; a no-op elsewhere.
 * `expect fun updateHomeWidget()` and `expect fun shareText()`: the Android widget and the system share sheet.
 * `interface DeviceGate`: shared code decides *when* the device is locked, and each platform decides *how* (accessibility service, kiosk window, Screen Time, or in-app). It also lets each platform offer its own way to choose which apps are blocked.
