@@ -129,6 +129,9 @@ class AppController(
     /** The child playing now, or an empty profile before the first child is added. */
     val data: AppData get() = family.active ?: AppData(language = family.language)
 
+    /** How the active child dressed Bip, or the default look before onboarding. */
+    val avatar: Avatar get() = data.child?.avatar ?: Avatar()
+
     var screen: Screen by mutableStateOf(
         when {
             family.children.isEmpty() -> Screen.Onboarding()
