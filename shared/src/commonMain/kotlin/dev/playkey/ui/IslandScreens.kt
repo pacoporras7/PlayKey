@@ -219,7 +219,12 @@ private fun DrawScope.drawHolidayTree(x: Float, y: Float, h: Float) {
             Color(0xFF1E8C45),
         )
     }
-    listOf(Offset(-0.03f, -0.04f) to Coral, Offset(0.025f, -0.06f) to Sunshine, Offset(-0.01f, -0.09f) to Color(0xFF3FA9F5), Offset(0.02f, -0.03f) to Color(0xFFFF8DC7))
+    listOf(
+        Offset(-0.03f, -0.04f) to Coral,
+        Offset(0.025f, -0.06f) to Sunshine,
+        Offset(-0.01f, -0.09f) to Color(0xFF3FA9F5),
+        Offset(0.02f, -0.03f) to Color(0xFFFF8DC7),
+    )
         .forEach { (o, color) -> drawCircle(color, h * 0.009f, Offset(x + h * o.x, y + h * o.y)) }
     drawStar(Offset(x, y - h * 0.175f), h * 0.022f, Sunshine)
 }
@@ -276,7 +281,15 @@ private fun DrawScope.drawRainbow(w: Float, h: Float) {
     val colors = listOf(Coral, Color(0xFFFFA62B), Sunshine, Color(0xFF6CCB5F), Color(0xFF3FA9F5), Color(0xFF7C5CFF))
     colors.forEachIndexed { i, color ->
         val r = h * (0.5f - i * 0.035f)
-        drawArc(color.copy(alpha = 0.75f), 180f, 180f, useCenter = false, topLeft = Offset(w * 0.5f - r, h * 0.62f - r), size = Size(r * 2, r * 2), style = Stroke(h * 0.035f))
+        drawArc(
+            color.copy(alpha = 0.75f),
+            180f,
+            180f,
+            useCenter = false,
+            topLeft = Offset(w * 0.5f - r, h * 0.62f - r),
+            size = Size(r * 2, r * 2),
+            style = Stroke(h * 0.035f),
+        )
     }
 }
 
