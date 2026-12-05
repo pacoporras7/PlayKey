@@ -31,8 +31,7 @@ jobs:
       - name: Test summary
         if: always()
         run: |
-          total=$(cat shared/build/test-results/jvmTest/*.xml | grep -o '<testsuite [^>]*' | grep -o ' tests="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
-          failed=$(cat shared/build/test-results/jvmTest/*.xml | grep -o '<testsuite [^>]*' | grep -o ' failures="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
+          read total failed < <(cat shared/build/test-results/jvmTest/*.xml 2>/dev/null             | grep -o '<testsuite [^>]*'             | awk -F'"' '{for (i = 1; i < NF; i++) { if ($i ~ / tests=$/) t += $(i+1); if ($i ~ / failures=$/) f += $(i+1) }} END {print t+0, f+0}')
           echo "### Shared tests: $total run, $failed failed" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build Android, desktop and web
