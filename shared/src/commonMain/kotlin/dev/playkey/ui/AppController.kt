@@ -284,10 +284,12 @@ class AppController(
 
     // ---------------------------------------------------------------- Children
 
+    /** Changes the app language for the whole family. */
     fun setLanguage(language: AppLanguage) = updateFamily(
         family.copy(language = language, children = family.children.map { it.copy(language = language) }),
     )
 
+    /** Creates the child's profile, with the same rules as the current child, and opens their home screen. */
     fun completeOnboarding(name: String, age: Int, grade: Int) {
         val template = family.active
         val child = AppData(
@@ -334,6 +336,7 @@ class AppController(
     fun weeklySummaryOf(child: FollowedChild): WeeklySummary =
         WeeklySummaries.build(child.data, child.sharedAtMillis, insights)
 
+    /** Remembers that the parent-area guide was shown. */
     fun markParentTourSeen() {
         if (!family.parentTourSeen) updateFamily(family.copy(parentTourSeen = true))
     }
@@ -341,14 +344,17 @@ class AppController(
     /** "Show the guide again", from the Family tab. */
     fun replayParentTour() = updateFamily(family.copy(parentTourSeen = false))
 
+    /** Starts the onboarding again to add another child to the family. */
     fun startAddingChild() {
         screen = Screen.Onboarding(adding = true)
     }
 
+    /** Leaves "add a child" and goes back to the parent area (or stays, if there is no child yet). */
     fun cancelOnboarding() {
         screen = if (family.children.isEmpty()) Screen.Onboarding() else Screen.Parent
     }
 
+    /** Makes another child the active one and goes to their home screen. */
     fun selectChild(index: Int) {
         if (index !in family.children.indices) return
         updateFamily(family.copy(activeChild = index))
@@ -360,6 +366,7 @@ class AppController(
         screen = Screen.ChildPicker
     }
 
+    /** Deletes a child and their progress, keeping the active child pointing at the right one. */
     fun removeChild(index: Int) {
         if (index !in family.children.indices) return
         val children = family.children.toMutableList().also { it.removeAt(index) }
@@ -372,6 +379,7 @@ class AppController(
         if (children.isEmpty()) screen = Screen.Onboarding()
     }
 
+    /** Saves a new look for Bip if the child has the stars for it. */
     fun setAvatar(avatar: Avatar) {
         val child = data.child ?: return
         if (!AvatarShop.isColorUnlocked(data, avatar.color) || !AvatarShop.isHatUnlocked(data, avatar.hat.ordinal) ||
