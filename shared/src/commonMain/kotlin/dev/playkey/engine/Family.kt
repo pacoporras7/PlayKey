@@ -11,6 +11,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -23,6 +24,7 @@ import kotlin.time.Instant
 object StreakShields {
     const val EVERY_DAYS = 5
     const val MAX = 2
+    private val ONE_DAY = DatePeriod(days = 1)
 
     /** Walks back from today. [covered] are missed days a spare shield would cover. */
     data class Walk(val streak: Int, val covered: List<LocalDate>)
@@ -31,12 +33,13 @@ object StreakShields {
         val active = data.sessions.map { insights.dayOf(it.timestampMillis) }.toSet()
         val protected = data.shield.protectedDays.toSet()
         var spare = data.shield.count
-        var cursor = if (insights.dayOf(nowMillis) in active) nowMillis else nowMillis - InsightsAnalyzer.DAY_MILLIS
+        // Walk calendar days, not 24-hour steps: days with a clock change have 23 or 25 hours.
+        val today = insights.dayOf(nowMillis)
+        var day = if (today in active) today else today.minus(ONE_DAY)
         var streak = 0
         val covered = mutableListOf<LocalDate>()
         val pending = mutableListOf<LocalDate>()
         repeat(MAX_DAYS) {
-            val day = insights.dayOf(cursor)
             when {
                 day in active -> {
                     streak++
@@ -50,7 +53,7 @@ object StreakShields {
                 }
                 else -> return Walk(streak, covered)
             }
-            cursor -= InsightsAnalyzer.DAY_MILLIS
+            day = day.minus(ONE_DAY)
         }
         return Walk(streak, covered)
     }
