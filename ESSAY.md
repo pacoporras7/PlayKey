@@ -1,0 +1,9 @@
+# PlayKey: essay
+
+I am Samuel Martínez Mateos-Aparicio, a second-year student of the Higher Technical Diploma in Multiplatform Application Development (DAM) at XTART, in Alcobendas, Madrid. I have been programming for a year and a half, in Java, Python, Kotlin and web technologies, and PlayKey is my first complete Kotlin Multiplatform project. I love teaching and helping other people grow their knowledge, so an app that helps children learn was a natural choice.
+
+**The idea.** Many families have the same daily argument: "five more minutes" on the tablet. Screen-time apps only say no, so children learn to fight the limit instead of earning it. PlayKey turns the limit into a deal: before playing, the child finishes a short challenge in a subject they choose, and every correct answer unlocks minutes of play. The questions follow the Spanish school curriculum, from Infantil to 6º, and adapt to the child: three right in a row raises the level, and a "mistake detective" spots the kind of error and gives a second chance with a hint. Bip, a mascot drawn in code, cheers the child on, and stickers, an adventure map and a weekly boss make learning feel like play. Parents get a weekly report, school hours, bedtime and real device locking.
+
+**The technology.** PlayKey is written in Kotlin with Kotlin Multiplatform and Compose Multiplatform, and runs on Android, iOS, desktop and the web (Wasm) from one shared module. The adaptive engine, question banks, rewards, persistence (kotlinx.serialization), translations and the whole user interface are common code. Only what must touch the operating system lives behind `expect`/`actual`: the Android accessibility service and widget, Apple's Screen Time APIs, text-to-speech and file storage.
+
+Building it taught me that the hardest part of a children's app is being kind: no punishment, only encouragement, with parents in control.

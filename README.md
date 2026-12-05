@@ -212,6 +212,10 @@ Without a Mac, the `iPhone` GitHub Actions workflow (`.github/workflows/ios.yml`
 * Syncing the family and the parent dashboard across devices, so notifications reach the parent's own phone.
 * More question banks (history, geography, other languages) and spaced repetition for facts.
 
+## Essay
+
+The 300-word contest essay is in [ESSAY.md](ESSAY.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
