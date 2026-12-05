@@ -6,6 +6,8 @@ import dev.playkey.model.FamilyGoal
 import dev.playkey.model.GivenReward
 import dev.playkey.model.ParentSettings
 import dev.playkey.model.SchoolTime
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -23,7 +25,7 @@ object StreakShields {
     const val MAX = 2
 
     /** Walks back from today. [covered] are missed days a spare shield would cover. */
-    data class Walk(val streak: Int, val covered: List<kotlinx.datetime.LocalDate>)
+    data class Walk(val streak: Int, val covered: List<LocalDate>)
 
     fun walk(data: AppData, nowMillis: Long, insights: InsightsAnalyzer): Walk {
         val active = data.sessions.map { insights.dayOf(it.timestampMillis) }.toSet()
@@ -31,8 +33,8 @@ object StreakShields {
         var spare = data.shield.count
         var cursor = if (insights.dayOf(nowMillis) in active) nowMillis else nowMillis - InsightsAnalyzer.DAY_MILLIS
         var streak = 0
-        val covered = mutableListOf<kotlinx.datetime.LocalDate>()
-        val pending = mutableListOf<kotlinx.datetime.LocalDate>()
+        val covered = mutableListOf<LocalDate>()
+        val pending = mutableListOf<LocalDate>()
         repeat(MAX_DAYS) {
             val day = insights.dayOf(cursor)
             when {
@@ -129,7 +131,7 @@ object SchoolRules {
         if (!school.enabled || school.startHour >= school.endHour || school.days.isEmpty()) return null
         val today = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone).date
         for (offset in 0..7) {
-            val day = today.plus(kotlinx.datetime.DatePeriod(days = offset))
+            val day = today.plus(DatePeriod(days = offset))
             if (day.dayOfWeek.ordinal + 1 !in school.days) continue
             val start = LocalDateTime(day, LocalTime(school.startHour, 0)).toInstant(timeZone).toEpochMilliseconds()
             if (start > nowMillis) return start

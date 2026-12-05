@@ -4,6 +4,7 @@ import dev.playkey.model.AnswerFormat
 import dev.playkey.model.Exercise
 import dev.playkey.model.MistakeKind
 import dev.playkey.model.Skill
+import kotlin.random.Random
 
 /** Procedural logic puzzles: number sequences, letter patterns and comparisons. */
 class LogicGenerator : ExerciseGenerator {
@@ -137,7 +138,7 @@ class LogicGenerator : ExerciseGenerator {
         )
     }
 
-    private fun expression(max: Int, grade: Int, random: kotlin.random.Random): Pair<String, Int> {
+    private fun expression(max: Int, grade: Int, random: Random): Pair<String, Int> {
         val a = random.nextInt(1, max / 2 + 2)
         val b = random.nextInt(1, max / 2 + 2)
         return if (grade >= 2 && random.nextBoolean()) {
