@@ -526,6 +526,7 @@ fun stringsFor(language: AppLanguage): Strings = when (language) {
 /** Whole percentage, e.g. 0.834 → 83. */
 fun percent(value: Double): Int = round(value * 100).toInt()
 
+/** Level 1 to 5 shown to parents for a skill rating. */
 fun formatLevel(rating: Double): Int = rating.toInt().coerceIn(1, 5)
 
 /** Rounds to one decimal place. Common code has no `String.format`. */
