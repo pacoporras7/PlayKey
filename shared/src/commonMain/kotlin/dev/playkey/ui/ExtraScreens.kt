@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import dev.playkey.engine.InsightsAnalyzer
 import dev.playkey.engine.LightningRound
 import dev.playkey.model.AnswerFormat
-import dev.playkey.model.Avatar
 import dev.playkey.model.Exercise
 import dev.playkey.model.Hat
 import dev.playkey.model.Skill
@@ -63,7 +62,7 @@ private enum class RoundPhase { READY, PLAYING, DONE }
 @Composable
 fun LightningScreen(controller: AppController) {
     val strings = controller.strings
-    val avatar = controller.data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
     var phase by remember { mutableStateOf(RoundPhase.READY) }
     var score by remember { mutableIntStateOf(0) }
     var left by remember { mutableFloatStateOf(1f) }
@@ -241,7 +240,7 @@ fun BoltIcon(size: Dp = 22.dp, color: Color = PlayKeyColors.Yellow) {
 @Composable
 fun BreathingOverlay(controller: AppController, onDone: () -> Unit) {
     val strings = controller.strings
-    val avatar = controller.data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
     val scale = remember { Animatable(0.7f) }
     var breath by remember { mutableIntStateOf(1) }
     var inhaling by remember { mutableStateOf(true) }
@@ -345,7 +344,7 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
     val data = controller.data
     val child = data.child
     val diploma = controller.diplomas().firstOrNull { it.skill == skill }
-    val avatar = (child?.avatar ?: Avatar()).copy(hat = Hat.CROWN)
+    val avatar = controller.avatar.copy(hat = Hat.CROWN)
     val ink = Color(0xFF4A3410)
     val gold = DiplomaGold
     ScreenColumn(maxWidth = 620.dp) {

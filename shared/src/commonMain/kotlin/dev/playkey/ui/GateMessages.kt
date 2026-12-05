@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.playkey.i18n.Strings
 import dev.playkey.model.AppGroup
-import dev.playkey.model.Avatar
 
 /**
  * Shown when the child tries to open a blocked app with no play time left:
@@ -32,7 +31,7 @@ fun BlockedAppDialog(controller: AppController, app: String) {
     AlertDialog(
         onDismissRequest = { controller.dismissBlockedNotice(startChallenge = false) },
         containerColor = palette.surface,
-        icon = { Mascot(controller.data.child?.avatar ?: Avatar(), Mood.CHEER, size = 110.dp, description = strings.mascotName) },
+        icon = { Mascot(controller.avatar, Mood.CHEER, size = 110.dp, description = strings.mascotName) },
         title = {
             Text(
                 strings.blockedTitle,
