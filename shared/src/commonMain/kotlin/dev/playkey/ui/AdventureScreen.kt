@@ -45,7 +45,7 @@ fun AdventureScreen(controller: AppController) {
     val current = Adventure.zoneOf(steps)
     val avatar = controller.avatar
     ScreenColumn {
-        BackHeader(strings.adventureTitle, controller::goHome, strings.back)
+        BackHeader(strings.adventureTitle(controller.buddyName), controller::goHome, strings.back)
         SectionCard {
             Text(
                 if (Adventure.isFinished(data)) strings.adventureFinished else strings.adventureBody(strings.zoneName(current)),

@@ -43,7 +43,7 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                     mood = if (reward.passed) Mood.PARTY else Mood.CHEER,
                     text = if (reward.passed) strings.resultPassedTitle else strings.resultFailedTitle,
                     size = 104.dp,
-                    description = strings.mascotName,
+                    description = strings.mascotName(controller.buddyName),
                     modifier = Modifier.padding(top = 20.dp),
                 )
             },

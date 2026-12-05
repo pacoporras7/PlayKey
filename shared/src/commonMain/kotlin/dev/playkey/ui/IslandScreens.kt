@@ -65,7 +65,7 @@ fun IslandScreen(controller: AppController) {
     val season = controller.season()
     AdaptiveColumns(
         header = {
-            BackHeader(strings.islandTitle, controller::goHome, strings.back)
+            BackHeader(strings.islandTitle(controller.buddyName), controller::goHome, strings.back)
         },
         first = {
             Box(
@@ -82,7 +82,7 @@ fun IslandScreen(controller: AppController) {
                         avatar,
                         if (built.isEmpty()) Mood.IDLE else Mood.HAPPY,
                         size = maxHeight * 0.3f,
-                        description = strings.mascotName,
+                        description = strings.mascotName(controller.buddyName),
                         modifier = Modifier.padding(bottom = maxHeight * 0.17f),
                     )
                 }
@@ -536,8 +536,8 @@ fun MemoryGameScreen(controller: AppController) {
                 Pill(strings.memoryMoves(moves), PlayKeyColors.Purple)
             }
             if (finished) {
-                MascotSays(avatar, Mood.PARTY, strings.memoryDone(moves, best), size = 90.dp, description = strings.mascotName)
-                BigButton(strings.islandTitle, onClick = controller::openIsland, color = PlayKeyColors.Green)
+                MascotSays(avatar, Mood.PARTY, strings.memoryDone(moves, best), size = 90.dp, description = strings.mascotName(controller.buddyName))
+                BigButton(strings.islandTitle(controller.buddyName), onClick = controller::openIsland, color = PlayKeyColors.Green)
             }
             cards.indices.chunked(4).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {

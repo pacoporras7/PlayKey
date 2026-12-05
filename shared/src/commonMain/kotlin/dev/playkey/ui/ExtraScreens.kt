@@ -106,7 +106,7 @@ fun LightningScreen(controller: AppController) {
             BackHeader(" ${strings.lightningTitle}", controller::goHome, strings.back, leading = { BoltIcon(28.dp) })
             when (phase) {
                 RoundPhase.READY -> {
-                    MascotSays(avatar, Mood.HAPPY, strings.lightningBody, size = 96.dp, description = strings.mascotName)
+                    MascotSays(avatar, Mood.HAPPY, strings.lightningBody, size = 96.dp, description = strings.mascotName(controller.buddyName))
                     if (controller.data.lightning.best > 0) Pill(strings.lightningBest(controller.data.lightning.best), PlayKeyColors.Orange)
                     BigButton(strings.lightningStart, onClick = {
                         score = 0
@@ -181,7 +181,7 @@ fun LightningScreen(controller: AppController) {
                         if (record) Mood.PARTY else Mood.HAPPY,
                         "${strings.lightningTimeUp} ${strings.lightningResult(score, record)}",
                         size = 110.dp,
-                        description = strings.mascotName,
+                        description = strings.mascotName(controller.buddyName),
                     )
                     val stars = score / LightningRound.ANSWERS_PER_STAR
                     if (stars > 0) {
@@ -271,7 +271,7 @@ fun BreathingOverlay(controller: AppController, onDone: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text(strings.breatheTitle, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = PlayKeyColors.Sky)
+            Text(strings.breatheTitle(controller.buddyName), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = PlayKeyColors.Sky)
             Box(Modifier.size(240.dp), contentAlignment = Alignment.Center) {
                 // A soft halo that breathes with Bip.
                 val halo = PlayKeyColors.Sky
@@ -284,7 +284,7 @@ fun BreathingOverlay(controller: AppController, onDone: () -> Unit) {
                     if (finished) Mood.HAPPY else Mood.IDLE,
                     size = 140.dp,
                     animate = false,
-                    description = strings.mascotName,
+                    description = strings.mascotName(controller.buddyName),
                     modifier = Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value },
                 )
             }
@@ -375,7 +375,7 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Mascot(avatar, Mood.PARTY, size = 110.dp, description = strings.mascotName)
+                Mascot(avatar, Mood.PARTY, size = 110.dp, description = strings.mascotName(controller.buddyName))
                 Text(strings.diplomaHeading, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 38.sp, letterSpacing = 6.sp, color = ink)
                 Text(strings.diplomaAwardedTo, fontFamily = FontFamily.Serif, fontSize = 16.sp, color = ink.copy(alpha = 0.75f))
                 Text(
@@ -398,7 +398,7 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
                         diploma?.wonAtMillis?.let {
                             Text(strings.dateLong(InsightsAnalyzer().dayOf(it)), fontFamily = FontFamily.Serif, fontSize = 14.sp, color = ink)
                         }
-                        Text(strings.diplomaSigned, fontFamily = FontFamily.Serif, fontSize = 14.sp, color = ink.copy(alpha = 0.75f))
+                        Text(strings.diplomaSigned(controller.buddyName), fontFamily = FontFamily.Serif, fontSize = 14.sp, color = ink.copy(alpha = 0.75f))
                     }
                     Seal(64.dp)
                 }

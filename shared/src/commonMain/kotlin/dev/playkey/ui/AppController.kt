@@ -134,6 +134,9 @@ class AppController(
     /** How the active child dressed Bip, or the default look before onboarding. */
     val avatar: Avatar get() = data.child?.avatar ?: Avatar()
 
+    /** Name of the buddy the child chose (Bip, Bop or Bup), used in the child's texts. */
+    val buddyName: String get() = avatar.buddy.displayName
+
     var screen: Screen by mutableStateOf(
         when {
             family.children.isEmpty() -> Screen.Onboarding()

@@ -87,11 +87,11 @@ fun AvatarScreen(controller: AppController) {
     val avatar = controller.avatar
     val stars = controller.stars()
     AdaptiveColumns(
-        header = { BackHeader(strings.avatarTitle, controller::goHome, strings.back) },
+        header = { BackHeader(strings.avatarTitle(controller.buddyName), controller::goHome, strings.back) },
         first = {
             SectionCard {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Mascot(avatar, Mood.HAPPY, size = 180.dp, description = strings.mascotName)
+                    Mascot(avatar, Mood.HAPPY, size = 180.dp, description = strings.mascotName(controller.buddyName))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     StarIcon(size = 24.dp)

@@ -307,7 +307,9 @@ object EnglishStrings : Strings {
         Sticker.DAILY_15 -> "Exclusive: do 15 daily challenges"
         Sticker.DAILY_30 -> "Exclusive: do 30 daily challenges"
     }
-    override val avatarTitle = "My buddy Bip"
+    override val buddiesTitle = "Choose your buddy"
+    override val buddiesBody = "Bip, Bop and Bup are free: change whenever you like. Your colours, hats and costumes fit all three."
+    override fun avatarTitle(name: String) = "My buddy $name"
     override val avatarBody = "Every correct answer is a star. More stars unlock colours and hats."
     override val colorsTitle = "Colours"
     override val skinsTitle = "Costumes"
@@ -334,7 +336,7 @@ object EnglishStrings : Strings {
         Hat.WIZARD -> "Wizard hat"
     }
     override fun starsNeeded(stars: Int) = "Needs $stars"
-    override val mascotName = "Bip, your buddy"
+    override fun mascotName(name: String) = "$name, your buddy"
 
     override val whoPlays = "Who's playing?"
     override val addChild = "Add a child"
@@ -433,7 +435,7 @@ object EnglishStrings : Strings {
     override val helpedFeedback = "You got it with help. Next time try without it to level up."
 
     override val islandButton = "My island"
-    override val islandTitle = "Bip's island"
+    override fun islandTitle(name: String) = "$name's island"
     override val islandBody = "Every challenge you finish makes the island grow. Trying is what counts!"
     override fun islandNext(item: IslandItem, challengesLeft: Int) =
         "Next: ${islandItemName(item).lowercase()}. " + if (challengesLeft == 1) "1 challenge to go." else "$challengesLeft challenges to go."
@@ -488,7 +490,7 @@ object EnglishStrings : Strings {
     override val bedtimeSwitch = "Turn on bedtime"
     override val bedtimeFrom = "From"
     override val bedtimeTo = "Until"
-    override val sleepingTitle = "Bip is sleeping"
+    override fun sleepingTitle(name: String) = "$name is sleeping"
     override val goodNight = "Good night! See you tomorrow."
     override fun sleepingBody(endHour: Int) = "Time to rest. We'll play again tomorrow at ${hourLabel(endHour)}."
     override fun hourLabel(hour: Int) = "${hour.toString().padStart(2, '0')}:00"
@@ -504,7 +506,7 @@ object EnglishStrings : Strings {
     override fun lightningStars(stars: Int) = if (stars == 1) "+1 star" else "+$stars stars"
     override val lightningAgain = "Again"
 
-    override val breatheTitle = "Breathe with Bip"
+    override fun breatheTitle(name: String) = "Breathe with $name"
     override val breatheIn = "Breathe in slowly…"
     override val breatheOut = "And let it out gently…"
     override val breatheOffer = "Shall we take a breath together? Everything is easier when you're calm."
@@ -522,7 +524,7 @@ object EnglishStrings : Strings {
     override fun dateLong(date: LocalDate) = listOf(
         "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
     )[date.month.ordinal] + " ${date.day}, ${date.year}"
-    override val diplomaSigned = "Signed: Bip"
+    override fun diplomaSigned(name: String) = "Signed: $name"
     override val diplomaOpen = "See diploma"
 
     override fun seasonLine(season: Season) = when (season) {
@@ -617,7 +619,7 @@ object EnglishStrings : Strings {
     override val listenAgain = "Listen again"
     override val typeWord = "Type here"
     override val adventureButton = "Adventure"
-    override val adventureTitle = "Bip's adventure"
+    override fun adventureTitle(name: String) = "$name's adventure"
     override fun adventureBody(zone: String) = "Every challenge you pass is one more step. You are now in: $zone."
     override fun adventureProgress(steps: Int, total: Int) = "$steps of $total squares"
     override val adventureFinished = "You walked the whole map! What an explorer."

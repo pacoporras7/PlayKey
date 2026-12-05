@@ -31,7 +31,7 @@ fun BlockedAppDialog(controller: AppController, app: String) {
     AlertDialog(
         onDismissRequest = { controller.dismissBlockedNotice(startChallenge = false) },
         containerColor = palette.surface,
-        icon = { Mascot(controller.avatar, Mood.CHEER, size = 110.dp, description = strings.mascotName) },
+        icon = { Mascot(controller.avatar, Mood.CHEER, size = 110.dp, description = strings.mascotName(controller.buddyName)) },
         title = {
             Text(
                 strings.blockedTitle,

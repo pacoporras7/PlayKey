@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import dev.playkey.i18n.Strings
 import dev.playkey.model.AppLanguage
 import dev.playkey.model.Avatar
+import dev.playkey.model.Buddy
 import dev.playkey.model.Grades
 
 private const val STEP_LANGUAGE = 0
@@ -75,7 +76,7 @@ fun OnboardingScreen(controller: AppController, adding: Boolean = false) {
     }
 
     ScreenColumn {
-        Mascot(Avatar(), Mood.HAPPY, size = 120.dp, modifier = Modifier.padding(top = 12.dp), description = strings.mascotName)
+        Mascot(Avatar(), Mood.HAPPY, size = 120.dp, modifier = Modifier.padding(top = 12.dp), description = strings.mascotName(controller.buddyName))
         if (step == STEP_LANGUAGE) {
             Title(strings.welcomeTitle)
             Subtitle(strings.welcomeBody)
@@ -174,7 +175,7 @@ private fun HowItWorksTour(strings: Strings, onDone: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     if (tour.icon == null) {
-                        Mascot(Avatar(), Mood.HAPPY, size = 120.dp, description = strings.mascotName)
+                        Mascot(Avatar(), Mood.HAPPY, size = 120.dp, description = strings.mascotName(Buddy.BIP.displayName))
                     } else {
                         Box(Modifier.size(96.dp).clip(CircleShape).background(tour.color), contentAlignment = Alignment.Center) {
                             Icon(tour.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(52.dp))

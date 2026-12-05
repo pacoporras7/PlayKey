@@ -176,7 +176,9 @@ interface Strings {
     fun stickersCount(owned: Int, total: Int): String
     fun stickerName(sticker: Sticker): String
     fun stickerHow(sticker: Sticker): String
-    val avatarTitle: String
+    fun avatarTitle(name: String): String
+    val buddiesTitle: String
+    val buddiesBody: String
     val avatarBody: String
     val colorsTitle: String
     val hatsTitle: String
@@ -184,7 +186,7 @@ interface Strings {
     val skinsTitle: String
     fun skinName(skin: Skin): String
     fun starsNeeded(stars: Int): String
-    val mascotName: String
+    fun mascotName(name: String): String
 
     // Children
     val whoPlays: String
@@ -251,7 +253,7 @@ interface Strings {
 
     // Bip's island and the memory game
     val islandButton: String
-    val islandTitle: String
+    fun islandTitle(name: String): String
     val islandBody: String
     fun islandNext(item: IslandItem, challengesLeft: Int): String
     val islandComplete: String
@@ -294,7 +296,7 @@ interface Strings {
     val bedtimeSwitch: String
     val bedtimeFrom: String
     val bedtimeTo: String
-    val sleepingTitle: String
+    fun sleepingTitle(name: String): String
     val goodNight: String
     fun sleepingBody(endHour: Int): String
     fun hourLabel(hour: Int): String
@@ -311,7 +313,7 @@ interface Strings {
     val lightningAgain: String
 
     // Breathing break
-    val breatheTitle: String
+    fun breatheTitle(name: String): String
     val breatheIn: String
     val breatheOut: String
     val breatheOffer: String
@@ -328,7 +330,7 @@ interface Strings {
     val diplomaAwardedTo: String
     fun diplomaFor(skill: String, grade: String): String
     fun dateLong(date: LocalDate): String
-    val diplomaSigned: String
+    fun diplomaSigned(name: String): String
     val diplomaOpen: String
 
     // Seasons
@@ -404,7 +406,7 @@ interface Strings {
     val listenAgain: String
     val typeWord: String
     val adventureButton: String
-    val adventureTitle: String
+    fun adventureTitle(name: String): String
     fun adventureBody(zone: String): String
     fun adventureProgress(steps: Int, total: Int): String
     val adventureFinished: String

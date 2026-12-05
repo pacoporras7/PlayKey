@@ -101,7 +101,7 @@ fun PracticeScreen(controller: AppController, state: PracticeState) {
                         },
                         text = mascotLine(strings, state.index, feedback),
                         size = 76.dp,
-                        description = strings.mascotName,
+                        description = strings.mascotName(controller.buddyName),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -327,7 +327,7 @@ private fun FeedbackCard(controller: AppController, state: PracticeState, feedba
             Chunky(color = Color.White, onClick = onBreathe, corner = 18.dp, depth = 4.dp) {
                 Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = PlayKeyColors.Sky)
-                    Text(" ${strings.breatheTitle}", color = PlayKeyColors.Sky, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                    Text(" ${strings.breatheTitle(controller.buddyName)}", color = PlayKeyColors.Sky, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 }
             }
         }

@@ -118,7 +118,7 @@ fun HomeScreen(controller: AppController) {
                     mood = Mood.SLEEP,
                     text = strings.goodNight,
                     size = 96.dp,
-                    description = strings.sleepingTitle,
+                    description = strings.sleepingTitle(controller.buddyName),
                 )
                 SleepCard(controller)
             } else if (school) {
@@ -136,7 +136,7 @@ fun HomeScreen(controller: AppController) {
                     mood = if (locked) Mood.IDLE else Mood.HAPPY,
                     text = strings.homeBubble(locked, streak),
                     size = 96.dp,
-                    description = strings.mascotName,
+                    description = strings.mascotName(controller.buddyName),
                 )
                 LockCard(controller, locked) { now.value }
                 DailyChallengeCard(controller)
@@ -163,7 +163,7 @@ private fun SleepCard(controller: AppController) {
     SectionCard(color = if (palette.isDark) Color(0xFF2A2F5E) else Color(0xFF3B3F7A)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MoonIcon(34.dp)
-            Text(strings.sleepingTitle, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Text(strings.sleepingTitle(controller.buddyName), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
         }
         Text(strings.sleepingBody(controller.data.settings.bedtime.endHour), color = Color.White.copy(alpha = 0.85f))
     }
