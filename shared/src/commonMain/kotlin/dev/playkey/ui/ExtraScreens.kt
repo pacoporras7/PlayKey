@@ -321,7 +321,7 @@ fun DiplomasSection(controller: AppController) {
                 diplomas.forEach { diploma ->
                     Chunky(
                         color = Color(0xFFFFF6E0),
-                        borderColor = Color(0xFFD9A93A),
+                        borderColor = DiplomaGold,
                         onClick = { controller.openDiploma(diploma.skill) },
                         corner = 16.dp,
                         depth = 4.dp,
@@ -347,7 +347,7 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
     val diploma = controller.diplomas().firstOrNull { it.skill == skill }
     val avatar = (child?.avatar ?: Avatar()).copy(hat = Hat.CROWN)
     val ink = Color(0xFF4A3410)
-    val gold = Color(0xFFD9A93A)
+    val gold = DiplomaGold
     ScreenColumn(maxWidth = 620.dp) {
         BackHeader(strings.diplomasTitle, controller::openStickers, strings.back)
         Box(Modifier.fillMaxWidth().popIn(skill)) {
@@ -415,7 +415,7 @@ private fun Seal(size: Dp) {
                 PlayKeyColors.Red,
             )
         }
-        drawCircle(Color(0xFFD9A93A), radius = r * 0.78f, center = c)
+        drawCircle(DiplomaGold, radius = r * 0.78f, center = c)
         drawCircle(Color(0xFFF3CF6B), radius = r * 0.62f, center = c)
         drawStar(c, r * 0.45f, Color.White)
     }
@@ -428,8 +428,8 @@ fun ScrollIcon(size: Dp) {
         val w = this.size.width
         val h = this.size.height
         drawRoundRect(Color(0xFFFFF1C9), topLeft = Offset(w * 0.1f, h * 0.22f), size = Size(w * 0.8f, h * 0.56f), cornerRadius = CornerRadius(w * 0.08f))
-        drawRoundRect(Color(0xFFD9A93A), topLeft = Offset(w * 0.04f, h * 0.18f), size = Size(w * 0.14f, h * 0.64f), cornerRadius = CornerRadius(w * 0.07f))
-        drawRoundRect(Color(0xFFD9A93A), topLeft = Offset(w * 0.82f, h * 0.18f), size = Size(w * 0.14f, h * 0.64f), cornerRadius = CornerRadius(w * 0.07f))
+        drawRoundRect(DiplomaGold, topLeft = Offset(w * 0.04f, h * 0.18f), size = Size(w * 0.14f, h * 0.64f), cornerRadius = CornerRadius(w * 0.07f))
+        drawRoundRect(DiplomaGold, topLeft = Offset(w * 0.82f, h * 0.18f), size = Size(w * 0.14f, h * 0.64f), cornerRadius = CornerRadius(w * 0.07f))
         drawLine(Color(0xFFB98A2A), Offset(w * 0.28f, h * 0.4f), Offset(w * 0.72f, h * 0.4f), h * 0.05f)
         drawLine(Color(0xFFB98A2A), Offset(w * 0.28f, h * 0.55f), Offset(w * 0.62f, h * 0.55f), h * 0.05f)
         drawCircle(PlayKeyColors.Red, radius = w * 0.09f, center = Offset(w * 0.66f, h * 0.7f))
@@ -459,3 +459,6 @@ fun LightningCard(controller: AppController) {
         }
     }
 }
+
+/** The gold of the diploma border, seal and frame. */
+private val DiplomaGold = Color(0xFFD9A93A)
