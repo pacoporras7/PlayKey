@@ -101,7 +101,11 @@ private fun ZoneMap(zone: Zone, walked: Int, bip: dev.playkey.model.Avatar?, des
                 moveTo(points.first().x, points.first().y)
                 points.drop(1).forEach { lineTo(it.x, it.y) }
             }
-            drawPath(path, Color.White.copy(alpha = 0.8f), style = Stroke(size.height * 0.03f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 12f))))
+            drawPath(
+                path,
+                Color.White.copy(alpha = 0.8f),
+                style = Stroke(size.height * 0.03f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 12f))),
+            )
             points.forEachIndexed { i, p ->
                 val done = i < walked
                 val r = size.height * 0.065f
@@ -149,7 +153,15 @@ private fun DrawScope.drawZone(zone: Zone) {
             drawCircle(PlayKeyColors.Yellow, h * 0.13f, Offset(w * 0.85f, h * 0.2f))
             drawRect(Color(0xFF4FB3E8), topLeft = Offset(0f, h * 0.30f), size = Size(w, h * 0.22f))
             (0..8).forEach { i ->
-                drawArc(Color.White.copy(alpha = 0.7f), 0f, 180f, false, topLeft = Offset(w * i / 8f, h * 0.36f), size = Size(w * 0.06f, h * 0.05f), style = Stroke(h * 0.012f))
+                drawArc(
+                    Color.White.copy(alpha = 0.7f),
+                    0f,
+                    180f,
+                    false,
+                    topLeft = Offset(w * i / 8f, h * 0.36f),
+                    size = Size(w * 0.06f, h * 0.05f),
+                    style = Stroke(h * 0.012f),
+                )
             }
         }
         Zone.MOUNTAIN -> listOf(0.2f to 0.45f, 0.5f to 0.6f, 0.82f to 0.4f).forEach { (x, peak) ->
@@ -246,7 +258,15 @@ internal fun BossMonster(modifier: Modifier = Modifier) {
             drawCircle(Color.White, w * 0.1f, Offset(w / 2 + side * w * 0.15f, h * 0.5f))
             drawCircle(PlayKeyColors.Ink, w * 0.045f, Offset(w / 2 + side * w * 0.13f, h * 0.52f))
         }
-        drawArc(PlayKeyColors.Ink, 20f, 140f, false, topLeft = Offset(w * 0.36f, h * 0.6f), size = Size(w * 0.28f, h * 0.16f), style = Stroke(w * 0.04f, cap = StrokeCap.Round))
+        drawArc(
+            PlayKeyColors.Ink,
+            20f,
+            140f,
+            false,
+            topLeft = Offset(w * 0.36f, h * 0.6f),
+            size = Size(w * 0.28f, h * 0.16f),
+            style = Stroke(w * 0.04f, cap = StrokeCap.Round),
+        )
         listOf(0.43f, 0.53f).forEach { x ->
             val tooth = Path().apply {
                 moveTo(w * x, h * 0.715f)
