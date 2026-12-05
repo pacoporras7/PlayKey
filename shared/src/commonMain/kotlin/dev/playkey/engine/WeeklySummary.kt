@@ -50,7 +50,7 @@ object WeeklySummaries {
             climbed = climbed,
             mostImproved = improvement.filter { it.second > 0.0 }.maxByOrNull { it.second }?.first
                 ?: climbed.keys.firstOrNull(),
-            needsHelp = accuracyBySkill.filterValues { it < 0.6 }.minByOrNull { it.value }?.key,
+            needsHelp = accuracyBySkill.filterValues { it < SkillInsight.NEEDS_HELP_BELOW }.minByOrNull { it.value }?.key,
             fixedThisWeek = data.fixes.filter { (it.fixedAtMillis ?: 0) >= weekStart }.map { it.kind },
             stickersThisWeek = data.stickers.values.count { it >= weekStart },
             streakDays = insights.streakDays(data, nowMillis),
