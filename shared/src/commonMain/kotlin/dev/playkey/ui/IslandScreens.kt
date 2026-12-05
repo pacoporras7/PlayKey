@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import dev.playkey.engine.Island
 import dev.playkey.engine.IslandItem
 import dev.playkey.engine.Season
-import dev.playkey.model.Avatar
 import dev.playkey.sound.Sound
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -62,7 +61,7 @@ fun IslandScreen(controller: AppController) {
     val data = controller.data
     val built = Island.built(data).toSet()
     val next = Island.next(data)
-    val avatar = data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
     val season = controller.season()
     AdaptiveColumns(
         header = {
@@ -489,7 +488,7 @@ fun MemoryGameScreen(controller: AppController) {
     var moves by remember { mutableIntStateOf(0) }
     var finished by remember { mutableStateOf(false) }
     var best by remember { mutableIntStateOf(0) }
-    val avatar = controller.data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
 
     fun flip(index: Int) {
         if (finished || open.size == 2 || index in open || index in matched) return

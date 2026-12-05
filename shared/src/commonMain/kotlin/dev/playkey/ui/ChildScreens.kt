@@ -84,7 +84,7 @@ fun StickersScreen(controller: AppController) {
 fun AvatarScreen(controller: AppController) {
     val strings = controller.strings
     val data = controller.data
-    val avatar = data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
     val stars = controller.stars()
     AdaptiveColumns(
         header = { BackHeader(strings.avatarTitle, controller::goHome, strings.back) },
