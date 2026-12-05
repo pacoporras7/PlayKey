@@ -108,13 +108,7 @@ fun LightningScreen(controller: AppController) {
 
     Box(Modifier.fillMaxSize()) {
         ScreenColumn(maxWidth = 620.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = controller::goHome) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.back, tint = palette.ink)
-                }
-                BoltIcon(28.dp)
-                Title(" ${strings.lightningTitle}", Modifier.weight(1f))
-            }
+            BackHeader(" ${strings.lightningTitle}", controller::goHome, strings.back, leading = { BoltIcon(28.dp) })
             when (phase) {
                 RoundPhase.READY -> {
                     MascotSays(avatar, Mood.HAPPY, strings.lightningBody, size = 96.dp, description = strings.mascotName)
