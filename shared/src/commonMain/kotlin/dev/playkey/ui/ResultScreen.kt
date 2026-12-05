@@ -25,7 +25,6 @@ import dev.playkey.engine.MistakeCoach
 import dev.playkey.engine.SessionOutcome
 import dev.playkey.engine.SpacedReview
 import dev.playkey.engine.WeeklyBoss
-import dev.playkey.model.Avatar
 import dev.playkey.model.Difficulty
 
 /** Session summary: score, levels climbed, stickers won and how the minutes were earned. */
@@ -34,7 +33,7 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
     val strings = controller.strings
     val reward = outcome.reward
     val color = PlayKeyColors.forSubject(outcome.subject)
-    val avatar = controller.data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
 
     Box(Modifier.fillMaxSize()) {
         AdaptiveColumns(

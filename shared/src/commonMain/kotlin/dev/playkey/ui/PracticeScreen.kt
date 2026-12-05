@@ -45,7 +45,6 @@ import dev.playkey.engine.PracticeState
 import dev.playkey.engine.QuestionSource
 import dev.playkey.i18n.Strings
 import dev.playkey.model.AnswerFormat
-import dev.playkey.model.Avatar
 import dev.playkey.model.Difficulty
 
 /** One question at a time, with instant feedback, Bip's reactions and an optional hint. */
@@ -59,7 +58,7 @@ fun PracticeScreen(controller: AppController, state: PracticeState) {
     var showHint by remember(state.index) { mutableStateOf(false) }
     var breathing by remember { mutableStateOf(false) }
     val lesson = state.fix?.takeIf { state.showLesson }?.let { Lessons.forMistake(it.kind, controller.data.language) }
-    val avatar = controller.data.child?.avatar ?: Avatar()
+    val avatar = controller.avatar
     val level = controller.data.skillState(exercise.skill).level
 
     Box(Modifier.fillMaxSize()) {
