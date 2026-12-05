@@ -43,7 +43,7 @@ fun AdventureScreen(controller: AppController) {
     val data = controller.data
     val steps = Adventure.steps(data)
     val current = Adventure.zoneOf(steps)
-    val avatar = data.child?.avatar ?: dev.playkey.model.Avatar()
+    val avatar = controller.avatar
     ScreenColumn {
         BackHeader(strings.adventureTitle, controller::goHome, strings.back)
         SectionCard {

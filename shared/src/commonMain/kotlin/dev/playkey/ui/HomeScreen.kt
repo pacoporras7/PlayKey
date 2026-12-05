@@ -70,7 +70,7 @@ fun HomeScreen(controller: AppController) {
     val locked by remember(controller) { derivedStateOf { controller.isLocked(now.value) } }
     val bedtime by remember(controller) { derivedStateOf { controller.isBedtime(now.value) } }
     val school by remember(controller) { derivedStateOf { !bedtime && controller.isSchoolTime(now.value) } }
-    val avatar = data.child?.avatar ?: dev.playkey.model.Avatar()
+    val avatar = controller.avatar
     val streak = remember(data) { controller.streakDays() }
     val bossReady = remember(data) { controller.bossReady() }
     val resting = bedtime || school
