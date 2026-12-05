@@ -115,10 +115,12 @@ class AppController(
     var demoOpen: Boolean by mutableStateOf(false)
         private set
 
+    /** Opens the one-minute demo, which runs on its own family and never touches real data. */
     fun openDemo() {
         if (!isDemo) demoOpen = true
     }
 
+    /** Leaves the demo and returns to the real family. */
     fun closeDemo() {
         demoOpen = false
     }
@@ -353,6 +355,7 @@ class AppController(
         screen = Screen.Home
     }
 
+    /** Shows "Who's playing?" to switch child. */
     fun openChildPicker() {
         screen = Screen.ChildPicker
     }
@@ -455,18 +458,22 @@ class AppController(
         screen = Screen.Practice(coordinator.dismissLesson(current.state, now()))
     }
 
+    /** Back to the child's home screen. */
     fun goHome() {
         screen = if (family.children.isEmpty()) Screen.Onboarding() else Screen.Home
     }
 
+    /** Opens the sticker album. */
     fun openStickers() {
         screen = Screen.Stickers
     }
 
+    /** Opens Bip's wardrobe. */
     fun openAvatar() {
         screen = Screen.Avatar
     }
 
+    /** Opens the adventure map. */
     fun openAdventure() {
         screen = Screen.Adventure
     }
@@ -483,10 +490,12 @@ class AppController(
         coordinator.startBoss(data, now())?.let { screen = Screen.Practice(typed(it)) }
     }
 
+    /** Opens Bip's island. */
     fun openIsland() {
         screen = Screen.Island
     }
 
+    /** Shows the diploma of a skill. */
     fun openDiploma(skill: Skill) {
         screen = Screen.Diploma(skill)
     }
@@ -496,6 +505,7 @@ class AppController(
     private val lightningFactory = ExerciseFactory()
     private val lightningRandom = Random.Default
 
+    /** Opens the 60-second lightning round, unless it is bedtime or school time. */
     fun openLightning() {
         if (!isResting()) screen = Screen.Lightning
     }
@@ -569,6 +579,7 @@ class AppController(
 
     // ---------------------------------------------------------------- Parent area and PIN
 
+    /** Opens the parent area, asking for the PIN when there is one. */
     fun openParentArea() {
         screen = Screen.Pin(if (family.parentLock.hasPin) PinPurpose.ENTER else PinPurpose.CREATE)
     }
