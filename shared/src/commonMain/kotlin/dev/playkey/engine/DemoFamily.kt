@@ -23,6 +23,9 @@ object DemoFamily {
     private const val HOUR = 3_600_000L
     private const val DAYS = 13
 
+    /** Play time the demo child still has, so the countdown is visible on the home screen. */
+    private const val DEMO_MINUTES_LEFT = 25
+
     fun build(nowMillis: Long, language: AppLanguage): Family {
         val name = if (language == AppLanguage.SPANISH) "Martina" else "Emma"
         var data = AppData(child = ChildProfile(name, 8, 3), language = language)
@@ -39,7 +42,7 @@ object DemoFamily {
         data = FamilyGoals.add(data, if (language == AppLanguage.SPANISH) "Peli en familia" else "Family movie", 150, nowMillis - InsightsAnalyzer.DAY_MILLIS)
         data = data.copy(
             child = data.child?.copy(avatar = Avatar(color = 3, hat = Hat.CAP, accessory = Accessory.GLASSES)),
-            unlockedUntilMillis = nowMillis + 25 * 60_000L,
+            unlockedUntilMillis = nowMillis + DEMO_MINUTES_LEFT * PracticeCoordinator.MINUTE_MILLIS,
             activity = (data.activity + ActivityEvent(ActivityKind.GIVEN, nowMillis - 26 * HOUR, 15)).sortedBy { it.timestampMillis },
         )
         return Family(children = listOf(data), language = language, tourSeen = true, parentTourSeen = true)
