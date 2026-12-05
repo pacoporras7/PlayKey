@@ -76,7 +76,13 @@ internal fun DrawScope.drawSkinOnBody(skin: Skin, chosen: Color, cx: Float, w: F
             val stripe = Color(0xFF3A2A20)
             listOf(0.46f, 0.60f, 0.74f).forEach { y ->
                 listOf(-1f, 1f).forEach { side ->
-                    drawLine(stripe, Offset(cx + side * w * 0.42f, h * y), Offset(cx + side * w * 0.27f, h * (y + 0.03f)), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+                    drawLine(
+                        stripe,
+                        Offset(cx + side * w * 0.42f, h * y),
+                        Offset(cx + side * w * 0.27f, h * (y + 0.03f)),
+                        strokeWidth = w * 0.035f,
+                        cap = StrokeCap.Round,
+                    )
                 }
             }
             listOf(-0.05f, 0f, 0.05f).forEach { dx ->
@@ -87,7 +93,12 @@ internal fun DrawScope.drawSkinOnBody(skin: Skin, chosen: Color, cx: Float, w: F
             drawLine(Color(0xFFB8F0A0), Offset(cx - w * 0.13f, h * y), Offset(cx + w * 0.13f, h * y), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
         }
         Skin.ROBOT -> {
-            drawRoundRect(Color(0xFF55636E), topLeft = Offset(cx - w * 0.18f, h * 0.68f), size = Size(w * 0.36f, h * 0.18f), cornerRadius = CornerRadius(w * 0.04f))
+            drawRoundRect(
+                Color(0xFF55636E),
+                topLeft = Offset(cx - w * 0.18f, h * 0.68f),
+                size = Size(w * 0.36f, h * 0.18f),
+                cornerRadius = CornerRadius(w * 0.04f),
+            )
             listOf(PlayKeyColors.Red, PlayKeyColors.Yellow, PlayKeyColors.Green).forEachIndexed { i, light ->
                 drawCircle(light, radius = w * 0.03f, center = Offset(cx + w * (-0.10f + 0.10f * i), h * 0.74f))
             }
@@ -96,7 +107,12 @@ internal fun DrawScope.drawSkinOnBody(skin: Skin, chosen: Color, cx: Float, w: F
         }
         Skin.NINJA -> {
             // An opening for the eyes, and a headband in the child's colour.
-            drawRoundRect(Color(0xFFFFE0BD), topLeft = Offset(cx - w * 0.30f, h * 0.43f), size = Size(w * 0.60f, h * 0.14f), cornerRadius = CornerRadius(w * 0.07f))
+            drawRoundRect(
+                Color(0xFFFFE0BD),
+                topLeft = Offset(cx - w * 0.30f, h * 0.43f),
+                size = Size(w * 0.60f, h * 0.14f),
+                cornerRadius = CornerRadius(w * 0.07f),
+            )
             drawRect(chosen, topLeft = Offset(cx - w * 0.5f, h * 0.36f), size = Size(w, h * 0.045f))
         }
         Skin.ASTRONAUT -> {
@@ -142,7 +158,12 @@ internal fun DrawScope.drawSkinOnTop(skin: Skin, cx: Float, w: Float, h: Float) 
             }
             drawPath(horn, PlayKeyColors.Yellow)
             listOf(0.30f, 0.24f, 0.18f).forEach { y ->
-                drawLine(PlayKeyColors.shade(PlayKeyColors.Yellow, 0.2f), Offset(cx - w * 0.04f, h * y + h * 0.02f), Offset(cx + w * 0.04f, h * y), strokeWidth = w * 0.012f)
+                drawLine(
+                    PlayKeyColors.shade(PlayKeyColors.Yellow, 0.2f),
+                    Offset(cx - w * 0.04f, h * y + h * 0.02f),
+                    Offset(cx + w * 0.04f, h * y),
+                    strokeWidth = w * 0.012f,
+                )
             }
         }
         Skin.PIRATE -> {
