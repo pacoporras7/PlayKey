@@ -146,6 +146,7 @@ fun SectionCard(
     }
 }
 
+/** Big title at the top of a screen. */
 @Composable
 fun Title(text: String, modifier: Modifier = Modifier, color: Color = palette.ink) {
     Text(text, modifier = modifier, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = color, lineHeight = 34.sp)
@@ -163,6 +164,7 @@ fun SectionHeading(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier, fontSize = 18.sp, fontWeight = FontWeight.Bold)
 }
 
+/** Muted line under a [Title]. */
 @Composable
 fun Subtitle(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier, fontSize = 15.sp, color = palette.muted)
@@ -188,6 +190,7 @@ fun rememberNow(controller: AppController): State<Long> {
     return now
 }
 
+/** Play time left as "mm:ss", or "h:mm:ss" from one hour. Negative values show "00:00". */
 fun formatCountdown(millis: Long): String {
     val totalSeconds = (millis / 1000).coerceAtLeast(0)
     val hours = totalSeconds / 3600
