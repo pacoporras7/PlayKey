@@ -62,6 +62,7 @@ import dev.playkey.sound.SoundPlayer
 import dev.playkey.sound.Speakable
 import dev.playkey.sound.Speaker
 import dev.playkey.sound.platformSoundPlayer
+import kotlin.random.Random
 import kotlin.time.Clock
 
 /** The screens of the app. */
@@ -469,7 +470,7 @@ class AppController(
     // ---------------------------------------------------------------- Lightning round
 
     private val lightningFactory = ExerciseFactory()
-    private val lightningRandom = kotlin.random.Random.Default
+    private val lightningRandom = Random.Default
 
     fun openLightning() {
         if (!isResting()) screen = Screen.Lightning

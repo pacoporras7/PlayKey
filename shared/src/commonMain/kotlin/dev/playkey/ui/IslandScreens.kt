@@ -55,6 +55,8 @@ import dev.playkey.model.Avatar
 import dev.playkey.sound.Sound
 import kotlinx.coroutines.delay
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
 /** Bip's island, which grows with every finished challenge, and the door to the memory game. */
@@ -263,8 +265,8 @@ private fun DrawScope.drawButterflies(w: Float, h: Float, t: Float) {
     listOf(Triple(0.3f, 0.35f, Color(0xFFFF8DC7)), Triple(0.7f, 0.3f, Color(0xFFFFE066)), Triple(0.55f, 0.22f, Color(0xFF7C5CFF))).forEachIndexed { i, (bx, by, color) ->
         val phase = (t * 2 + i * 0.3f) * 2 * PI.toFloat()
         val x = w * bx + sin(phase) * w * 0.04f
-        val y = h * by + kotlin.math.cos(phase * 1.3f) * h * 0.03f
-        val flap = 0.5f + 0.5f * kotlin.math.abs(sin(phase * 4))
+        val y = h * by + cos(phase * 1.3f) * h * 0.03f
+        val flap = 0.5f + 0.5f * abs(sin(phase * 4))
         drawOval(color, topLeft = Offset(x - h * 0.025f * flap, y - h * 0.015f), size = Size(h * 0.025f * flap, h * 0.03f))
         drawOval(color, topLeft = Offset(x, y - h * 0.015f), size = Size(h * 0.025f * flap, h * 0.03f))
         drawLine(Color(0xFF3B2A1A), Offset(x, y - h * 0.015f), Offset(x, y + h * 0.015f), h * 0.005f)
@@ -407,7 +409,7 @@ private fun DrawScope.drawFlowers(x: Float, y: Float, h: Float) {
         drawLine(Color(0xFF2E9E4F), Offset(center.x, y), center, h * 0.008f)
         repeat(5) { i ->
             val angle = i * 72f * PI.toFloat() / 180f
-            drawCircle(color, h * 0.012f, center + Offset(kotlin.math.cos(angle) * h * 0.014f, sin(angle) * h * 0.014f))
+            drawCircle(color, h * 0.012f, center + Offset(cos(angle) * h * 0.014f, sin(angle) * h * 0.014f))
         }
         drawCircle(Color(0xFFFFF3E0), h * 0.008f, center)
     }

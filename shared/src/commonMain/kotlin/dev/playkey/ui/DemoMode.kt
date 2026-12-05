@@ -35,6 +35,7 @@ import dev.playkey.model.AnswerFormat
 import dev.playkey.model.AppLanguage
 import dev.playkey.model.Subject
 import kotlinx.coroutines.delay
+import kotlin.time.Clock
 
 /** One stop of the demo: what to do, and how long to stay. */
 private class DemoStep(val millis: Long, val action: suspend (AppController) -> Unit)
@@ -50,7 +51,7 @@ fun DemoMode(language: AppLanguage, onExit: () -> Unit) {
     val demo = remember(language) {
         val store = MemoryKeyValueStore()
         val repository = FamilyRepository(store)
-        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        val now = Clock.System.now().toEpochMilliseconds()
         repository.save(DemoFamily.build(now, language))
         AppController(repository, InAppGate, isDemo = true)
     }

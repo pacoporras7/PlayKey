@@ -44,6 +44,8 @@ import dev.playkey.model.Avatar
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
 /** How Bip feels. */
@@ -83,8 +85,8 @@ fun Mascot(
         ),
     )
     val jump = if (!animate) 0f else when (mood) {
-        Mood.PARTY -> -kotlin.math.abs(sin(bounce * PI.toFloat())) * 0.16f
-        Mood.HAPPY -> -kotlin.math.abs(sin(bounce * PI.toFloat())) * 0.07f
+        Mood.PARTY -> -abs(sin(bounce * PI.toFloat())) * 0.16f
+        Mood.HAPPY -> -abs(sin(bounce * PI.toFloat())) * 0.07f
         else -> sin(bounce * 2 * PI.toFloat()) * 0.025f
     }
     Canvas(
@@ -374,7 +376,7 @@ fun DrawScope.drawStar(center: Offset, radius: Float, color: Color, rotation: Fl
     for (i in 0 until 10) {
         val r = if (i % 2 == 0) radius else radius * 0.45f
         val angle = -PI / 2 + i * PI / 5 + rotation
-        val point = Offset(center.x + (r * kotlin.math.cos(angle)).toFloat(), center.y + (r * sin(angle)).toFloat())
+        val point = Offset(center.x + (r * cos(angle)).toFloat(), center.y + (r * sin(angle)).toFloat())
         if (i == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
     }
     path.close()
