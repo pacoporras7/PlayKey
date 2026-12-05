@@ -1,9 +1,12 @@
+# Paused until after the KotlinConf contest (7 December 2026): open-pull-requests-limit 0
+# stops new update pull requests. Remove those lines to turn the updates back on.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       kotlin-and-compose:
         patterns:
@@ -13,3 +16,4 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
