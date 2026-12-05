@@ -64,7 +64,7 @@ class FamilyAndRewardsTest {
 
         val (won, finalData) = coordinator.submit(state, data, state.exercise.answer, start)
         assertTrue(won.feedback!!.secondChanceWon)
-        assertFalse(won.feedback!!.willRetry)
+        assertFalse(won.feedback.willRetry)
         assertEquals(1, finalData.stats.secondChancesWon)
         val (outcome, saved) = coordinator.finish(won, finalData, start)
         assertEquals(1, outcome.secondChancesWon)

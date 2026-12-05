@@ -1,8 +1,8 @@
 package dev.playkey.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
@@ -35,7 +35,7 @@ internal fun BackupCard(controller: AppController) {
     var confirming by remember { mutableStateOf(false) }
 
     SectionCard {
-        Text(strings.backupTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        SectionHeading(strings.backupTitle)
         Pill(strings.offlineNote, palette.correct)
         Subtitle(strings.backupBody)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

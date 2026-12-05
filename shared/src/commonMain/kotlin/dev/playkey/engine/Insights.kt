@@ -68,7 +68,7 @@ class InsightsAnalyzer(private val timeZone: TimeZone = TimeZone.currentSystemDe
         val recent = data.attempts.filter {
             it.skill.subject == subject && it.timestampMillis in (nowMillis - WEEK_MILLIS)..nowMillis
         }
-        return if (recent.size < 3) null else recent.count { it.correct }.toDouble() / recent.size
+        return if (recent.size < 3) null else recent.accuracy()
     }
 
     fun report(data: AppData, nowMillis: Long): ParentReport {
@@ -97,9 +97,11 @@ class InsightsAnalyzer(private val timeZone: TimeZone = TimeZone.currentSystemDe
             }
 
         val mistakes = thisWeek
-            .filter { !it.correct && it.mistake != null }
-            .groupBy { it.mistake!! to it.skill }
-            .map { (key, list) -> MistakePattern(key.first, key.second, list.size) }
+            .filter { !it.correct }
+            .mapNotNull { attempt -> attempt.mistake?.let { it to attempt.skill } }
+            .groupingBy { it }
+            .eachCount()
+            .map { (key, count) -> MistakePattern(key.first, key.second, count) }
             .sortedByDescending { it.count }
 
         val days = (0 until 7).map { offset -> dayOf(nowMillis - offset * DAY_MILLIS) }.reversed()
@@ -132,11 +134,12 @@ class InsightsAnalyzer(private val timeZone: TimeZone = TimeZone.currentSystemDe
      */
     fun streakDays(data: AppData, nowMillis: Long): Int = StreakShields.walk(data, nowMillis, this).streak
 
-    private fun List<Attempt>.accuracy(): Double? =
-        if (isEmpty()) null else count { it.correct }.toDouble() / size
-
     companion object {
         const val DAY_MILLIS = 24L * 60 * 60 * 1000
         const val WEEK_MILLIS = 7 * DAY_MILLIS
     }
 }
+
+/** Share of correct answers, or null when there are none. */
+internal fun List<Attempt>.accuracy(): Double? =
+    if (isEmpty()) null else count { it.correct }.toDouble() / size

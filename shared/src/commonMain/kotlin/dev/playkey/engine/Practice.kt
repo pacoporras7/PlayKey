@@ -3,8 +3,10 @@ package dev.playkey.engine
 import dev.playkey.model.AnswerFormat
 import dev.playkey.model.AppData
 import dev.playkey.model.Attempt
-import dev.playkey.model.LevelUp
+import dev.playkey.model.Difficulty
 import dev.playkey.model.Exercise
+import dev.playkey.model.FamilyGoal
+import dev.playkey.model.LevelUp
 import dev.playkey.model.MistakeFix
 import dev.playkey.model.MistakeKind
 import dev.playkey.model.SessionRecord
@@ -124,7 +126,7 @@ data class SessionOutcome(
     val tickets: Int = 0,
     val shieldsUsed: Int = 0,
     val shieldEarned: Boolean = false,
-    val goalsReached: List<dev.playkey.model.FamilyGoal> = emptyList(),
+    val goalsReached: List<FamilyGoal> = emptyList(),
     /** This session finished today's challenge of the day. */
     val dailyChallenge: Boolean = false,
     /** Medals that went up a tier, with the new tier. */
@@ -274,7 +276,7 @@ class PracticeCoordinator(
             levelUps = state.levelUps + listOfNotNull(levelUp),
             missStreak = if (correct) 0 else state.missStreak + 1,
         )
-        if (levelUp != null && levelUp.level >= dev.playkey.model.Difficulty.MAX) {
+        if (levelUp != null && levelUp.level >= Difficulty.MAX) {
             newData = Diplomas.award(newData, exercise.skill, nowMillis)
         }
         return newState to newData

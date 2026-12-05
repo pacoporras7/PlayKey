@@ -1,11 +1,11 @@
 package dev.playkey.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -61,7 +61,7 @@ fun AdventureScreen(controller: AppController) {
             val here = zone == current && !Adventure.isFinished(data)
             SectionCard(Modifier.alpha(if (open) 1f else 0.55f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.zoneName(zone), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = zoneColor(zone), modifier = Modifier.weight(1f))
+                    CardTitle(strings.zoneName(zone), color = zoneColor(zone), modifier = Modifier.weight(1f))
                     Text(
                         if (open) "$walked/${Adventure.STEPS_PER_ZONE}" else strings.adventureLocked(first - steps),
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.muted,
@@ -217,7 +217,7 @@ internal fun WeeklyBossCard(controller: AppController) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BossMonster(Modifier.size(70.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(strings.bossTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                CardTitle(strings.bossTitle, color = Color.White)
                 Text(strings.bossBody(count), fontSize = 15.sp, color = Color.White)
                 Text(strings.bossReward(WeeklyBoss.STARS), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.85f))
             }

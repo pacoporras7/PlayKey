@@ -1,21 +1,26 @@
 package dev.playkey.i18n
 
 import dev.playkey.engine.IslandItem
+import dev.playkey.engine.MedalKind
 import dev.playkey.engine.Mission
 import dev.playkey.engine.MissionKind
-import dev.playkey.engine.Sticker
 import dev.playkey.engine.Season
-import kotlinx.datetime.LocalDate
+import dev.playkey.engine.Sticker
 import dev.playkey.engine.WeeklySummary
+import dev.playkey.engine.Zone
 import dev.playkey.gate.GateMode
+import dev.playkey.model.Accessory
+import dev.playkey.model.ActivityKind
+import dev.playkey.model.AppGroup
 import dev.playkey.model.Hat
+import dev.playkey.model.MistakeKind
+import dev.playkey.model.Skill
 import dev.playkey.model.Skin
+import dev.playkey.model.Subject
 import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
-import dev.playkey.model.MistakeKind
-import dev.playkey.model.Skill
-import dev.playkey.model.Subject
+import kotlinx.datetime.LocalDate
 
 object SpanishStrings : Strings {
     override val tagline = "Aprende un poco, juega mucho"
@@ -617,13 +622,13 @@ object SpanishStrings : Strings {
     override val adventureFinished = "¡Has recorrido todo el mapa! Eres un gran aventurero."
     override fun adventureLocked(missing: Int) = if (missing == 1) "Falta 1 reto" else "Faltan $missing retos"
     override fun adventureNewZone(zone: String) = "¡Nueva zona en la aventura: $zone!"
-    override fun zoneName(zone: dev.playkey.engine.Zone) = when (zone) {
-        dev.playkey.engine.Zone.FOREST -> "El bosque"
-        dev.playkey.engine.Zone.BEACH -> "La playa"
-        dev.playkey.engine.Zone.MOUNTAIN -> "Las montañas"
-        dev.playkey.engine.Zone.DESERT -> "El desierto"
-        dev.playkey.engine.Zone.VOLCANO -> "El volcán"
-        dev.playkey.engine.Zone.SPACE -> "El espacio"
+    override fun zoneName(zone: Zone) = when (zone) {
+        Zone.FOREST -> "El bosque"
+        Zone.BEACH -> "La playa"
+        Zone.MOUNTAIN -> "Las montañas"
+        Zone.DESERT -> "El desierto"
+        Zone.VOLCANO -> "El volcán"
+        Zone.SPACE -> "El espacio"
     }
     override val bossTitle = "¡El jefe de la semana!"
     override fun bossBody(questions: Int) = "Vuelve con las $questions preguntas que fallaste esta semana. ¿Puedes con él?"
@@ -632,13 +637,13 @@ object SpanishStrings : Strings {
     override val bossBeatenTitle = "¡Has vencido al jefe!"
     override fun bossBeatenLine(stars: Int) = "Ya dominas tus fallos de la semana. +$stars estrellas"
     override val accessoriesTitle = "Complementos"
-    override fun accessoryName(accessory: dev.playkey.model.Accessory) = when (accessory) {
-        dev.playkey.model.Accessory.NONE -> "Nada"
-        dev.playkey.model.Accessory.GLASSES -> "Gafas"
-        dev.playkey.model.Accessory.BOWTIE -> "Pajarita"
-        dev.playkey.model.Accessory.SCARF -> "Bufanda"
-        dev.playkey.model.Accessory.SUNGLASSES -> "Gafas de sol"
-        dev.playkey.model.Accessory.HEADPHONES -> "Cascos"
+    override fun accessoryName(accessory: Accessory) = when (accessory) {
+        Accessory.NONE -> "Nada"
+        Accessory.GLASSES -> "Gafas"
+        Accessory.BOWTIE -> "Pajarita"
+        Accessory.SCARF -> "Bufanda"
+        Accessory.SUNGLASSES -> "Gafas de sol"
+        Accessory.HEADPHONES -> "Cascos"
     }
     override val goalWantIt = "¡Lo quiero!"
     override val goalRequested = "¡Pedido! Tu familia ya lo sabe."
@@ -651,19 +656,19 @@ object SpanishStrings : Strings {
     override fun rewardGivenLine(title: String, stars: Int) = "$title ($stars estrellas)"
     override val groupLimitsTitle = "Límite diario por tipo de app"
     override val groupLimitsBody = "Aunque tenga tiempo ganado, cada tipo de app tiene un máximo al día. 0 = sin límite."
-    override fun groupName(group: dev.playkey.model.AppGroup) = when (group) {
-        dev.playkey.model.AppGroup.GAMES -> "Juegos"
-        dev.playkey.model.AppGroup.VIDEO -> "Vídeos"
-        dev.playkey.model.AppGroup.SOCIAL -> "Redes sociales"
+    override fun groupName(group: AppGroup) = when (group) {
+        AppGroup.GAMES -> "Juegos"
+        AppGroup.VIDEO -> "Vídeos"
+        AppGroup.SOCIAL -> "Redes sociales"
     }
-    override fun groupLimitLabel(group: dev.playkey.model.AppGroup, minutes: Int, usedToday: Int) =
+    override fun groupLimitLabel(group: AppGroup, minutes: Int, usedToday: Int) =
         "${groupName(group)} (hoy: $usedToday min)"
-    override fun limitReachedTitle(group: dev.playkey.model.AppGroup) = when (group) {
-        dev.playkey.model.AppGroup.GAMES -> "Se acabaron los juegos por hoy"
-        dev.playkey.model.AppGroup.VIDEO -> "Se acabaron los vídeos por hoy"
-        dev.playkey.model.AppGroup.SOCIAL -> "Se acabaron las redes por hoy"
+    override fun limitReachedTitle(group: AppGroup) = when (group) {
+        AppGroup.GAMES -> "Se acabaron los juegos por hoy"
+        AppGroup.VIDEO -> "Se acabaron los vídeos por hoy"
+        AppGroup.SOCIAL -> "Se acabaron las redes por hoy"
     }
-    override fun limitReachedBody(group: dev.playkey.model.AppGroup, minutes: Int) =
+    override fun limitReachedBody(group: AppGroup, minutes: Int) =
         "Ya has usado tus $minutes min de ${groupName(group).lowercase()} de hoy. Puedes usar tu tiempo en otra cosa o volver mañana."
     override val notifyTitle = "Avisos para padres"
     override fun notifyBody(name: String) = "Recibe una notificación en este dispositivo cuando ${name.ifBlank { "el niño" }} gana tiempo de juego o se le acaba."
@@ -676,11 +681,11 @@ object SpanishStrings : Strings {
     override val notifyTimeUpBody = "Los juegos se han bloqueado hasta el próximo reto."
     override val activityTitle = "Actividad reciente"
     override val activityEmpty = "Todavía no hay actividad."
-    override fun activityLine(kind: dev.playkey.model.ActivityKind, minutes: Int) = when (kind) {
-        dev.playkey.model.ActivityKind.EARNED -> "Ganó $minutes min con un reto"
-        dev.playkey.model.ActivityKind.GIVEN -> "Le diste $minutes min"
-        dev.playkey.model.ActivityKind.LOCKED -> "Bloqueaste el tiempo de juego"
-        dev.playkey.model.ActivityKind.TIME_UP -> "Se le acabó el tiempo de juego"
+    override fun activityLine(kind: ActivityKind, minutes: Int) = when (kind) {
+        ActivityKind.EARNED -> "Ganó $minutes min con un reto"
+        ActivityKind.GIVEN -> "Le diste $minutes min"
+        ActivityKind.LOCKED -> "Bloqueaste el tiempo de juego"
+        ActivityKind.TIME_UP -> "Se le acabó el tiempo de juego"
     }
     override val today = "Hoy"
     override val backupTitle = "Sin internet y copia de seguridad"
@@ -719,13 +724,13 @@ object SpanishStrings : Strings {
     override val pinResetBody = "El progreso de los niños sigue intacto. Elige 4 cifras nuevas que recuerdes."
     override val medalsTitle = "Medallas"
     override val medalsBody = "Bronce, plata, oro y diamante: cuanto más practicas, mejor medalla."
-    override fun medalName(kind: dev.playkey.engine.MedalKind) = when (kind) {
-        dev.playkey.engine.MedalKind.STREAK -> "Constancia"
-        dev.playkey.engine.MedalKind.CHALLENGES -> "Retos"
-        dev.playkey.engine.MedalKind.STARS -> "Estrellas"
-        dev.playkey.engine.MedalKind.MASTERY -> "Maestría"
-        dev.playkey.engine.MedalKind.PERFECT -> "Perfectos"
-        dev.playkey.engine.MedalKind.DAILY -> "Reto del día"
+    override fun medalName(kind: MedalKind) = when (kind) {
+        MedalKind.STREAK -> "Constancia"
+        MedalKind.CHALLENGES -> "Retos"
+        MedalKind.STARS -> "Estrellas"
+        MedalKind.MASTERY -> "Maestría"
+        MedalKind.PERFECT -> "Perfectos"
+        MedalKind.DAILY -> "Reto del día"
     }
     override fun tierName(tier: Int) = when (tier) {
         0 -> "Sin medalla"
@@ -734,15 +739,15 @@ object SpanishStrings : Strings {
         3 -> "Oro"
         else -> "Diamante"
     }
-    override fun medalGoal(kind: dev.playkey.engine.MedalKind, value: Int, goal: Int) = when (kind) {
-        dev.playkey.engine.MedalKind.STREAK -> "$value de $goal días seguidos"
-        dev.playkey.engine.MedalKind.CHALLENGES -> "$value de $goal retos"
-        dev.playkey.engine.MedalKind.STARS -> "$value de $goal estrellas"
-        dev.playkey.engine.MedalKind.MASTERY -> "$value de $goal temas dominados"
-        dev.playkey.engine.MedalKind.PERFECT -> "$value de $goal retos sin fallos"
-        dev.playkey.engine.MedalKind.DAILY -> "$value de $goal retos del día"
+    override fun medalGoal(kind: MedalKind, value: Int, goal: Int) = when (kind) {
+        MedalKind.STREAK -> "$value de $goal días seguidos"
+        MedalKind.CHALLENGES -> "$value de $goal retos"
+        MedalKind.STARS -> "$value de $goal estrellas"
+        MedalKind.MASTERY -> "$value de $goal temas dominados"
+        MedalKind.PERFECT -> "$value de $goal retos sin fallos"
+        MedalKind.DAILY -> "$value de $goal retos del día"
     }
-    override fun newMedalLine(kind: dev.playkey.engine.MedalKind, tier: Int) = "¡Nueva medalla de ${tierName(tier).lowercase()}: ${medalName(kind)}!"
+    override fun newMedalLine(kind: MedalKind, tier: Int) = "¡Nueva medalla de ${tierName(tier).lowercase()}: ${medalName(kind)}!"
     override val dailyTitle = "Reto del día"
     override fun dailyBody(subject: String) = "Hoy toca $subject. Es el mismo reto para toda la familia."
     override fun dailyReward(stars: Int) = "Premio: +$stars estrellas y pegatinas exclusivas"

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,14 +22,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,12 +63,15 @@ import kotlin.math.roundToInt
 fun HomeScreen(controller: AppController) {
     val strings = controller.strings
     val data = controller.data
+    // The clock ticks every second, but these only change (and recompose the screen) when
+    // their value flips, so the rest of the home screen is not rebuilt every second.
     val now = rememberNow(controller)
-    val locked = controller.isLocked(now)
+    val locked by remember(controller) { derivedStateOf { controller.isLocked(now.value) } }
+    val bedtime by remember(controller) { derivedStateOf { controller.isBedtime(now.value) } }
+    val school by remember(controller) { derivedStateOf { !bedtime && controller.isSchoolTime(now.value) } }
     val avatar = data.child?.avatar ?: dev.playkey.model.Avatar()
-    val streak = controller.streakDays()
-    val bedtime = controller.isBedtime(now)
-    val school = !bedtime && controller.isSchoolTime(now)
+    val streak = remember(data) { controller.streakDays() }
+    val bossReady = remember(data) { controller.bossReady() }
     val resting = bedtime || school
     var breathing by remember { mutableStateOf(false) }
 
@@ -134,9 +137,9 @@ fun HomeScreen(controller: AppController) {
                     size = 96.dp,
                     description = strings.mascotName,
                 )
-                LockCard(controller, locked, now)
+                LockCard(controller, locked) { now.value }
                 DailyChallengeCard(controller)
-                if (controller.bossReady()) WeeklyBossCard(controller)
+                if (bossReady) WeeklyBossCard(controller)
             }
             MissionsCard(controller)
             if (!resting) LightningCard(controller)
@@ -178,10 +181,10 @@ private fun SchoolCard(controller: AppController) {
 @Composable
 private fun MissionsCard(controller: AppController) {
     val strings = controller.strings
-    val missions = controller.missions()
+    val missions = remember(controller.data) { controller.missions() }
     val allDone = missions.all { it.done }
     SectionCard {
-        Text(strings.missionsTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = PlayKeyColors.Orange)
+        CardTitle(strings.missionsTitle, color = PlayKeyColors.Orange)
         missions.forEachIndexed { index, item ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -215,7 +218,7 @@ private fun GoalsCard(controller: AppController) {
     val strings = controller.strings
     val data = controller.data
     SectionCard {
-        Text(strings.goalsTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = PlayKeyColors.Pink)
+        CardTitle(strings.goalsTitle, color = PlayKeyColors.Pink)
         data.goals.forEach { goal ->
             val progress = FamilyGoals.progress(goal, data)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -265,7 +268,7 @@ private fun MoonIcon(size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-private fun LockCard(controller: AppController, locked: Boolean, now: Long) {
+private fun LockCard(controller: AppController, locked: Boolean, now: () -> Long) {
     val strings = controller.strings
     val data = controller.data
     val color = if (locked) (if (palette.isDark) Color(0xFF3A3760) else PlayKeyColors.Ink) else PlayKeyColors.Green
@@ -284,7 +287,7 @@ private fun LockCard(controller: AppController, locked: Boolean, now: Long) {
             Text(strings.lockedBody, color = Color.White.copy(alpha = 0.85f))
         } else {
             Text(strings.unlockedBody, color = Color.White.copy(alpha = 0.9f))
-            val left = controller.playTimeLeft(now)
+            val left = controller.playTimeLeft(now())
             Text(formatCountdown(left), color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.ExtraBold)
             if (left in 1..LOW_TIME_MILLIS) {
                 Text(strings.timeAlmostOver, color = PlayKeyColors.Yellow, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)

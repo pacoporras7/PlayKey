@@ -126,6 +126,6 @@ internal object BilingualQuestions {
         b(SOCIETY, 6, 4, "How many countries are in the European Union? | 27 | 12 | 50 | 15", "¿Cuántos países forman la Unión Europea? | 27 | 12 | 50 | 15")
     }
 
-    val english: List<dev.playkey.content.BankQuestion> = built.english.toList()
-    val spanish: List<dev.playkey.content.BankQuestion> = built.spanish.toList()
+    val english: List<BankQuestion> = built.english.toList()
+    val spanish: List<BankQuestion> = built.spanish.toList()
 }

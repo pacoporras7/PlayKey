@@ -1,6 +1,7 @@
 package dev.playkey.engine
 
 import dev.playkey.model.AppData
+import dev.playkey.model.Attempt
 import dev.playkey.model.MissionLog
 import dev.playkey.model.Subject
 import kotlinx.datetime.LocalDate
@@ -98,7 +99,7 @@ object DailyMissions {
         return newData to MissionReward(newlyDone.map { progress[it].mission }, stars, allDone, allDone)
     }
 
-    private fun List<dev.playkey.model.Attempt>.longestRun(): Int {
+    private fun List<Attempt>.longestRun(): Int {
         var best = 0
         var run = 0
         forEach {

@@ -4,6 +4,7 @@ import dev.playkey.data.FamilyRepository
 import dev.playkey.data.MemoryKeyValueStore
 import dev.playkey.gate.InAppGate
 import dev.playkey.model.ActivityKind
+import dev.playkey.model.AppGroup
 import dev.playkey.sound.SilentSoundPlayer
 import dev.playkey.ui.AppController
 import kotlin.test.Test
@@ -35,9 +36,9 @@ class GroupLimitsTest {
     fun limitsAreSavedAndZeroMeansNoLimit() {
         val controller = AppController(FamilyRepository(MemoryKeyValueStore()), InAppGate, sounds = SilentSoundPlayer)
         controller.completeOnboarding("Ana", 8, 3)
-        controller.setGroupLimit(dev.playkey.model.AppGroup.VIDEO, 30)
-        controller.setGroupLimit(dev.playkey.model.AppGroup.GAMES, 60)
-        controller.setGroupLimit(dev.playkey.model.AppGroup.GAMES, 0)
-        assertEquals(mapOf(dev.playkey.model.AppGroup.VIDEO to 30), controller.data.settings.groupLimits)
+        controller.setGroupLimit(AppGroup.VIDEO, 30)
+        controller.setGroupLimit(AppGroup.GAMES, 60)
+        controller.setGroupLimit(AppGroup.GAMES, 0)
+        assertEquals(mapOf(AppGroup.VIDEO to 30), controller.data.settings.groupLimits)
     }
 }

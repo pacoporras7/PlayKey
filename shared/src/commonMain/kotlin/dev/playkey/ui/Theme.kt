@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.playkey.engine.AvatarShop
 import dev.playkey.model.Appearance
 import dev.playkey.model.Subject
 import dev.playkey.model.ThemeMode
@@ -40,7 +41,7 @@ object PlayKeyColors {
     val SafeBlue = Color(0xFF0072B2)
     val SafeOrange = Color(0xFFD55E00)
 
-    /** Colours the child's companion can unlock, in [dev.playkey.engine.AvatarShop.COLOR_STARS] order. */
+    /** Colours the child's companion can unlock, in [AvatarShop.COLOR_STARS] order. */
     val Avatar = listOf(Indigo, Orange, Pink, Green, Sky, Yellow, Purple, Teal)
 
     fun forSubject(subject: Subject): Color = when (subject) {

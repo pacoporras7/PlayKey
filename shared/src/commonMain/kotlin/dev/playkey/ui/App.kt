@@ -14,13 +14,13 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.delay
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.playkey.data.FamilyRepository
 import dev.playkey.data.KeyValueStore
 import dev.playkey.gate.DeviceGate
+import kotlinx.coroutines.delay
 
 /** Root composable, shared by Android, iOS, desktop and web. */
 @Composable

@@ -3,6 +3,7 @@ package dev.playkey
 import dev.playkey.engine.AdaptiveEngine
 import dev.playkey.engine.Diplomas
 import dev.playkey.engine.ExerciseFactory
+import dev.playkey.engine.ExerciseGenerator
 import dev.playkey.engine.LightningRound
 import dev.playkey.engine.PracticeCoordinator
 import dev.playkey.engine.Season
@@ -67,7 +68,7 @@ class ExtrasTest {
     @Test
     fun reachingLevelFiveWinsADiplomaWithItsDate() {
         var n = 0
-        val generator = dev.playkey.engine.ExerciseGenerator { r ->
+        val generator = ExerciseGenerator { r ->
             n++
             Exercise(r.skill, r.difficulty, "q$n", AnswerFormat.NumberInput, "1")
         }

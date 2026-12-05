@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.playkey.i18n.Strings
+import dev.playkey.model.AppGroup
 import dev.playkey.model.Avatar
 
 /**
@@ -59,7 +60,7 @@ fun BlockedAppDialog(controller: AppController, app: String) {
 
 /** The child used up today's minutes for one kind of app (games, videos or social networks). */
 @Composable
-fun LimitReachedDialog(controller: AppController, group: dev.playkey.model.AppGroup) {
+fun LimitReachedDialog(controller: AppController, group: AppGroup) {
     val strings = controller.strings
     val minutes = controller.data.settings.groupLimits[group] ?: 0
     AlertDialog(

@@ -3,46 +3,64 @@ package dev.playkey.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.playkey.data.Backup
 import dev.playkey.data.FamilyRepository
+import dev.playkey.data.ParentNotifier
+import dev.playkey.data.ProgressShare
+import dev.playkey.data.WidgetSnapshot
 import dev.playkey.engine.AdaptiveEngine
 import dev.playkey.engine.AvatarShop
 import dev.playkey.engine.BedtimeRules
-import dev.playkey.data.ParentNotifier
 import dev.playkey.engine.DailyChallenge
-import dev.playkey.model.ActivityEvent
-import dev.playkey.model.ActivityKind
 import dev.playkey.engine.DailyMissions
 import dev.playkey.engine.Diplomas
 import dev.playkey.engine.ExerciseFactory
-import dev.playkey.engine.LightningRound
-import dev.playkey.engine.Season
-import dev.playkey.engine.Seasons
 import dev.playkey.engine.FamilyGoals
-import dev.playkey.engine.Island
-import dev.playkey.engine.MissionProgress
 import dev.playkey.engine.InsightsAnalyzer
+import dev.playkey.engine.Island
+import dev.playkey.engine.LightningRound
+import dev.playkey.engine.MissionProgress
 import dev.playkey.engine.ParentPin
 import dev.playkey.engine.ParentReport
 import dev.playkey.engine.PracticeCoordinator
 import dev.playkey.engine.PracticeState
+import dev.playkey.engine.QuietTimes
+import dev.playkey.engine.SchoolRules
+import dev.playkey.engine.Season
+import dev.playkey.engine.Seasons
 import dev.playkey.engine.SessionOutcome
+import dev.playkey.engine.TypedAnswers
+import dev.playkey.engine.WeeklyBoss
 import dev.playkey.engine.WeeklySummaries
 import dev.playkey.engine.WeeklySummary
 import dev.playkey.gate.DeviceGate
 import dev.playkey.i18n.Strings
 import dev.playkey.i18n.stringsFor
+import dev.playkey.model.ActivityEvent
+import dev.playkey.model.ActivityKind
+import dev.playkey.model.AnswerFormat
 import dev.playkey.model.AppData
+import dev.playkey.model.AppGroup
 import dev.playkey.model.AppLanguage
 import dev.playkey.model.Appearance
 import dev.playkey.model.Avatar
 import dev.playkey.model.Bedtime
 import dev.playkey.model.ChildProfile
+import dev.playkey.model.Exercise
 import dev.playkey.model.Family
+import dev.playkey.model.FollowedChild
 import dev.playkey.model.Grades
+import dev.playkey.model.Guardian
 import dev.playkey.model.ParentSettings
+import dev.playkey.model.SchoolTime
+import dev.playkey.model.Skill
 import dev.playkey.model.Subject
+import dev.playkey.model.Suggestion
+import dev.playkey.model.SuggestionKind
 import dev.playkey.sound.Sound
 import dev.playkey.sound.SoundPlayer
+import dev.playkey.sound.Speakable
+import dev.playkey.sound.Speaker
 import dev.playkey.sound.platformSoundPlayer
 import kotlin.time.Clock
 
@@ -59,7 +77,7 @@ sealed interface Screen {
     data object Island : Screen
     data object Adventure : Screen
     data object Lightning : Screen
-    data class Diploma(val skill: dev.playkey.model.Skill) : Screen
+    data class Diploma(val skill: Skill) : Screen
     data object Memory : Screen
     data class Pin(val purpose: PinPurpose) : Screen
     data object Parent : Screen
@@ -88,7 +106,7 @@ class AppController(
     private val engine: AdaptiveEngine = AdaptiveEngine(),
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val sounds: SoundPlayer = platformSoundPlayer(),
-    private val speaker: dev.playkey.sound.Speaker = dev.playkey.sound.platformSpeaker(),
+    private val speaker: Speaker = dev.playkey.sound.platformSpeaker(),
     /** The demo mode's controller: a sample family in memory that must not touch the widget. */
     val isDemo: Boolean = false,
 ) {
@@ -124,14 +142,14 @@ class AppController(
     val appearance: Appearance get() = family.appearance
 
     /** The kind of app whose daily limit the child just used up, shown as a friendly message. */
-    var limitNotice: dev.playkey.model.AppGroup? by mutableStateOf(null)
+    var limitNotice: AppGroup? by mutableStateOf(null)
         private set
 
     fun dismissLimitNotice() {
         limitNotice = null
     }
 
-    fun setGroupLimit(group: dev.playkey.model.AppGroup, minutes: Int) = updateSettings {
+    fun setGroupLimit(group: AppGroup, minutes: Int) = updateSettings {
         it.copy(groupLimits = if (minutes <= 0) it.groupLimits - group else it.groupLimits + (group to minutes))
     }
 
@@ -155,7 +173,7 @@ class AppController(
 
     /** Earned play time, cut short by bedtime. */
     fun usableUntil(nowMillis: Long = now()): Long =
-        dev.playkey.engine.QuietTimes.usableUntil(data.settings, liveUnlockedUntil(nowMillis), nowMillis)
+        QuietTimes.usableUntil(data.settings, liveUnlockedUntil(nowMillis), nowMillis)
 
     /** Play time left, paused while the child is not playing on platforms that can tell. */
     fun playTimeLeft(nowMillis: Long = now()): Long = (usableUntil(nowMillis) - nowMillis).coerceAtLeast(0)
@@ -170,7 +188,7 @@ class AppController(
     fun pollGate() {
         noticeTimeUp()
         gate.takeLimitReached()?.let { name ->
-            dev.playkey.model.AppGroup.entries.firstOrNull { it.name == name }?.let {
+            AppGroup.entries.firstOrNull { it.name == name }?.let {
                 if (screen == Screen.Parent || screen is Screen.Pin) goHome()
                 limitNotice = it
                 play(Sound.TAP)
@@ -208,12 +226,12 @@ class AppController(
 
     fun isBedtime(nowMillis: Long = now()): Boolean = BedtimeRules.isBedtime(data.settings.bedtime, nowMillis)
 
-    fun isSchoolTime(nowMillis: Long = now()): Boolean = dev.playkey.engine.SchoolRules.isSchoolTime(data.settings.schoolTime, nowMillis)
+    fun isSchoolTime(nowMillis: Long = now()): Boolean = SchoolRules.isSchoolTime(data.settings.schoolTime, nowMillis)
 
     /** Bedtime or school time: challenges wait and play time cannot be used. */
     fun isResting(nowMillis: Long = now()): Boolean = isBedtime(nowMillis) || isSchoolTime(nowMillis)
 
-    fun updateSchoolTime(transform: (dev.playkey.model.SchoolTime) -> dev.playkey.model.SchoolTime) =
+    fun updateSchoolTime(transform: (SchoolTime) -> SchoolTime) =
         updateSettings { it.copy(schoolTime = transform(it.schoolTime)) }
 
     fun missions(): List<MissionProgress> = DailyMissions.progress(data, now(), insights)
@@ -264,32 +282,32 @@ class AppController(
     }
 
     /** The whole family as one line of text, to keep somewhere safe. */
-    fun exportBackup(): String = dev.playkey.data.Backup.export(family)
+    fun exportBackup(): String = Backup.export(family)
 
     /** Replaces everything on this device with a backup. False when the text is not a valid backup. */
     fun restoreBackup(text: String): Boolean {
-        val restored = dev.playkey.data.Backup.import(text) ?: return false
+        val restored = Backup.import(text) ?: return false
         updateFamily(restored)
         syncGate()
         return true
     }
 
     /** The child playing now, as one line to paste on another adult's phone. */
-    fun exportProgress(): String = dev.playkey.data.ProgressShare.export(data, now())
+    fun exportProgress(): String = ProgressShare.export(data, now())
 
     /** Follows a child shared from another phone (replacing an older copy of the same child). Returns the name, or null. */
     fun followProgress(text: String): String? {
-        val (child, sharedAt) = dev.playkey.data.ProgressShare.import(text) ?: return null
+        val (child, sharedAt) = ProgressShare.import(text) ?: return null
         val name = child.child?.name ?: return null
         val others = family.followed.filterNot { it.data.child?.name == name }
-        updateFamily(family.copy(followed = (others + dev.playkey.model.FollowedChild(child, sharedAt)).takeLast(Family.MAX_CHILDREN)))
+        updateFamily(family.copy(followed = (others + FollowedChild(child, sharedAt)).takeLast(Family.MAX_CHILDREN)))
         return name
     }
 
     fun unfollow(name: String) = updateFamily(family.copy(followed = family.followed.filterNot { it.data.child?.name == name }))
 
     /** The weekly report of a followed child, worked out from the shared copy. */
-    fun weeklySummaryOf(child: dev.playkey.model.FollowedChild): WeeklySummary =
+    fun weeklySummaryOf(child: FollowedChild): WeeklySummary =
         WeeklySummaries.build(child.data, child.sharedAtMillis, insights)
 
     fun markParentTourSeen() {
@@ -348,7 +366,7 @@ class AppController(
     /** With "answer by typing" on, asks the question without options where that makes sense. */
     private fun typed(state: PracticeState): PracticeState {
         if (!data.settings.typeAnswers || state.feedback != null) return state
-        val adapted = dev.playkey.engine.TypedAnswers.adapt(state.exercise, data.language, speaker.isAvailable)
+        val adapted = TypedAnswers.adapt(state.exercise, data.language, speaker.isAvailable)
         return if (adapted == state.exercise) state else state.copy(exercise = adapted, hidden = emptySet())
     }
 
@@ -430,9 +448,9 @@ class AppController(
     }
 
     /** Wrong answers of the last week waiting for the boss, when it can be played now. */
-    fun bossQuestions(): Int = dev.playkey.engine.WeeklyBoss.questions(data, now()).size
+    fun bossQuestions(): Int = WeeklyBoss.questions(data, now()).size
 
-    fun bossReady(): Boolean = dev.playkey.engine.WeeklyBoss.isReady(data, now(), insights)
+    fun bossReady(): Boolean = WeeklyBoss.isReady(data, now(), insights)
 
     /** Starts the weekly boss: last week's mistakes, one after another. */
     fun startBoss() {
@@ -444,7 +462,7 @@ class AppController(
         screen = Screen.Island
     }
 
-    fun openDiploma(skill: dev.playkey.model.Skill) {
+    fun openDiploma(skill: Skill) {
         screen = Screen.Diploma(skill)
     }
 
@@ -457,7 +475,7 @@ class AppController(
         if (!isResting()) screen = Screen.Lightning
     }
 
-    fun lightningQuestion(recent: Set<String>): dev.playkey.model.Exercise =
+    fun lightningQuestion(recent: Set<String>): Exercise =
         LightningRound.question(data, lightningFactory, lightningRandom, recent)
 
     /** Saves the round and says whether it was a new record. */
@@ -511,11 +529,11 @@ class AppController(
     val canReadAloud: Boolean get() = speaker.isAvailable
 
     /** Reads a question and its options aloud, in the app's language. */
-    fun readAloud(exercise: dev.playkey.model.Exercise) {
+    fun readAloud(exercise: Exercise) {
         val spoken = exercise.spoken
         if (spoken != null) return speaker.speak(spoken, data.language)
-        val options = (exercise.format as? dev.playkey.model.AnswerFormat.MultipleChoice)?.options.orEmpty()
-        speaker.speak(dev.playkey.sound.Speakable.of(exercise.prompt, options, data.language), data.language)
+        val options = (exercise.format as? AnswerFormat.MultipleChoice)?.options.orEmpty()
+        speaker.speak(Speakable.of(exercise.prompt, options, data.language), data.language)
     }
 
     fun stopReading() = speaker.stop()
@@ -576,7 +594,7 @@ class AppController(
         val clean = name.trim().take(20)
         if (clean.isEmpty() || !ParentPin.isValid(pin) || !family.parentLock.hasPin || family.guardians.size >= Family.MAX_GUARDIANS) return false
         if (ParentPin.matches(family.parentLock, pin) || family.guardians.any { ParentPin.matches(it.lock, pin) }) return false
-        updateFamily(family.copy(guardians = family.guardians + dev.playkey.model.Guardian(now(), clean, ParentPin.set(pin))))
+        updateFamily(family.copy(guardians = family.guardians + Guardian(now(), clean, ParentPin.set(pin))))
         return true
     }
 
@@ -617,10 +635,10 @@ class AppController(
     }
 
     /** Keeps a parent's suggestion on the device, so they can see what they already sent. */
-    fun addSuggestion(kind: dev.playkey.model.SuggestionKind, text: String) {
+    fun addSuggestion(kind: SuggestionKind, text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        updateFamily(family.copy(suggestions = family.suggestions + dev.playkey.model.Suggestion(kind, clean, now())))
+        updateFamily(family.copy(suggestions = family.suggestions + Suggestion(kind, clean, now())))
     }
 
     fun grantMinutes(minutes: Int) {
@@ -653,7 +671,7 @@ class AppController(
         val child = data.child ?: return
         val daily = if (dailyChallengeDone()) strings.widgetDailyDone else strings.widgetDaily(strings.subjectName(dailySubject()))
         dev.playkey.data.updateHomeWidget(
-            dev.playkey.data.WidgetSnapshot(
+            WidgetSnapshot(
                 title = "PlayKey · ${child.name}",
                 usableUntilMillis = usableUntil(),
                 minutesLabel = strings.widgetMinutes,
@@ -667,7 +685,7 @@ class AppController(
     private fun syncGate() {
         gate.onLockChanged(
             data.settings.deviceLockEnabled && data.isOnboarded,
-            dev.playkey.engine.QuietTimes.usableUntil(data.settings, data.unlockedUntilMillis, now()),
+            QuietTimes.usableUntil(data.settings, data.unlockedUntilMillis, now()),
         )
         if (gate.supportsGroupLimits) gate.setGroupLimits(data.settings.groupLimits.mapKeys { it.key.name })
         if (!isDemo) runCatching { refreshWidget() }

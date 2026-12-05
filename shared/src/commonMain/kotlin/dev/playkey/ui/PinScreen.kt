@@ -78,7 +78,7 @@ fun PinScreen(controller: AppController, purpose: PinPurpose) {
             Title(strings.pinForgot)
             Subtitle(strings.pinForgotBody(ParentPin.ADULT_QUESTIONS))
             Pill(strings.pinForgotStep(solved + 1, ParentPin.ADULT_QUESTIONS), PlayKeyColors.Indigo)
-            Text(strings.pinForgotQuestion(question.a, question.b), fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+            CardTitle(strings.pinForgotQuestion(question.a, question.b))
             PinField(digits.ifEmpty { "?" })
             message?.let { Text(it, color = palette.wrong, fontWeight = FontWeight.Bold) }
             KeyPad(

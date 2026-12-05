@@ -17,7 +17,7 @@ data class ExerciseRequest(
     val difficulty: Int,
     val language: AppLanguage,
     val random: Random,
-    /** Questions already shown in this session ([dev.playkey.model.Exercise.key]), so they do not repeat. */
+    /** Questions already shown in this session ([Exercise.key]), so they do not repeat. */
     val recentPrompts: Set<String> = emptySet(),
     /** Questions asked on earlier days, oldest first. Bank questions not in it are preferred. */
     val history: List<String> = emptyList(),

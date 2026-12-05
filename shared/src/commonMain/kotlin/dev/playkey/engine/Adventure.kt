@@ -49,7 +49,6 @@ object WeeklyBoss {
     const val MIN_QUESTIONS = 3
     const val MAX_QUESTIONS = 8
     const val STARS = 10
-    private const val WEEK_MILLIS = 7 * InsightsAnalyzer.DAY_MILLIS
 
     /** The Monday of the week, as an ISO date: the key that says the boss was beaten this week. */
     fun weekOf(day: LocalDate): String = day.minus(DatePeriod(days = day.dayOfWeek.ordinal)).toString()
@@ -58,7 +57,7 @@ object WeeklyBoss {
     fun questions(data: AppData, nowMillis: Long): List<ReviewItem> {
         val grade = data.child?.grade ?: 1
         return data.reviews
-            .filter { it.language == data.language && it.grade == grade && nowMillis - it.id / 1_000 <= WEEK_MILLIS }
+            .filter { it.language == data.language && it.grade == grade && nowMillis - it.id / 1_000 <= InsightsAnalyzer.WEEK_MILLIS }
             .sortedByDescending { it.id }
             .take(MAX_QUESTIONS)
     }

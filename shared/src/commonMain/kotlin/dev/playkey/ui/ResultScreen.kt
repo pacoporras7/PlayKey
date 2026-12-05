@@ -1,6 +1,5 @@
 package dev.playkey.ui
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -20,10 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.playkey.engine.DailyChallenge
 import dev.playkey.engine.MistakeCoach
 import dev.playkey.engine.SessionOutcome
 import dev.playkey.engine.SpacedReview
+import dev.playkey.engine.WeeklyBoss
 import dev.playkey.model.Avatar
+import dev.playkey.model.Difficulty
 
 /** Session summary: score, levels climbed, stickers won and how the minutes were earned. */
 @Composable
@@ -64,7 +67,7 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                 if (outcome.levelUps.isNotEmpty() || outcome.secondChancesWon > 0) {
                     SectionCard(Modifier.popIn("levels")) {
                         if (outcome.levelUps.isNotEmpty()) {
-                            Text(strings.levelUpsTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = PlayKeyColors.Purple)
+                            CardTitle(strings.levelUpsTitle, color = PlayKeyColors.Purple)
                             outcome.levelUps.groupBy { it.skill }.forEach { (skill, ups) ->
                                 val level = ups.maxOf { it.level }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -94,23 +97,23 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                     SectionCard(Modifier.popIn("boss"), color = PlayKeyColors.Purple) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             BossMonster(Modifier.size(56.dp))
-                            Text(" " + strings.bossBeatenTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White)
+                            CardTitle(" " + strings.bossBeatenTitle, color = Color.White)
                         }
-                        Text(strings.bossBeatenLine(dev.playkey.engine.WeeklyBoss.STARS), fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(strings.bossBeatenLine(WeeklyBoss.STARS), fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
                 outcome.newZone?.let { zone ->
                     SectionCard(Modifier.popIn("zone"), color = zoneColor(zone)) {
-                        Text(strings.adventureNewZone(strings.zoneName(zone)), fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color.White)
+                        CardTitle(strings.adventureNewZone(strings.zoneName(zone)), color = Color.White)
                         BigButton(strings.adventureButton, onClick = controller::openAdventure, color = PlayKeyColors.Ink)
                     }
                 }
                 if (outcome.dailyChallenge) {
                     SectionCard(Modifier.popIn("daily"), color = PlayKeyColors.Yellow) {
-                        Text(strings.dailyDoneTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFF3D2C00))
+                        CardTitle(strings.dailyDoneTitle, color = Color(0xFF3D2C00))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             StarIcon(size = 18.dp)
-                            Text(" ${strings.dailyDoneLine(dev.playkey.engine.DailyChallenge.STARS)}", fontWeight = FontWeight.ExtraBold, color = Color(0xFF3D2C00))
+                            Text(" ${strings.dailyDoneLine(DailyChallenge.STARS)}", fontWeight = FontWeight.ExtraBold, color = Color(0xFF3D2C00))
                         }
                     }
                 }
@@ -119,7 +122,7 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                 if (missions != null || outcome.tickets > 0 || outcome.shieldsUsed > 0 || outcome.shieldEarned || outcome.goalsReached.isNotEmpty()) {
                     SectionCard(Modifier.popIn("extras")) {
                         if (missions != null) {
-                            Text(strings.missionsDoneTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = PlayKeyColors.Orange)
+                            CardTitle(strings.missionsDoneTitle, color = PlayKeyColors.Orange)
                             missions.completed.forEach { Text(strings.missionText(it), fontWeight = FontWeight.Bold) }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 StarIcon(size = 18.dp)
@@ -140,11 +143,11 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
                     }
                 }
 
-                outcome.levelUps.firstOrNull { it.level >= dev.playkey.model.Difficulty.MAX }?.let { top ->
+                outcome.levelUps.firstOrNull { it.level >= Difficulty.MAX }?.let { top ->
                     SectionCard(Modifier.popIn("diploma"), color = Color(0xFFFFF6E0)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ScrollIcon(30.dp)
-                            Text(" ${strings.diplomaNew}", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFF6B4A12))
+                            CardTitle(" ${strings.diplomaNew}", color = Color(0xFF6B4A12))
                         }
                         BigButton(strings.diplomaOpen, onClick = { controller.openDiploma(top.skill) }, color = PlayKeyColors.Purple)
                     }
@@ -152,7 +155,7 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
 
                 if (outcome.islandItems.isNotEmpty()) {
                     SectionCard(Modifier.popIn("island")) {
-                        Text(strings.islandNewTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = PlayKeyColors.Green)
+                        CardTitle(strings.islandNewTitle, color = PlayKeyColors.Green)
                         Text(outcome.islandItems.joinToString(", ") { strings.islandItemName(it) }, fontWeight = FontWeight.Bold)
                         BigButton(strings.islandButton, onClick = controller::openIsland, color = PlayKeyColors.Green)
                     }
@@ -160,7 +163,7 @@ fun ResultScreen(controller: AppController, outcome: SessionOutcome) {
 
                 if (outcome.newStickers.isNotEmpty()) {
                     SectionCard(Modifier.popIn("stickers")) {
-                        Text(strings.newStickersTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = PlayKeyColors.Orange)
+                        CardTitle(strings.newStickersTitle, color = PlayKeyColors.Orange)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             outcome.newStickers.forEach { sticker ->
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(96.dp)) {

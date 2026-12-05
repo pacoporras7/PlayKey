@@ -107,7 +107,7 @@ fun AvatarScreen(controller: AppController) {
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     StarIcon(size = 24.dp)
-                    Text(" ${strings.starsCount(stars)}", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    CardTitle(" ${strings.starsCount(stars)}")
                 }
                 Subtitle(strings.avatarBody)
             }

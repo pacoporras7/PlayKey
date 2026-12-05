@@ -1,6 +1,7 @@
 package dev.playkey.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +11,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -30,9 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,18 +50,18 @@ import dev.playkey.engine.SkillInsight
 import dev.playkey.gate.DeviceGate
 import dev.playkey.gate.GateMode
 import dev.playkey.i18n.Strings
-import dev.playkey.model.AppLanguage
-import dev.playkey.model.MistakeFix
+import dev.playkey.model.AppGroup
 import dev.playkey.model.Family
+import dev.playkey.model.MistakeFix
 import dev.playkey.model.Subject
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import dev.playkey.sound.Sound
+import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import kotlin.time.Instant
 
 /** Parent dashboard: progress insights and the rules for earning play time. */
@@ -152,7 +151,7 @@ private fun ProgressTab(controller: AppController) {
         }
 
         SectionCard {
-            Text(strings.mistakesTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            SectionHeading(strings.mistakesTitle)
             Subtitle(strings.mistakesBody)
             if (report.mistakes.isEmpty()) {
                 Text(strings.noMistakes, color = palette.correct)
@@ -204,7 +203,7 @@ private fun ProgressTab(controller: AppController) {
         }
 
         SectionCard {
-            Text(strings.skillsTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            SectionHeading(strings.skillsTitle)
             Subject.entries.filter { it in controller.data.settings.enabledSubjects }.forEach { subject ->
                 val skills = report.skills.filter { it.skill.subject == subject }
                 if (skills.isNotEmpty()) {
@@ -309,7 +308,7 @@ private fun SettingsTab(controller: AppController) {
         val child = data.child
         if (child != null) {
             SectionCard {
-                Text(strings.childSectionTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                SectionHeading(strings.childSectionTitle)
                 Subtitle(strings.childSettingsBody)
                 var name by remember { mutableStateOf(child.name) }
                 OutlinedTextField(
@@ -419,7 +418,7 @@ private fun SettingsTab(controller: AppController) {
                     if (gate.supportsGroupLimits) {
                         Text(strings.groupLimitsTitle, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                         Subtitle(strings.groupLimitsBody)
-                        dev.playkey.model.AppGroup.entries.forEach { group ->
+                        AppGroup.entries.forEach { group ->
                             val used = remember(tick) { gate.usedTodayMinutes(group.name) }
                             Stepper(
                                 strings.groupLimitLabel(group, settings.groupLimits[group] ?: 0, used),
@@ -619,7 +618,7 @@ private fun FamilyTab(controller: AppController) {
 
     ScreenColumn {
         SectionCard {
-            Text(strings.childrenTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            SectionHeading(strings.childrenTitle)
             Subtitle(strings.childrenBody)
             family.children.forEachIndexed { index, child ->
                 val profile = child.child ?: return@forEachIndexed
@@ -660,7 +659,7 @@ private fun FamilyTab(controller: AppController) {
         }
 
         SectionCard {
-            Text(strings.pinSectionTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            SectionHeading(strings.pinSectionTitle)
             val hasPin = family.parentLock.hasPin
             Pill(if (hasPin) strings.pinOn else strings.pinOff, if (hasPin) palette.correct else PlayKeyColors.Orange)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -677,7 +676,7 @@ private fun FamilyTab(controller: AppController) {
         BackupCard(controller)
 
         SectionCard {
-            Text(strings.appearanceTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            SectionHeading(strings.appearanceTitle)
             Text(strings.themeLabel, fontWeight = FontWeight.SemiBold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeMode.entries.forEach { mode ->

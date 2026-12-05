@@ -36,7 +36,7 @@ internal fun OtherPhoneCard(controller: AppController) {
     var note by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     val name = controller.data.child?.name.orEmpty()
     SectionCard {
-        Text(strings.otherPhoneTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        SectionHeading(strings.otherPhoneTitle)
         Subtitle(strings.otherPhoneBody(name))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (canShareText) {

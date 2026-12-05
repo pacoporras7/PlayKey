@@ -119,9 +119,10 @@ internal fun AppController.answerForDemo(right: Boolean) {
     val state = (screen as? Screen.Practice)?.state ?: return
     if (state.showLesson) dismissLesson()
     val exercise = (screen as? Screen.Practice)?.state?.exercise ?: return
+    val format = exercise.format
     val answer = when {
         right -> exercise.answer
-        exercise.format is AnswerFormat.MultipleChoice -> (exercise.format as AnswerFormat.MultipleChoice).options.first { !exercise.isCorrect(it) }
+        format is AnswerFormat.MultipleChoice -> format.options.first { !exercise.isCorrect(it) }
         else -> ((exercise.answer.toIntOrNull() ?: 0) + 1).toString()
     }
     submitAnswer(answer)

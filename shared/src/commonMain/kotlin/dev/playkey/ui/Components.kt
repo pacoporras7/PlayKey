@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -150,6 +151,18 @@ fun Title(text: String, modifier: Modifier = Modifier, color: Color = palette.in
     Text(text, modifier = modifier, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = color, lineHeight = 34.sp)
 }
 
+/** Big coloured title at the top of a child-facing card (missions, rewards, medals...). */
+@Composable
+fun CardTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    Text(text, modifier = modifier, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = color)
+}
+
+/** Heading of a section in the parent area. */
+@Composable
+fun SectionHeading(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier = modifier, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+}
+
 @Composable
 fun Subtitle(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier, fontSize = 15.sp, color = palette.muted)
@@ -159,13 +172,16 @@ fun Subtitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun MeterBar(fraction: Float, color: Color, modifier: Modifier = Modifier) = AnimatedMeter(fraction, color, modifier, height = 10.dp)
 
-/** Current time that updates every second, for countdowns. */
+/**
+ * Current time that updates every second, for countdowns. It is returned as a [State] so
+ * that only the composables that read it recompose every second, not the whole screen.
+ */
 @Composable
-fun rememberNow(controller: AppController): Long {
-    var now by remember { mutableLongStateOf(controller.now()) }
-    LaunchedEffect(Unit) {
+fun rememberNow(controller: AppController): State<Long> {
+    val now = remember { mutableLongStateOf(controller.now()) }
+    LaunchedEffect(controller) {
         while (true) {
-            now = controller.now()
+            now.longValue = controller.now()
             delay(1_000)
         }
     }

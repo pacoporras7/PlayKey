@@ -93,7 +93,7 @@ fun MedalsSection(controller: AppController) {
     val strings = controller.strings
     val medals = Medals.all(controller.data)
     SectionCard {
-        Text(strings.medalsTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = PlayKeyColors.Indigo)
+        CardTitle(strings.medalsTitle, color = PlayKeyColors.Indigo)
         Subtitle(strings.medalsBody)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),

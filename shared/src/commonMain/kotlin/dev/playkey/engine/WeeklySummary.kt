@@ -1,8 +1,8 @@
 package dev.playkey.engine
 
 import dev.playkey.model.AppData
-import dev.playkey.model.Skill
 import dev.playkey.model.MistakeKind
+import dev.playkey.model.Skill
 
 /** What happened in the last 7 days compared to the 7 before, for the parent's weekly summary. */
 data class WeeklySummary(
@@ -31,14 +31,12 @@ object WeeklySummaries {
         val week = data.attempts.filter { it.timestampMillis >= weekStart }
         val previous = data.attempts.filter { it.timestampMillis in previousStart until weekStart }
 
-        fun accuracy(list: List<dev.playkey.model.Attempt>) =
-            if (list.isEmpty()) null else list.count { it.correct }.toDouble() / list.size
-
         val bySkill = week.groupBy { it.skill }.filterValues { it.size >= MIN_ANSWERS }
+        val accuracyBySkill = bySkill.mapValues { (_, list) -> list.accuracy() ?: 0.0 }
         val previousBySkill = previous.groupBy { it.skill }
-        val improvement = bySkill.mapNotNull { (skill, list) ->
-            val before = previousBySkill[skill]?.takeIf { it.size >= MIN_ANSWERS } ?: return@mapNotNull null
-            skill to (accuracy(list)!! - accuracy(before)!!)
+        val improvement = accuracyBySkill.mapNotNull { (skill, now) ->
+            val before = previousBySkill[skill]?.takeIf { it.size >= MIN_ANSWERS }?.accuracy() ?: return@mapNotNull null
+            skill to (now - before)
         }
         val climbed = data.levelUps.filter { it.timestampMillis >= weekStart }
             .groupBy { it.skill }
@@ -47,12 +45,12 @@ object WeeklySummaries {
         return WeeklySummary(
             sessions = data.sessions.count { it.timestampMillis >= weekStart },
             answered = week.size,
-            accuracy = accuracy(week),
-            previousAccuracy = accuracy(previous),
+            accuracy = week.accuracy(),
+            previousAccuracy = previous.accuracy(),
             climbed = climbed,
             mostImproved = improvement.filter { it.second > 0.0 }.maxByOrNull { it.second }?.first
                 ?: climbed.keys.firstOrNull(),
-            needsHelp = bySkill.mapValues { accuracy(it.value)!! }.filterValues { it < 0.6 }.minByOrNull { it.value }?.key,
+            needsHelp = accuracyBySkill.filterValues { it < 0.6 }.minByOrNull { it.value }?.key,
             fixedThisWeek = data.fixes.filter { (it.fixedAtMillis ?: 0) >= weekStart }.map { it.kind },
             stickersThisWeek = data.stickers.values.count { it >= weekStart },
             streakDays = insights.streakDays(data, nowMillis),

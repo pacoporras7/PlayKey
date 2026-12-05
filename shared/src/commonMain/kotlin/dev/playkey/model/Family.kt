@@ -1,5 +1,6 @@
 package dev.playkey.model
 
+import dev.playkey.data.Migrations
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -9,7 +10,7 @@ import kotlinx.serialization.Serializable
  * family shares (the parent PIN and how the app looks).
  *
  * [version] is always written, so a newer app can recognise and upgrade an older file
- * instead of losing the children's progress. See `dev.playkey.data.Migrations`.
+ * instead of losing the children's progress. See `Migrations`.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable

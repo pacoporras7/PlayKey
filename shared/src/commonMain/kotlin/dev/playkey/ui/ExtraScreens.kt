@@ -322,7 +322,7 @@ fun DiplomasSection(controller: AppController) {
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScrollIcon(26.dp)
-            Text(" ${strings.diplomasTitle}", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = PlayKeyColors.Purple)
+            CardTitle(" ${strings.diplomasTitle}", color = PlayKeyColors.Purple)
         }
         if (diplomas.isEmpty()) {
             Subtitle(strings.diplomasEmpty)

@@ -3,9 +3,11 @@ package dev.playkey
 import dev.playkey.engine.ExerciseFactory
 import dev.playkey.engine.ExerciseRequest
 import dev.playkey.engine.MathGenerator
+import dev.playkey.engine.QuestionBankGenerator
 import dev.playkey.engine.num
 import dev.playkey.model.AnswerFormat
 import dev.playkey.model.AppLanguage
+import dev.playkey.model.Exercise
 import dev.playkey.model.MistakeKind
 import dev.playkey.model.Skill
 import kotlin.random.Random
@@ -89,14 +91,14 @@ class MathGeneratorTest {
     @Test
     fun questionBankUsesTheChildsYear() {
         val random = Random(13)
-        val bank = dev.playkey.engine.QuestionBankGenerator()
+        val bank = QuestionBankGenerator()
         val first = List(30) { bank.generate(request(Skill.NATURE, 0, 2, random)).prompt }.toSet()
         val sixth = List(30) { bank.generate(request(Skill.NATURE, 6, 2, random)).prompt }.toSet()
         assertTrue(first.intersect(sixth).isEmpty(), "Infantil and 6º share questions: ${first.intersect(sixth)}")
     }
 
     /** Typed answers are plain digits; multiple-choice labels use the language's number format. */
-    private fun dev.playkey.model.Exercise.mistakeHint(value: Int) =
+    private fun Exercise.mistakeHint(value: Int) =
         mistakeHints[value.toString()] ?: mistakeHints[AppLanguage.ENGLISH.num(value)]
 
     private fun request(skill: Skill, grade: Int, difficulty: Int, random: Random) =

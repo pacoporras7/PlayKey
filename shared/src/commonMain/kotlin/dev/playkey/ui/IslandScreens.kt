@@ -52,6 +52,7 @@ import dev.playkey.engine.Island
 import dev.playkey.engine.IslandItem
 import dev.playkey.engine.Season
 import dev.playkey.model.Avatar
+import dev.playkey.sound.Sound
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
@@ -507,7 +508,7 @@ fun MemoryGameScreen(controller: AppController) {
             // A pair: it stays face up straight away, so quick taps are never lost.
             matched += listOf(a, b)
             open.clear()
-            controller.play(dev.playkey.sound.Sound.CORRECT)
+            controller.play(Sound.CORRECT)
             if (matched.size == cards.size) {
                 controller.finishMemoryGame(moves)
                 best = controller.data.island.bestMoves

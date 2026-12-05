@@ -1,22 +1,26 @@
 package dev.playkey.i18n
 
 import dev.playkey.engine.IslandItem
+import dev.playkey.engine.MedalKind
 import dev.playkey.engine.Mission
-import dev.playkey.engine.MissionKind
-import dev.playkey.engine.Sticker
 import dev.playkey.engine.Season
-import kotlinx.datetime.LocalDate
+import dev.playkey.engine.Sticker
 import dev.playkey.engine.WeeklySummary
+import dev.playkey.engine.Zone
 import dev.playkey.gate.GateMode
+import dev.playkey.model.Accessory
+import dev.playkey.model.ActivityKind
+import dev.playkey.model.AppGroup
+import dev.playkey.model.AppLanguage
 import dev.playkey.model.Hat
+import dev.playkey.model.MistakeKind
+import dev.playkey.model.Skill
 import dev.playkey.model.Skin
+import dev.playkey.model.Subject
 import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
-import dev.playkey.model.AppLanguage
-import dev.playkey.model.MistakeKind
-import dev.playkey.model.Skill
-import dev.playkey.model.Subject
+import kotlinx.datetime.LocalDate
 
 /** All user-facing text. One implementation per [AppLanguage]. */
 interface Strings {
@@ -404,7 +408,7 @@ interface Strings {
     val adventureFinished: String
     fun adventureLocked(missing: Int): String
     fun adventureNewZone(zone: String): String
-    fun zoneName(zone: dev.playkey.engine.Zone): String
+    fun zoneName(zone: Zone): String
     val bossTitle: String
     fun bossBody(questions: Int): String
     fun bossReward(stars: Int): String
@@ -412,7 +416,7 @@ interface Strings {
     val bossBeatenTitle: String
     fun bossBeatenLine(stars: Int): String
     val accessoriesTitle: String
-    fun accessoryName(accessory: dev.playkey.model.Accessory): String
+    fun accessoryName(accessory: Accessory): String
     val goalWantIt: String
     val goalRequested: String
     fun goalRequestedParent(name: String): String
@@ -425,10 +429,10 @@ interface Strings {
     // Daily limits per kind of app
     val groupLimitsTitle: String
     val groupLimitsBody: String
-    fun groupName(group: dev.playkey.model.AppGroup): String
-    fun groupLimitLabel(group: dev.playkey.model.AppGroup, minutes: Int, usedToday: Int): String
-    fun limitReachedTitle(group: dev.playkey.model.AppGroup): String
-    fun limitReachedBody(group: dev.playkey.model.AppGroup, minutes: Int): String
+    fun groupName(group: AppGroup): String
+    fun groupLimitLabel(group: AppGroup, minutes: Int, usedToday: Int): String
+    fun limitReachedTitle(group: AppGroup): String
+    fun limitReachedBody(group: AppGroup, minutes: Int): String
     // Parent notifications and activity
     val notifyTitle: String
     fun notifyBody(name: String): String
@@ -441,7 +445,7 @@ interface Strings {
     val notifyTimeUpBody: String
     val activityTitle: String
     val activityEmpty: String
-    fun activityLine(kind: dev.playkey.model.ActivityKind, minutes: Int): String
+    fun activityLine(kind: ActivityKind, minutes: Int): String
     val today: String
     // Backup and offline
     val backupTitle: String
@@ -469,10 +473,10 @@ interface Strings {
     // Medals
     val medalsTitle: String
     val medalsBody: String
-    fun medalName(kind: dev.playkey.engine.MedalKind): String
+    fun medalName(kind: MedalKind): String
     fun tierName(tier: Int): String
-    fun medalGoal(kind: dev.playkey.engine.MedalKind, value: Int, goal: Int): String
-    fun newMedalLine(kind: dev.playkey.engine.MedalKind, tier: Int): String
+    fun medalGoal(kind: MedalKind, value: Int, goal: Int): String
+    fun newMedalLine(kind: MedalKind, tier: Int): String
     // Challenge of the day
     val dailyTitle: String
     fun dailyBody(subject: String): String

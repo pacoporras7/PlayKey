@@ -2,6 +2,7 @@ package dev.playkey
 
 import dev.playkey.engine.MedalKind
 import dev.playkey.engine.Medals
+import dev.playkey.engine.ParentPin
 import dev.playkey.model.AppData
 import dev.playkey.model.ChildStats
 import kotlin.test.Test
@@ -31,10 +32,10 @@ class PinRecoveryTest {
     @Test
     fun forgotPinAsksMultiplicationsTooHardForYoungChildren() {
         repeat(50) {
-            val question = dev.playkey.engine.ParentPin.adultQuestion(kotlin.random.Random(it))
+            val question = ParentPin.adultQuestion(kotlin.random.Random(it))
             kotlin.test.assertTrue(question.a >= 23 && question.b >= 12, "two-digit by two-digit")
             kotlin.test.assertTrue(question.answer >= 276)
         }
-        assertEquals(2, dev.playkey.engine.ParentPin.ADULT_QUESTIONS)
+        assertEquals(2, ParentPin.ADULT_QUESTIONS)
     }
 }

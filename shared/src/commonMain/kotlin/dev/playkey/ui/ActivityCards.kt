@@ -69,7 +69,7 @@ internal fun ActivityCard(controller: AppController) {
     val zone = TimeZone.currentSystemDefault()
     val today = Instant.fromEpochMilliseconds(controller.now()).toLocalDateTime(zone).date
     SectionCard {
-        Text(strings.activityTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        SectionHeading(strings.activityTitle)
         if (events.isEmpty()) Subtitle(strings.activityEmpty)
         events.forEach { event ->
             val time = Instant.fromEpochMilliseconds(event.timestampMillis).toLocalDateTime(zone)

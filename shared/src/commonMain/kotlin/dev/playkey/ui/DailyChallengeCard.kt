@@ -25,7 +25,7 @@ internal fun DailyChallengeCard(controller: AppController) {
         val ink = if (done) palette.ink else Color(0xFF3D2C00)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(strings.dailyTitle, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+                CardTitle(strings.dailyTitle, color = ink)
                 Text(
                     if (done) strings.dailyDone else strings.dailyBody(strings.subjectName(subject)),
                     fontSize = 15.sp,

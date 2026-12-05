@@ -38,7 +38,7 @@ internal fun SuggestionsTab(controller: AppController) {
     var thanked by remember { mutableStateOf(false) }
 
     SectionCard {
-        Text(strings.suggestionsTitle, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+        CardTitle(strings.suggestionsTitle)
         Subtitle(strings.suggestionsBody)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SuggestionKind.entries.forEach { option ->

@@ -3,6 +3,9 @@ package dev.playkey.engine
 import dev.playkey.model.AppData
 import dev.playkey.model.Bedtime
 import dev.playkey.model.FamilyGoal
+import dev.playkey.model.GivenReward
+import dev.playkey.model.ParentSettings
+import dev.playkey.model.SchoolTime
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -98,7 +101,7 @@ object FamilyGoals {
         val goal = data.goals.firstOrNull { it.id == id } ?: return data
         return data.copy(
             goals = data.goals - goal,
-            rewardsGiven = (data.rewardsGiven + dev.playkey.model.GivenReward(goal.title, goal.stars, nowMillis)).takeLast(MAX_HISTORY),
+            rewardsGiven = (data.rewardsGiven + GivenReward(goal.title, goal.stars, nowMillis)).takeLast(MAX_HISTORY),
         )
     }
 
@@ -115,14 +118,14 @@ object FamilyGoals {
 
 /** School hours: on school days between the two hours play time is neither used nor earned. */
 object SchoolRules {
-    fun isSchoolTime(school: dev.playkey.model.SchoolTime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Boolean {
+    fun isSchoolTime(school: SchoolTime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Boolean {
         if (!school.enabled || school.startHour >= school.endHour) return false
         val now = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone)
         return now.dayOfWeek.ordinal + 1 in school.days && now.hour >= school.startHour && now.hour < school.endHour
     }
 
     /** The next moment school time starts (within a week), or null when it is off. */
-    fun nextStart(school: dev.playkey.model.SchoolTime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long? {
+    fun nextStart(school: SchoolTime, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long? {
         if (!school.enabled || school.startHour >= school.endHour || school.days.isEmpty()) return null
         val today = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(timeZone).date
         for (offset in 0..7) {
@@ -135,10 +138,10 @@ object SchoolRules {
     }
 
     /** When today's school time ends, for the child's message. */
-    fun endHour(school: dev.playkey.model.SchoolTime): Int = school.endHour
+    fun endHour(school: SchoolTime): Int = school.endHour
 
     /** Play time actually usable: none during school time, and it stops when school starts. */
-    fun usableUntil(school: dev.playkey.model.SchoolTime, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long {
+    fun usableUntil(school: SchoolTime, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long {
         if (isSchoolTime(school, nowMillis, timeZone)) return minOf(unlockedUntilMillis, nowMillis)
         val start = nextStart(school, nowMillis, timeZone) ?: return unlockedUntilMillis
         return minOf(unlockedUntilMillis, start)
@@ -147,7 +150,7 @@ object SchoolRules {
 
 /** Bedtime and school time together. */
 object QuietTimes {
-    fun usableUntil(settings: dev.playkey.model.ParentSettings, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long =
+    fun usableUntil(settings: ParentSettings, unlockedUntilMillis: Long, nowMillis: Long, timeZone: TimeZone = TimeZone.currentSystemDefault()): Long =
         SchoolRules.usableUntil(settings.schoolTime, BedtimeRules.usableUntil(settings.bedtime, unlockedUntilMillis, nowMillis, timeZone), nowMillis, timeZone)
 }
 

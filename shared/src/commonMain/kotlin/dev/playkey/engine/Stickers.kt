@@ -1,6 +1,9 @@
 package dev.playkey.engine
 
+import dev.playkey.model.Accessory
 import dev.playkey.model.AppData
+import dev.playkey.model.Hat
+import dev.playkey.model.Skin
 import dev.playkey.model.Subject
 
 /**
@@ -49,13 +52,13 @@ object AvatarShop {
     /** Stars needed for each colour, in order. */
     val COLOR_STARS = listOf(0, 0, 10, 25, 50, 80, 120, 200)
 
-    /** Stars needed for each hat, in [dev.playkey.model.Hat] order. */
+    /** Stars needed for each hat, in [Hat] order. */
     val HAT_STARS = listOf(0, 15, 30, 60, 100, 160)
 
-    /** Stars needed for each costume, in [dev.playkey.model.Skin] order. */
+    /** Stars needed for each costume, in [Skin] order. */
     val SKIN_STARS = listOf(0, 5, 20, 35, 50, 70, 90, 110, 140, 180, 250)
 
-    /** Stars needed for each accessory, in [dev.playkey.model.Accessory] order. */
+    /** Stars needed for each accessory, in [Accessory] order. */
     val ACCESSORY_STARS = listOf(0, 12, 30, 55, 90, 150)
 
     fun isAccessoryUnlocked(data: AppData, index: Int): Boolean = stars(data) >= ACCESSORY_STARS.getOrElse(index) { Int.MAX_VALUE }

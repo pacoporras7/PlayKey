@@ -175,7 +175,7 @@ class IslandAndMissionsTest {
         assertFalse(helped.canUseHelp, "help once per question")
 
         val (answered, after) = coordinator.submit(helped, data, "2", noon)
-        assertTrue(answered.feedback!!.correct && answered.feedback!!.helped)
+        assertTrue(answered.feedback!!.correct && answered.feedback.helped)
         assertEquals(0, after.skillState(helped.exercise.skill).upStreak)
         assertEquals(1, after.stats.totalCorrect, "a right answer with help still earns its star")
 

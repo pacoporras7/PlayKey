@@ -1,5 +1,7 @@
 package dev.playkey.gate
 
+import dev.playkey.model.AppGroup
+
 /** How strongly a platform can keep other apps closed while play time is locked. */
 enum class GateMode {
     /** Android: an accessibility service brings PlayKey back over any other app. */
@@ -69,13 +71,13 @@ interface DeviceGate {
     /** True when the platform can limit games, videos and social apps separately each day (Android). */
     val supportsGroupLimits: Boolean get() = false
 
-    /** Daily minutes per [dev.playkey.model.AppGroup] name. Missing or 0 means no limit. */
+    /** Daily minutes per [AppGroup] name. Missing or 0 means no limit. */
     fun setGroupLimits(limits: Map<String, Int>) {}
 
-    /** Minutes already used today in apps of [group] (an [dev.playkey.model.AppGroup] name). */
+    /** Minutes already used today in apps of [group] (an [AppGroup] name). */
     fun usedTodayMinutes(group: String): Int = 0
 
-    /** The [dev.playkey.model.AppGroup] name whose daily limit the child just hit, returned once. */
+    /** The [AppGroup] name whose daily limit the child just hit, returned once. */
     fun takeLimitReached(): String? = null
 }
 

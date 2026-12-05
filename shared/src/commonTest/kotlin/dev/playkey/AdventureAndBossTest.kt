@@ -4,6 +4,7 @@ import dev.playkey.engine.Adventure
 import dev.playkey.engine.InsightsAnalyzer
 import dev.playkey.engine.PracticeCoordinator
 import dev.playkey.engine.QuestionSource
+import dev.playkey.engine.SpacedReview
 import dev.playkey.engine.WeeklyBoss
 import dev.playkey.engine.Zone
 import dev.playkey.model.AnswerFormat
@@ -59,7 +60,7 @@ class AdventureAndBossTest {
         // Three wrong answers this week, one a month ago.
         listOf(start - 30 * day, start - 2 * day, start - day, start - 1000).forEachIndexed { i, time ->
             val exercise = Exercise(Skill.ADDITION, 1, "$i + 1 = ?", AnswerFormat.NumberInput, "${i + 1}")
-            data = dev.playkey.engine.SpacedReview.schedule(data, exercise, 3, time)
+            data = SpacedReview.schedule(data, exercise, 3, time)
         }
         assertEquals(3, WeeklyBoss.questions(data, start).size)
         assertTrue(WeeklyBoss.isReady(data, start, insights))
