@@ -21,6 +21,7 @@ import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import kotlinx.datetime.LocalDate
+import kotlin.math.abs
 import kotlin.math.round
 
 /** All user-facing text. One implementation per [AppLanguage]. */
@@ -530,5 +531,6 @@ fun formatLevel(rating: Double): Int = rating.toInt().coerceIn(1, 5)
 /** Rounds to one decimal place. Common code has no `String.format`. */
 fun oneDecimal(value: Double): String {
     val tenths = round(value * 10).toLong()
-    return "${tenths / 10}.${kotlin.math.abs(tenths % 10)}"
+    val sign = if (tenths < 0) "-" else ""
+    return "$sign${abs(tenths) / 10}.${abs(tenths) % 10}"
 }
