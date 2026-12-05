@@ -4,6 +4,9 @@ All notable changes to PlayKey. Dates are in 2026.
 
 ## 5 December
 
+### New
+- Choose your buddy: Bip (round, with an antenna), Bop (square, with ears) or Bup (a little ghost with a sprout). Free, saved with the avatar, and every colour, hat and costume fits all three.
+
 ### Changed
 - The home screen only redraws the countdown every second instead of the whole screen.
 - Shared helpers for accuracy, card titles and section headings replace repeated code.

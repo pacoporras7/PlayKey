@@ -30,6 +30,7 @@ import dev.playkey.engine.Sticker
 import dev.playkey.engine.Stickers
 import dev.playkey.model.Accessory
 import dev.playkey.model.Avatar
+import dev.playkey.model.Buddy
 import dev.playkey.model.Hat
 import dev.playkey.model.Skin
 
@@ -79,7 +80,7 @@ fun StickersScreen(controller: AppController) {
     }
 }
 
-/** Dress up Bip: colours and hats unlock with stars. */
+/** Choose a buddy (Bip, Bop or Bup) and dress it up: colours, hats, accessories and costumes unlock with stars. */
 @Composable
 fun AvatarScreen(controller: AppController) {
     val strings = controller.strings
@@ -101,6 +102,31 @@ fun AvatarScreen(controller: AppController) {
             }
         },
         second = {
+            SectionCard {
+                Text(strings.buddiesTitle, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Subtitle(strings.buddiesBody)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Buddy.entries.forEach { buddy ->
+                        val chosen = avatar.buddy == buddy
+                        Chunky(
+                            color = if (chosen) PlayKeyColors.tint(PlayKeyColors.Indigo, if (palette.isDark) 0.2f else 0.8f) else palette.surface,
+                            borderColor = if (chosen) PlayKeyColors.Indigo else palette.surfaceAlt,
+                            onClick = { controller.setAvatar(avatar.copy(buddy = buddy)) },
+                            corner = 18.dp,
+                            depth = 4.dp,
+                            modifier = Modifier.weight(1f).semantics { selected = chosen },
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                            ) {
+                                Mascot(avatar.copy(buddy = buddy), if (chosen) Mood.HAPPY else Mood.IDLE, size = 72.dp, animate = chosen)
+                                Text(buddy.displayName, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.ink)
+                            }
+                        }
+                    }
+                }
+            }
             SectionCard {
                 Text(strings.colorsTitle, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
