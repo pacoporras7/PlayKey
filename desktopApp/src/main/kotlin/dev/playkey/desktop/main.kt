@@ -1,6 +1,7 @@
 package dev.playkey.desktop
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +49,8 @@ fun main() {
                 delay(1_000)
             }
         }
-        val locked = gate.isLocked(now)
+        // Read the clock inside derivedStateOf: the window only recomposes when the lock flips.
+        val locked by remember { derivedStateOf { gate.isLocked(now) } }
         LaunchedEffect(locked) {
             windowState.placement = if (locked) WindowPlacement.Fullscreen else WindowPlacement.Floating
         }
