@@ -19,6 +19,7 @@ The subject is their choice, and the questions match their age and school year, 
 - [Questions by age and school year](#questions-by-age-and-school-year)
 - [Platforms](#platforms)
 - [How much code is shared](#how-much-code-is-shared)
+- [Privacy](#privacy)
 - [Running the project](#running-the-project)
 - [Trying the key features](#trying-the-key-features)
 - [Tech stack](#tech-stack)
@@ -162,6 +163,16 @@ The maths and logic generators predict the wrong answers that common misconcepti
 For example, `17 + 28` answered without carrying gives `35`, and `42 − 25` answered by subtracting the smaller digit gives `23`.
 When the child gives one of those answers, it is recorded as that misconception.
 Language and science questions tag each wrong option with the kind of rule it tests.
+
+## Privacy
+
+PlayKey is made for children, so it collects nothing:
+
+* **No account, no server, no analytics.** Everything is saved on the device (SharedPreferences, NSUserDefaults, a file on desktop, localStorage on the web).
+* **No internet needed.** The app works fully offline; the read-aloud voice is the device's own.
+* **Sharing is manual.** A backup or a progress code is a line of text that the parent copies and sends themselves.
+* **No ads and no in-app purchases.** Stars are earned only by learning.
+* On Android the accessibility service only reads which app is in front, to send the child back to PlayKey. It never reads what is on screen or typed.
 
 ## Running the project
 
