@@ -246,24 +246,34 @@ class AppController(
     fun updateSchoolTime(transform: (SchoolTime) -> SchoolTime) =
         updateSettings { it.copy(schoolTime = transform(it.schoolTime)) }
 
+    /** Today's three missions with how far the child got in each. */
     fun missions(): List<MissionProgress> = DailyMissions.progress(data, now(), insights)
 
+    /** Streak shields the child has saved (at most two). */
     fun shields(): Int = data.shield.count
 
+    /** The season of the year, used to decorate the island. */
     fun season(): Season = Seasons.of(insights.dayOf(now()))
 
+    /** Diplomas won by reaching the top level of a skill. */
     fun diplomas(): List<Diplomas.Diploma> = Diplomas.list(data)
 
+    /** Play minutes earned today, counted against the daily limit. */
     fun minutesEarnedToday(): Int = insights.minutesEarnedOn(data, insights.dayOf(now()))
 
+    /** Everything the parent's progress tab shows, for the last 7 days. */
     fun report(): ParentReport = insights.report(data, now())
 
+    /** The weekly report: challenges, accuracy, what improved and what is hard. */
     fun weeklySummary(): WeeklySummary = WeeklySummaries.build(data, now(), insights)
 
+    /** Days in a row with at least one challenge, counting shielded days. */
     fun streakDays(): Int = insights.streakDays(data, now())
 
+    /** Stars available to spend on Bip's colours, hats and accessories. */
     fun stars(): Int = AvatarShop.stars(data)
 
+    /** Average level of the subject's skills for the child's school year. */
     fun subjectLevel(subject: Subject): Double = engine.subjectLevel(subject, data.child?.grade ?: 1, data)
 
     /** The subject the map suggests: the lowest level, then the least practised. */
@@ -389,8 +399,10 @@ class AppController(
         screen = Screen.Practice(typed(coordinator.start(data, subject, now()).copy(daily = true)))
     }
 
+    /** Subject of today's challenge of the day, the same for the whole family. */
     fun dailySubject(): Subject = DailyChallenge.subjectFor(data, now(), insights)
 
+    /** True when today's challenge of the day was already passed. */
     fun dailyChallengeDone(): Boolean = DailyChallenge.isDone(data, now(), insights)
 
     fun submitAnswer(given: String) {
@@ -462,6 +474,7 @@ class AppController(
     /** Wrong answers of the last week waiting for the boss, when it can be played now. */
     fun bossQuestions(): Int = WeeklyBoss.questions(data, now()).size
 
+    /** True when the weekly boss can be fought: enough mistakes this week and not beaten yet. */
     fun bossReady(): Boolean = WeeklyBoss.isReady(data, now(), insights)
 
     /** Starts the weekly boss: last week's mistakes, one after another. */
