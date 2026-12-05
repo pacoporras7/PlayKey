@@ -9,13 +9,19 @@ All notable changes to PlayKey. Dates are in 2026.
 - Shared helpers for accuracy, card titles and section headings replace repeated code.
 - Imports instead of fully qualified names, sorted as in the Kotlin coding conventions.
 - Named constants for the accuracy thresholds and the demo's play time.
+- One `BackHeader`, one `SwitchRow` and one `controller.avatar` instead of copies on every screen.
+- Switch rows and app checkboxes can be tapped anywhere and are read as one control by screen readers.
+- Named colours for the island drawings and the diploma gold.
 
 ### Fixed
 - `oneDecimal` dropped the minus sign for values between -1 and 0.
 - No compiler warnings left.
 
 ### Added
-- Tests for number and countdown formats, accuracy, adventure zones and the weekly boss.
+- Tests for number and countdown formats, accuracy, adventure zones, the weekly boss,
+  bedtime with school hours, damaged save files, translations, lesson markup and the PIN.
+- CI publishes the Android APK and the web build, and shows the test count.
+- README sections on privacy and accessibility, and how to try the app without building it.
 - Contest essay, editor settings, Dependabot, issue and pull request templates.
 
 ## 4 December
