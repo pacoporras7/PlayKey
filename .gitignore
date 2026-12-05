@@ -19,3 +19,9 @@ node_modules/
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 .claude/
+
+# Local notes and editor files
+GUION_VIDEO.md
+*.log
+.vscode/
+.fleet/
