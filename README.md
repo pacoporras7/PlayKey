@@ -145,13 +145,15 @@ shared/src/commonMain/kotlin/dev/playkey/
 ├── engine/     AdaptiveEngine (difficulty ladder), generators, PracticeCoordinator,
 │               MistakeCoach, SpacedReview, Stickers, WeeklySummaries, ParentPin,
 │               DailyMissions, StreakShields, Island, FamilyGoals, BedtimeRules,
-│               LightningRound, Diplomas, Seasons, RewardCalculator, InsightsAnalyzer
-├── content/    English and Spanish question banks and lessons
-├── data/       KeyValueStore (expect/actual), FamilyRepository with backup, Migrations
-├── sound/      ToneSynth (shared PCM/WAV synthesis) and SoundPlayer (expect/actual)
+│               LightningRound, Diplomas, Seasons, RewardCalculator, InsightsAnalyzer,
+│               Adventure and WeeklyBoss, SchoolRules, TypedAnswers, DemoFamily
+├── content/    English and Spanish question banks, reading stories and lessons
+├── data/       KeyValueStore (expect/actual), FamilyRepository with backup, Migrations,
+│               Backup and ProgressShare codes, ParentNotifier and HomeWidget
+├── sound/      ToneSynth (shared PCM/WAV synthesis), SoundPlayer and Speaker (expect/actual)
 ├── gate/       DeviceGate interface and GateMode
 ├── i18n/       Strings in English and Spanish
-└── ui/         Compose Multiplatform screens, Bip, effects, theme and AppController
+└── ui/         Compose Multiplatform screens, Bip, effects, theme, the demo and AppController
 ```
 
 ### How the adaptive engine works
