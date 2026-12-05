@@ -5,12 +5,12 @@ android-minSdk = "24"
 android-targetSdk = "36"
 androidx-activity = "1.13.0"
 compose-material-icons = "1.7.3"
-compose-material3 = "1.11.0-alpha07"
-compose-multiplatform = "1.11.1"
-kotlin = "2.4.10"
+compose-material3 = "1.13.0"
+compose-multiplatform = "1.13.0"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
-kotlinx-datetime = "0.7.1"
-kotlinx-serialization = "1.11.0"
+kotlinx-datetime = "0.8.0"
+kotlinx-serialization = "1.13.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
