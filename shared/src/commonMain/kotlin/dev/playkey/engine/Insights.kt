@@ -44,8 +44,18 @@ data class SkillInsight(
     /** Change in accuracy compared to the 7 days before, or null when there is nothing to compare. */
     val trend: Double?,
 ) {
-    val needsHelp: Boolean get() = answered >= 3 && (accuracy ?: 1.0) < 0.6
-    val isStrength: Boolean get() = answered >= 5 && (accuracy ?: 0.0) >= 0.85
+    val needsHelp: Boolean get() = answered >= MIN_ANSWERS_FOR_HELP && (accuracy ?: 1.0) < NEEDS_HELP_BELOW
+    val isStrength: Boolean get() = answered >= MIN_ANSWERS_FOR_STRENGTH && (accuracy ?: 0.0) >= STRENGTH_FROM
+
+    companion object {
+        /** Below this accuracy a skill is flagged for the parent as "needs help". */
+        const val NEEDS_HELP_BELOW = 0.6
+
+        /** From this accuracy a skill counts as a strength. */
+        const val STRENGTH_FROM = 0.85
+        private const val MIN_ANSWERS_FOR_HELP = 3
+        private const val MIN_ANSWERS_FOR_STRENGTH = 5
+    }
 }
 
 data class MistakePattern(val kind: MistakeKind, val skill: Skill, val count: Int)
