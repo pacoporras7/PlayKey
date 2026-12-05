@@ -1,6 +1,10 @@
 # PlayKey: learn a little, play a lot
 
 ![CI](https://github.com/pacoporras7/PlayKey/actions/workflows/ci.yml/badge.svg)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
+![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.11-4285F4)
+![Platforms](https://img.shields.io/badge/platforms-Android_%7C_iOS_%7C_desktop_%7C_web-3DDC84)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 | Home | Bip's island | Lightning round | Stickers and diplomas |
 |---|---|---|---|
