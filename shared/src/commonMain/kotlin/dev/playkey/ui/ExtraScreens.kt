@@ -18,10 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -353,12 +349,7 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
     val ink = Color(0xFF4A3410)
     val gold = Color(0xFFD9A93A)
     ScreenColumn(maxWidth = 620.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = controller::openStickers) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.back, tint = palette.ink)
-            }
-            Title(strings.diplomasTitle, Modifier.weight(1f))
-        }
+        BackHeader(strings.diplomasTitle, controller::openStickers, strings.back)
         Box(Modifier.fillMaxWidth().popIn(skill)) {
             Canvas(Modifier.matchParentSize()) {
                 drawRoundRect(Color(0xFFFFF8E7), cornerRadius = CornerRadius(28.dp.toPx()))
