@@ -38,6 +38,12 @@ jobs:
           path: androidApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      - name: Upload the web app
+        uses: actions/upload-artifact@v4
+        with:
+          name: playkey-web
+          path: webApp/build/dist/wasmJs/productionExecutable/
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
