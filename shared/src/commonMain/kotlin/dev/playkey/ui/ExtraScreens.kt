@@ -362,7 +362,12 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
                     gold.copy(alpha = 0.6f), topLeft = Offset(inner, inner), size = Size(size.width - 2 * inner, size.height - 2 * inner),
                     cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(1.5.dp.toPx()),
                 )
-                listOf(Offset(inner, inner), Offset(size.width - inner, inner), Offset(inner, size.height - inner), Offset(size.width - inner, size.height - inner))
+                listOf(
+                    Offset(inner, inner),
+                    Offset(size.width - inner, inner),
+                    Offset(inner, size.height - inner),
+                    Offset(size.width - inner, size.height - inner),
+                )
                     .forEach { drawStar(it, 12.dp.toPx(), gold) }
             }
             Column(
@@ -373,7 +378,14 @@ fun DiplomaScreen(controller: AppController, skill: Skill) {
                 Mascot(avatar, Mood.PARTY, size = 110.dp, description = strings.mascotName)
                 Text(strings.diplomaHeading, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 38.sp, letterSpacing = 6.sp, color = ink)
                 Text(strings.diplomaAwardedTo, fontFamily = FontFamily.Serif, fontSize = 16.sp, color = ink.copy(alpha = 0.75f))
-                Text(child?.name.orEmpty(), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = PlayKeyColors.Purple, textAlign = TextAlign.Center)
+                Text(
+                    child?.name.orEmpty(),
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 34.sp,
+                    color = PlayKeyColors.Purple,
+                    textAlign = TextAlign.Center,
+                )
                 Text(
                     strings.diplomaFor(strings.skillName(skill), strings.gradeName(diploma?.grade ?: child?.grade ?: 1)),
                     fontFamily = FontFamily.Serif,
