@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.playkey.engine.DailyMissions
 import dev.playkey.engine.FamilyGoals
+import dev.playkey.engine.PracticeCoordinator
 import dev.playkey.model.Subject
 import kotlin.math.roundToInt
 
@@ -437,4 +438,4 @@ private fun ActionTile(action: HomeAction, modifier: Modifier = Modifier) {
 }
 
 /** Under two minutes of play time left, the child gets a warning. */
-private const val LOW_TIME_MILLIS = 2 * 60_000L
+private const val LOW_TIME_MILLIS = 2 * PracticeCoordinator.MINUTE_MILLIS
