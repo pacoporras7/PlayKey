@@ -190,6 +190,8 @@ PlayKey is made for children, so it collects nothing:
 
 ## Running the project
 
+**Without building anything:** every push builds the app on GitHub Actions. Open the latest run of the *CI* workflow and download `playkey-android-debug` (an APK to install on an Android phone) or `playkey-web` (serve the folder with any static server, for example `python -m http.server`).
+
 Requirements: JDK 17 or newer (tested with JDK 25), and the Android SDK for the Android target.
 IntelliJ IDEA or Android Studio with the Kotlin Multiplatform plugin can run every target from the run configurations.
 On the command line:
