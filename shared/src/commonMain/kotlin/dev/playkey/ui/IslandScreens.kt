@@ -161,7 +161,7 @@ fun IslandArt(built: Set<IslandItem>, modifier: Modifier = Modifier, season: Sea
                 drawStar(Offset(w * x, h * y), h * 0.018f, Color.White.copy(alpha = 0.8f))
             }
         } else {
-            drawCircle(Color(0xFFFFE066), radius = h * 0.08f, center = Offset(w * 0.12f, h * 0.15f))
+            drawCircle(Sunshine, radius = h * 0.08f, center = Offset(w * 0.12f, h * 0.15f))
         }
         if (IslandItem.RAINBOW in built) drawRainbow(w, h)
         val seaTop = h * 0.6f
@@ -220,9 +220,9 @@ private fun DrawScope.drawHolidayTree(x: Float, y: Float, h: Float) {
             Color(0xFF1E8C45),
         )
     }
-    listOf(Offset(-0.03f, -0.04f) to Color(0xFFFF5A5F), Offset(0.025f, -0.06f) to Color(0xFFFFE066), Offset(-0.01f, -0.09f) to Color(0xFF3FA9F5), Offset(0.02f, -0.03f) to Color(0xFFFF8DC7))
+    listOf(Offset(-0.03f, -0.04f) to Coral, Offset(0.025f, -0.06f) to Sunshine, Offset(-0.01f, -0.09f) to Color(0xFF3FA9F5), Offset(0.02f, -0.03f) to Color(0xFFFF8DC7))
         .forEach { (o, color) -> drawCircle(color, h * 0.009f, Offset(x + h * o.x, y + h * o.y)) }
-    drawStar(Offset(x, y - h * 0.175f), h * 0.022f, Color(0xFFFFE066))
+    drawStar(Offset(x, y - h * 0.175f), h * 0.022f, Sunshine)
 }
 
 private fun DrawScope.drawSnow(w: Float, h: Float, t: Float) {
@@ -235,7 +235,7 @@ private fun DrawScope.drawSnow(w: Float, h: Float, t: Float) {
 }
 
 private fun DrawScope.drawPumpkin(x: Float, y: Float, h: Float) {
-    val orange = Color(0xFFFF8A3D)
+    val orange = PlayKeyColors.Orange
     drawOval(orange, topLeft = Offset(x - h * 0.05f, y - h * 0.06f), size = Size(h * 0.06f, h * 0.06f))
     drawOval(orange, topLeft = Offset(x - h * 0.01f, y - h * 0.06f), size = Size(h * 0.06f, h * 0.06f))
     drawOval(Color(0xFFFFA25F), topLeft = Offset(x - h * 0.03f, y - h * 0.062f), size = Size(h * 0.06f, h * 0.064f))
@@ -243,7 +243,7 @@ private fun DrawScope.drawPumpkin(x: Float, y: Float, h: Float) {
 }
 
 private fun DrawScope.drawLeaves(w: Float, h: Float, t: Float) {
-    val colors = listOf(Color(0xFFFF8A3D), Color(0xFFE2574C), Color(0xFFFFC83D))
+    val colors = listOf(PlayKeyColors.Orange, Color(0xFFE2574C), PlayKeyColors.Yellow)
     repeat(10) { i ->
         val seed = (i * 53 % 100) / 100f
         val x = w * ((seed * 0.9f + 0.05f) + sin((t * 2 + seed) * 2 * PI.toFloat()) * 0.03f)
@@ -253,7 +253,7 @@ private fun DrawScope.drawLeaves(w: Float, h: Float, t: Float) {
 }
 
 private fun DrawScope.drawButterflies(w: Float, h: Float, t: Float) {
-    listOf(Triple(0.3f, 0.35f, Color(0xFFFF8DC7)), Triple(0.7f, 0.3f, Color(0xFFFFE066)), Triple(0.55f, 0.22f, Color(0xFF7C5CFF))).forEachIndexed { i, (bx, by, color) ->
+    listOf(Triple(0.3f, 0.35f, Color(0xFFFF8DC7)), Triple(0.7f, 0.3f, Sunshine), Triple(0.55f, 0.22f, Color(0xFF7C5CFF))).forEachIndexed { i, (bx, by, color) ->
         val phase = (t * 2 + i * 0.3f) * 2 * PI.toFloat()
         val x = w * bx + sin(phase) * w * 0.04f
         val y = h * by + cos(phase * 1.3f) * h * 0.03f
@@ -267,14 +267,14 @@ private fun DrawScope.drawButterflies(w: Float, h: Float, t: Float) {
 private fun DrawScope.drawUmbrella(x: Float, y: Float, h: Float) {
     drawLine(Color(0xFF7A4E2A), Offset(x, y), Offset(x + h * 0.02f, y - h * 0.14f), h * 0.008f)
     val top = Offset(x + h * 0.02f, y - h * 0.14f)
-    listOf(Color(0xFFFF5A5F), Color.White, Color(0xFFFF5A5F), Color.White).forEachIndexed { i, color ->
+    listOf(Coral, Color.White, Coral, Color.White).forEachIndexed { i, color ->
         drawArc(color, 180f + i * 45f, 45f, useCenter = true, topLeft = Offset(top.x - h * 0.09f, top.y - h * 0.06f), size = Size(h * 0.18f, h * 0.12f))
     }
     drawOval(Color(0xFF3FA9F5), topLeft = Offset(x + h * 0.04f, y - h * 0.012f), size = Size(h * 0.08f, h * 0.02f))
 }
 
 private fun DrawScope.drawRainbow(w: Float, h: Float) {
-    val colors = listOf(Color(0xFFFF5A5F), Color(0xFFFFA62B), Color(0xFFFFE066), Color(0xFF6CCB5F), Color(0xFF3FA9F5), Color(0xFF7C5CFF))
+    val colors = listOf(Coral, Color(0xFFFFA62B), Sunshine, Color(0xFF6CCB5F), Color(0xFF3FA9F5), Color(0xFF7C5CFF))
     colors.forEachIndexed { i, color ->
         val r = h * (0.5f - i * 0.035f)
         drawArc(color.copy(alpha = 0.75f), 180f, 180f, useCenter = false, topLeft = Offset(w * 0.5f - r, h * 0.62f - r), size = Size(r * 2, r * 2), style = Stroke(h * 0.035f))
@@ -313,7 +313,7 @@ private fun DrawScope.drawWindmill(x: Float, y: Float, h: Float, t: Float) {
             }
         }
     }
-    drawCircle(Color(0xFF5A3A2A), radius = h * 0.016f, center = hub)
+    drawCircle(Wood, radius = h * 0.016f, center = hub)
 }
 
 private fun DrawScope.drawCastle(x: Float, y: Float, h: Float) {
@@ -329,15 +329,15 @@ private fun DrawScope.drawCastle(x: Float, y: Float, h: Float) {
                 lineTo(x + h * dx + h * 0.05f, y - h * 0.16f)
                 close()
             },
-            Color(0xFFFF5A5F),
+            Coral,
         )
     }
-    drawArc(Color(0xFF5A3A2A), 180f, 180f, useCenter = true, topLeft = Offset(x - h * 0.025f, y - h * 0.02f), size = Size(h * 0.05f, h * 0.06f))
-    drawRect(Color(0xFF5A3A2A), topLeft = Offset(x - h * 0.025f, y + h * 0.01f), size = Size(h * 0.05f, h * 0.03f))
+    drawArc(Wood, 180f, 180f, useCenter = true, topLeft = Offset(x - h * 0.025f, y - h * 0.02f), size = Size(h * 0.05f, h * 0.06f))
+    drawRect(Wood, topLeft = Offset(x - h * 0.025f, y + h * 0.01f), size = Size(h * 0.05f, h * 0.03f))
 }
 
 private fun DrawScope.drawFlag(x: Float, y: Float, h: Float, wave: Float) {
-    drawLine(Color(0xFF5A3A2A), Offset(x, y), Offset(x, y - h * 0.16f), h * 0.01f, StrokeCap.Round)
+    drawLine(Wood, Offset(x, y), Offset(x, y - h * 0.16f), h * 0.01f, StrokeCap.Round)
     drawPath(
         Path().apply {
             moveTo(x, y - h * 0.16f)
@@ -390,12 +390,12 @@ private fun DrawScope.drawBush(x: Float, y: Float, h: Float) {
     drawCircle(green, h * 0.035f, Offset(x - h * 0.03f, y))
     drawCircle(green, h * 0.045f, Offset(x, y - h * 0.02f))
     drawCircle(green, h * 0.035f, Offset(x + h * 0.035f, y))
-    drawCircle(Color(0xFFFF5A5F), h * 0.008f, Offset(x - h * 0.01f, y - h * 0.03f))
-    drawCircle(Color(0xFFFF5A5F), h * 0.008f, Offset(x + h * 0.025f, y - h * 0.005f))
+    drawCircle(Coral, h * 0.008f, Offset(x - h * 0.01f, y - h * 0.03f))
+    drawCircle(Coral, h * 0.008f, Offset(x + h * 0.025f, y - h * 0.005f))
 }
 
 private fun DrawScope.drawFlowers(x: Float, y: Float, h: Float) {
-    listOf(Color(0xFFFF5A5F) to -0.06f, Color(0xFFFFE066) to 0f, Color(0xFFFF8DC7) to 0.06f).forEach { (color, dx) ->
+    listOf(Coral to -0.06f, Sunshine to 0f, Color(0xFFFF8DC7) to 0.06f).forEach { (color, dx) ->
         val center = Offset(x + h * dx, y - h * 0.04f)
         drawLine(Color(0xFF2E9E4F), Offset(center.x, y), center, h * 0.008f)
         repeat(5) { i ->
@@ -419,8 +419,8 @@ private fun DrawScope.drawLighthouse(x: Float, y: Float, h: Float, t: Float) {
         drawRect(Color(0xFFE2574C), topLeft = Offset(x - h * 0.04f, y - h * (dy + 0.035f)), size = Size(h * 0.08f, h * 0.035f))
     }
     val glow = (sin(t * 4 * PI.toFloat()) + 1f) / 2f
-    drawCircle(Color(0xFFFFE066).copy(alpha = 0.3f + 0.5f * glow), h * 0.05f, Offset(x, y - h * 0.27f))
-    drawRect(Color(0xFFFFE066), topLeft = Offset(x - h * 0.025f, y - h * 0.29f), size = Size(h * 0.05f, h * 0.05f))
+    drawCircle(Sunshine.copy(alpha = 0.3f + 0.5f * glow), h * 0.05f, Offset(x, y - h * 0.27f))
+    drawRect(Sunshine, topLeft = Offset(x - h * 0.025f, y - h * 0.29f), size = Size(h * 0.05f, h * 0.05f))
     drawPath(
         Path().apply {
             moveTo(x - h * 0.04f, y - h * 0.29f)
@@ -443,7 +443,7 @@ private fun DrawScope.drawBoat(x: Float, y: Float, h: Float) {
         },
         Color(0xFF9C6B3C),
     )
-    drawLine(Color(0xFF5A3A2A), Offset(x, y - h * 0.03f), Offset(x, y - h * 0.17f), h * 0.008f)
+    drawLine(Wood, Offset(x, y - h * 0.03f), Offset(x, y - h * 0.17f), h * 0.008f)
     drawPath(
         Path().apply {
             moveTo(x + h * 0.005f, y - h * 0.16f)
@@ -456,10 +456,10 @@ private fun DrawScope.drawBoat(x: Float, y: Float, h: Float) {
 }
 
 private fun DrawScope.drawBalloon(x: Float, y: Float, h: Float) {
-    drawLine(Color(0xFF5A3A2A), Offset(x - h * 0.03f, y + h * 0.05f), Offset(x - h * 0.02f, y + h * 0.1f), h * 0.005f)
-    drawLine(Color(0xFF5A3A2A), Offset(x + h * 0.03f, y + h * 0.05f), Offset(x + h * 0.02f, y + h * 0.1f), h * 0.005f)
-    drawOval(Color(0xFFFF5A5F), topLeft = Offset(x - h * 0.06f, y - h * 0.08f), size = Size(h * 0.12f, h * 0.14f))
-    drawOval(Color(0xFFFFE066), topLeft = Offset(x - h * 0.025f, y - h * 0.08f), size = Size(h * 0.05f, h * 0.14f))
+    drawLine(Wood, Offset(x - h * 0.03f, y + h * 0.05f), Offset(x - h * 0.02f, y + h * 0.1f), h * 0.005f)
+    drawLine(Wood, Offset(x + h * 0.03f, y + h * 0.05f), Offset(x + h * 0.02f, y + h * 0.1f), h * 0.005f)
+    drawOval(Coral, topLeft = Offset(x - h * 0.06f, y - h * 0.08f), size = Size(h * 0.12f, h * 0.14f))
+    drawOval(Sunshine, topLeft = Offset(x - h * 0.025f, y - h * 0.08f), size = Size(h * 0.05f, h * 0.14f))
     drawRect(Color(0xFF9C6B3C), topLeft = Offset(x - h * 0.025f, y + h * 0.1f), size = Size(h * 0.05f, h * 0.035f))
 }
 
@@ -599,3 +599,8 @@ private fun DrawScope.drawCardShape(shape: CardShape, color: Color) {
         )
     }
 }
+
+/** Colours used again and again in the island drawings. */
+private val Sunshine = Color(0xFFFFE066)
+private val Coral = Color(0xFFFF5A5F)
+private val Wood = Color(0xFF5A3A2A)
