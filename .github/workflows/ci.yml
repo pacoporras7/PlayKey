@@ -38,21 +38,21 @@ jobs:
         run: ./gradlew :androidApp:assembleDebug :desktopApp:compileKotlin :webApp:wasmJsBrowserDistribution
 
       - name: Upload the Android app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playkey-android-debug
           path: androidApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Upload the web app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playkey-web
           path: webApp/build/dist/wasmJs/productionExecutable/
 
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: shared/build/reports/tests/

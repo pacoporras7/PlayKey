@@ -92,7 +92,7 @@ jobs:
             -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
       - name: Keep the .ipa
         if: inputs.destination == 'device'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PlayKey-iPhone
           path: ${{ runner.temp }}/export/*.ipa
