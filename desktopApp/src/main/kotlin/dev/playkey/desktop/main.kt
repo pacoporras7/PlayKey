@@ -18,6 +18,7 @@ import dev.playkey.gate.GateMode
 import dev.playkey.ui.App
 import dev.playkey.ui.BipIconPainter
 import kotlinx.coroutines.delay
+import java.awt.Dimension
 
 /** Desktop "kiosk" gate: while locked, the window fills the screen and stays on top. */
 class DesktopKioskGate : DeviceGate {
@@ -63,7 +64,12 @@ fun main() {
             icon = remember { BipIconPainter() },
             alwaysOnTop = locked,
         ) {
+            // Below this size the challenge cards and the keypad no longer fit.
+            LaunchedEffect(Unit) { window.minimumSize = Dimension(MIN_WIDTH, MIN_HEIGHT) }
             App(store = store, gate = gate)
         }
     }
 }
+
+private const val MIN_WIDTH = 360
+private const val MIN_HEIGHT = 600
