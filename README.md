@@ -19,6 +19,7 @@ The subject is their choice, and the questions match their age and school year, 
 - [Questions by age and school year](#questions-by-age-and-school-year)
 - [Platforms](#platforms)
 - [How much code is shared](#how-much-code-is-shared)
+- [Accessibility](#accessibility)
 - [Privacy](#privacy)
 - [Running the project](#running-the-project)
 - [Trying the key features](#trying-the-key-features)
@@ -163,6 +164,14 @@ The maths and logic generators predict the wrong answers that common misconcepti
 For example, `17 + 28` answered without carrying gives `35`, and `42 − 25` answered by subtracting the smaller digit gives `23`.
 When the child gives one of those answers, it is recorded as that misconception.
 Language and science questions tag each wrong option with the kind of rule it tests.
+
+## Accessibility
+
+* Larger text sizes, high contrast and colour-blind friendly colours (right and wrong also carry a ✓ or ✗ icon).
+* *Less motion* turns off shaking, confetti, moving backgrounds and slide transitions.
+* Questions can be read aloud, automatically or with a speaker button, for children who cannot read well yet.
+* Screen-reader descriptions for Bip, the path stops and the answers; switches and checkboxes are announced with their label.
+* Typed answers are optional, and dictation is only offered where the device can speak.
 
 ## Privacy
 
