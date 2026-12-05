@@ -21,6 +21,7 @@ import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import kotlinx.datetime.LocalDate
+import kotlin.math.abs
 
 object EnglishStrings : Strings {
     override val tagline = "Learn a little, play a lot"
@@ -371,7 +372,7 @@ object EnglishStrings : Strings {
         val accuracy = summary.accuracy?.let { " with ${percent(it)}% right" }.orEmpty()
         lines += "${summary.sessions} ${if (summary.sessions == 1) "challenge" else "challenges"} and ${summary.answered} questions answered$accuracy."
         summary.accuracyChange?.let { change ->
-            val points = percent(kotlin.math.abs(change))
+            val points = percent(abs(change))
             if (points >= 3) lines += if (change > 0) "$points points more accurate than last week." else "$points points less accurate than last week."
         }
         if (summary.climbed.isNotEmpty()) {
@@ -770,7 +771,7 @@ object EnglishStrings : Strings {
     override val statAccuracy = "correct"
     override val statStreak = "days in a row"
     override fun weeklyVsLast(points: Int): String {
-        val n = kotlin.math.abs(points)
+        val n = abs(points)
         val unit = if (n == 1) "point" else "points"
         return if (points >= 0) "Accuracy up $n $unit on last week" else "Accuracy down $n $unit on last week"
     }

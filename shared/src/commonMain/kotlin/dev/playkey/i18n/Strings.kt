@@ -21,6 +21,7 @@ import dev.playkey.model.SuggestionKind
 import dev.playkey.model.TextSize
 import dev.playkey.model.ThemeMode
 import kotlinx.datetime.LocalDate
+import kotlin.math.round
 
 /** All user-facing text. One implementation per [AppLanguage]. */
 interface Strings {
@@ -522,12 +523,12 @@ fun stringsFor(language: AppLanguage): Strings = when (language) {
 }
 
 /** Whole percentage, e.g. 0.834 → 83. */
-fun percent(value: Double): Int = kotlin.math.round(value * 100).toInt()
+fun percent(value: Double): Int = round(value * 100).toInt()
 
 fun formatLevel(rating: Double): Int = rating.toInt().coerceIn(1, 5)
 
 /** Rounds to one decimal place. Common code has no `String.format`. */
 fun oneDecimal(value: Double): String {
-    val tenths = kotlin.math.round(value * 10).toLong()
+    val tenths = round(value * 10).toLong()
     return "${tenths / 10}.${kotlin.math.abs(tenths % 10)}"
 }
