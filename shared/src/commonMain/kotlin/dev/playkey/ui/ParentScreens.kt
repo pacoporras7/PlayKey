@@ -716,14 +716,6 @@ private fun FamilyTab(controller: AppController) {
     }
 }
 
-@Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
 /** Android: the parent ticks the installed apps to block. Games, social networks and video apps come ticked. */
 @Composable
 private fun AppPickerDialog(gate: DeviceGate, strings: Strings, onClose: () -> Unit) {
