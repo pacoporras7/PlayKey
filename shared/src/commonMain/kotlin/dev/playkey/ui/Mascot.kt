@@ -311,7 +311,12 @@ private fun DrawScope.drawHat(hat: Hat, cx: Float, top: Float, w: Float, h: Floa
         Hat.NONE -> Unit
         Hat.CAP -> {
             drawArc(PlayKeyColors.Red, 180f, 180f, useCenter = true, topLeft = Offset(cx - w * 0.24f, top - h * 0.06f), size = Size(w * 0.48f, h * 0.24f))
-            drawRoundRect(PlayKeyColors.shade(PlayKeyColors.Red), topLeft = Offset(cx, top + h * 0.035f), size = Size(w * 0.34f, h * 0.045f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.03f))
+            drawRoundRect(
+                PlayKeyColors.shade(PlayKeyColors.Red),
+                topLeft = Offset(cx, top + h * 0.035f),
+                size = Size(w * 0.34f, h * 0.045f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.03f),
+            )
             drawCircle(Color.White, radius = w * 0.025f, center = Offset(cx, top - h * 0.055f))
         }
         Hat.BOW -> listOf(-1f, 1f).forEach { side ->
