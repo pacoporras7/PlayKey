@@ -28,6 +28,13 @@ jobs:
       - name: Shared tests
         run: ./gradlew :shared:jvmTest
 
+      - name: Test summary
+        if: always()
+        run: |
+          total=$(cat shared/build/test-results/jvmTest/*.xml | grep -o '<testsuite [^>]*' | grep -o ' tests="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
+          failed=$(cat shared/build/test-results/jvmTest/*.xml | grep -o '<testsuite [^>]*' | grep -o ' failures="[0-9]*"' | grep -o '[0-9]*' | paste -sd+ | bc)
+          echo "### Shared tests: $total run, $failed failed" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build Android, desktop and web
         run: ./gradlew :androidApp:assembleDebug :desktopApp:compileKotlin :webApp:wasmJsBrowserDistribution
 
