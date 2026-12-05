@@ -330,6 +330,7 @@ class AppController(
         return name
     }
 
+    /** Stops following a child shared from another phone. */
     fun unfollow(name: String) = updateFamily(family.copy(followed = family.followed.filterNot { it.data.child?.name == name }))
 
     /** The weekly report of a followed child, worked out from the shared copy. */
@@ -592,6 +593,7 @@ class AppController(
     /** Stops the voice reading a question aloud. */
     fun stopReading() = speaker.stop()
 
+    /** Changes theme, text size, sounds and other family-wide display options. */
     fun updateAppearance(transform: (Appearance) -> Appearance) = updateFamily(family.copy(appearance = transform(appearance)))
 
 
@@ -623,11 +625,13 @@ class AppController(
         return result
     }
 
+    /** Saves a new parent PIN (only its salted hash) and opens the parent area. */
     fun createPin(pin: String) {
         updateFamily(family.copy(parentLock = ParentPin.set(pin)))
         screen = Screen.Parent
     }
 
+    /** "Not now": enters the parent area without creating a PIN. */
     fun skipPin() {
         if (!family.parentLock.hasPin) screen = Screen.Parent
     }
@@ -637,6 +641,7 @@ class AppController(
         if (screen == Screen.Pin(PinPurpose.CREATE) && family.parentLock.hasPin) screen = Screen.Parent
     }
 
+    /** Asks for a new PIN from inside the parent area. */
     fun changePin() {
         screen = Screen.Pin(PinPurpose.CREATE)
     }
@@ -653,6 +658,7 @@ class AppController(
         return true
     }
 
+    /** Removes another adult and their PIN. */
     fun removeGuardian(id: Long) = updateFamily(family.copy(guardians = family.guardians.filterNot { it.id == id }))
 
     /** "Forgot the PIN?": the adult questions were answered, so the old PIN is removed and a new one is asked for. */
@@ -661,9 +667,11 @@ class AppController(
         screen = Screen.Pin(PinPurpose.RECREATE)
     }
 
+    /** Changes the active child's rules for earning play time. */
     fun updateSettings(transform: (ParentSettings) -> ParentSettings) =
         update(data.copy(settings = transform(data.settings)))
 
+    /** Renames the active child. */
     fun updateChildName(name: String) {
         val child = data.child ?: return
         update(data.copy(child = child.copy(name = name)))
@@ -675,6 +683,7 @@ class AppController(
         updateChild(child.copy(age = age, grade = Grades.forAge(age)))
     }
 
+    /** Changes the school year; the next questions follow it. */
     fun updateGrade(grade: Int) {
         val child = data.child ?: return
         updateChild(child.copy(grade = grade))
@@ -696,12 +705,14 @@ class AppController(
         updateFamily(family.copy(suggestions = family.suggestions + Suggestion(kind, clean, now())))
     }
 
+    /** Gives extra play time on top of what is left, and logs it in the activity list. */
     fun grantMinutes(minutes: Int) {
         val start = maxOf(now(), liveUnlockedUntil())
         update(logged(data.copy(unlockedUntilMillis = start + minutes * PracticeCoordinator.MINUTE_MILLIS), ActivityKind.GIVEN, minutes))
         wasLocked = isLocked()
     }
 
+    /** Ends the play time straight away, and logs it in the activity list. */
     fun lockNow() {
         update(logged(data.copy(unlockedUntilMillis = now()), ActivityKind.LOCKED))
         wasLocked = true
