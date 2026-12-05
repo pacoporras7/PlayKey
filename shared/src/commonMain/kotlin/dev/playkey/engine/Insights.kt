@@ -6,8 +6,10 @@ import dev.playkey.model.MistakeFix
 import dev.playkey.model.MistakeKind
 import dev.playkey.model.Skill
 import dev.playkey.model.Subject
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -114,7 +116,7 @@ class InsightsAnalyzer(private val timeZone: TimeZone = TimeZone.currentSystemDe
             .map { (key, count) -> MistakePattern(key.first, key.second, count) }
             .sortedByDescending { it.count }
 
-        val days = (0 until 7).map { offset -> dayOf(nowMillis - offset * DAY_MILLIS) }.reversed()
+        val days = (6 downTo 0).map { offset -> today.minus(DatePeriod(days = offset)) }
         val byDay = data.attempts.groupBy { dayOf(it.timestampMillis) }
         val dailyAccuracy = days.map { day ->
             val list = byDay[day].orEmpty()
