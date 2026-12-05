@@ -14,6 +14,18 @@ PlayKey is a parental-control app built with **Kotlin Multiplatform** and **Comp
 Before a child can play on a phone, tablet or computer, they complete a short learning challenge.
 The subject is their choice, and the questions match their age and school year, from Infantil (age 5) to 6º de Primaria (age 11).
 
+**Contents:**
+
+- [Questions by age and school year](#questions-by-age-and-school-year)
+- [Platforms](#platforms)
+- [How much code is shared](#how-much-code-is-shared)
+- [Running the project](#running-the-project)
+- [Trying the key features](#trying-the-key-features)
+- [Tech stack](#tech-stack)
+- [Future work](#future-work)
+- [Essay](#essay)
+- [License](#license)
+
 Most screen-time apps hand out minutes for finishing a task. PlayKey uses these ideas instead:
 
 1. **A difficulty ladder inside the child's own school year.** Every skill (addition, fractions, spelling...) has five steps, from the easiest content of the year to the hardest. Everything starts on step 1. Three right answers in a row climb one step; two wrong in a row go one step back. A child of 5 never gets 1º questions, but moves from the easiest Infantil questions to the hardest ones as they show they are ready. Each challenge focuses on two skills, so a child who keeps getting them right sees "Level 2 of 5" go up in the same session.
