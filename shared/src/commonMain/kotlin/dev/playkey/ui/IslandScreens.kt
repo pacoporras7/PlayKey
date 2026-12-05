@@ -70,12 +70,7 @@ fun IslandScreen(controller: AppController) {
     val season = controller.season()
     AdaptiveColumns(
         header = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = controller::goHome) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.back, tint = palette.ink)
-                }
-                Title(strings.islandTitle, Modifier.weight(1f))
-            }
+            BackHeader(strings.islandTitle, controller::goHome, strings.back)
         },
         first = {
             Box(
