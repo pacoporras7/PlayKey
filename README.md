@@ -6,6 +6,10 @@
 ![Platforms](https://img.shields.io/badge/platforms-Android_%7C_iOS_%7C_desktop_%7C_web-3DDC84)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+**▶ [Demo video (3 min 48 s)](https://www.youtube.com/watch?v=7lW6nL5wDuc)**: a challenge with a mistake and a second chance, choosing a buddy, the parents' weekly report and the real Android lock.
+
+[![PlayKey demo video](https://img.youtube.com/vi/7lW6nL5wDuc/hqdefault.jpg)](https://www.youtube.com/watch?v=7lW6nL5wDuc)
+
 | Home | Bip's island | Lightning round | Stickers and diplomas |
 |---|---|---|---|
 | ![Home](docs/screenshots/home.jpg) | ![Island](docs/screenshots/island.jpg) | ![Lightning round](docs/screenshots/lightning.jpg) | ![Stickers](docs/screenshots/stickers.jpg) |

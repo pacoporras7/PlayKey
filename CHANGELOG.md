@@ -5,6 +5,7 @@ All notable changes to PlayKey. Dates are in 2026.
 ## 5 December
 
 ### New
+- A 4-minute demo video, linked at the top of the README.
 - Choose your buddy: Bip (round, with an antenna), Bop (square, with ears) or Bup (a little ghost with a sprout). Free, saved with the avatar, and every colour, hat and costume fits all three.
 
 ### Changed
