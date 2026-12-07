@@ -17,6 +17,7 @@ All notable changes to PlayKey. Dates are in 2026.
 - Named colours for the island drawings and the diploma gold.
 
 ### Fixed
+- Android: after tapping Open settings, games and YouTube stayed open for 3 minutes. That setup window now only opens the system settings.
 - `oneDecimal` dropped the minus sign for values between -1 and 0.
 - No compiler warnings left.
 

@@ -86,6 +86,8 @@ class GateAccessibilityService : AccessibilityService() {
     private fun enforce() {
         val current = foregroundPackage ?: return
         if (isAllowed(current)) return
+        // The parent is setting things up: only the system settings open, never the games.
+        if (current in ALWAYS_BLOCKED && GateState.inGrace(this)) return
         val blocked = current in ALWAYS_BLOCKED || current in GateState.blockedApps(this)
         if (!blocked) return
         if (!GateState.isLocked(this)) {

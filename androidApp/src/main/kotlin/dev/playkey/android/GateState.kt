@@ -72,7 +72,10 @@ object GateState {
 
     fun isPlaying(context: Context): Boolean = preferences(context).getBoolean(PLAYING, false)
 
-    /** Lets a parent use system settings for a short while, e.g. to grant the accessibility permission. */
+    /**
+     * Lets a parent use system settings for a short while, e.g. to grant the accessibility permission.
+     * It only opens the settings: games and other blocked apps stay locked.
+     */
     fun grantGrace(context: Context, millis: Long, now: Long = System.currentTimeMillis()) {
         preferences(context).edit()
             .putLong(GRACE_UNTIL, now + millis)
@@ -96,11 +99,12 @@ object GateState {
     /** What is blocked right now: the parent's choice, or games and social apps by default. */
     fun blockedApps(context: Context): Set<String> = chosenApps(context) ?: AppCatalog.suggested(context)
 
-    fun isLocked(context: Context, now: Long = System.currentTimeMillis()): Boolean {
-        val preferences = preferences(context)
-        val openUntil = maxOf(unlockedUntil(context, now), preferences.getLong(GRACE_UNTIL, 0))
-        return preferences.getBoolean(ENABLED, false) && now >= openUntil
-    }
+    /** Whether the parent's short window to use system settings is still open. */
+    fun inGrace(context: Context, now: Long = System.currentTimeMillis()): Boolean =
+        now < preferences(context).getLong(GRACE_UNTIL, 0)
+
+    fun isLocked(context: Context, now: Long = System.currentTimeMillis()): Boolean =
+        isEnabled(context) && now >= unlockedUntil(context, now)
 
     // ------------------------------------------------------------ Daily limits per kind of app
 
